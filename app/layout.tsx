@@ -18,11 +18,14 @@ const sarabun = Sarabun({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const appName = "Kamlai P&L Tracker";
+
 const baseMetadata: Metadata = {
-  title: "61 Bistro — ระบบบัญชี 2569",
+  title: appName,
+  applicationName: appName,
   description:
-    "ระบบบัญชี + P&L ของร้าน 61 Bistro — Dashboard, Daily/Monthly P&L, Cost Setup, POS Sales, Bank Reconciliation",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "61 Bistro" },
+    "ระบบติดตามกำไรขาดทุนสำหรับธุรกิจ — ภาพรวม รายรับ รายจ่าย ต้นทุน ยอดขาย และกระทบยอด",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: appName },
 };
 
 export const viewport: Viewport = {
@@ -77,10 +80,22 @@ export default async function RootLayout({
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { ui } = await getUi();
+  const { ui, uiLocale } = await getUi();
+  const description = ui(String(baseMetadata.description));
   return {
     ...baseMetadata,
-    title: ui(String(baseMetadata.title)),
-    description: ui(String(baseMetadata.description)),
+    description,
+    openGraph: {
+      type: "website",
+      siteName: appName,
+      title: appName,
+      description,
+      locale: uiLocale === "th" ? "th_TH" : "en_US",
+    },
+    twitter: {
+      card: "summary",
+      title: appName,
+      description,
+    },
   };
 }
