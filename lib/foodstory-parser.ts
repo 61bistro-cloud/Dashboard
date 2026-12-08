@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 
 /** Result of parsing one row from a Foodstory export */
 export type ParsedBill = {
@@ -194,41 +195,116 @@ const HEADER_MAP: Record<string, keyof ParsedBill | "_skip"> = {
   "LINE MAN ยอดปรับยอด": "lineManAdjustAmt",
 };
 
+/** Only normalize column labels, never receipt IDs or customer-entered data. */
+function normalizeHeader(value: unknown): string {
+  return String(value ?? "")
+    .normalize("NFKC")
+    .replace(/\p{Default_Ignorable_Code_Point}/gu, "")
+    .replace(/\s+/gu, " ")
+    .replace(/\s*\/\s*/g, " / ")
+    .trim();
+}
+
+const NORMALIZED_HEADERS = new Map(
+  Object.entries(HEADER_MAP).map(([name, field]) => [
+    normalizeHeader(name),
+    field,
+  ])
+);
+const SORTED_KEYS = [...NORMALIZED_HEADERS.keys()].sort(
+  (a, b) => b.length - a.length
+);
+
+function headerField(header: string): keyof ParsedBill | "_skip" | undefined {
+  const exact = NORMALIZED_HEADERS.get(header);
+  if (exact) return exact;
+  // Keep the existing longest-prefix rule for FoodStory's formula descriptions.
+  // Substring matching would confuse the different VAT/total columns.
+  for (const key of SORTED_KEYS) {
+    if (header.startsWith(key + " ") || header.startsWith(key + "(")) {
+      return NORMALIZED_HEADERS.get(key);
+    }
+  }
+}
+
 /** Find the data start row.
  *  Foodstory exports often have title rows at top — header row is usually row 1 or 3.
  *  We scan for the row that contains "วันที่ชำระเงิน" + "หมายเลขใบเสร็จ".
  */
 function findHeaderRow(rows: unknown[][]): number {
-  for (let i = 0; i < Math.min(rows.length, 10); i++) {
+  for (let i = 0; i < Math.min(rows.length, 50); i++) {
     const r = rows[i] ?? [];
-    const joined = r.map((c) => String(c ?? "")).join("|");
-    if (
-      joined.includes("วันที่ชำระเงิน") &&
-      joined.includes("หมายเลขใบเสร็จ")
-    ) {
+    const fields = r.map((c) => headerField(normalizeHeader(c)));
+    if (fields.includes("paymentDate") && fields.includes("id")) {
       return i;
     }
   }
   return -1;
 }
 
-export function parseFoodstoryBuffer(buf: ArrayBuffer): ParseResult {
+/** XLSX uses a SAX XML parser, not tag-specific regular expressions.
+ *  Retain the existing SheetJS reader only for legacy non-ZIP .xls exports.
+ */
+async function readFoodstoryRows(
+  buf: ArrayBuffer
+): Promise<unknown[][] | null> {
+  const bytes = new Uint8Array(buf);
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buf);
+    const sheet = workbook.worksheets[0];
+    if (!sheet) return null;
+    const rawValue = (value: ExcelJS.CellValue | undefined): unknown => {
+      // Match the previous reader's cellDates:false behavior for EVERY column,
+      // including LINE MAN adjustment dates and numeric cells with date styling.
+      if (value instanceof Date) {
+        return (
+          25569 +
+          value.getTime() / 86400000 -
+          (workbook.properties.date1904 ? 1462 : 0)
+        );
+      }
+      if (value && typeof value === "object") {
+        if ("richText" in value)
+          return value.richText.map((run) => run.text).join("");
+        if ("result" in value) return rawValue(value.result);
+        if ("text" in value) return value.text;
+        return null;
+      }
+      return value;
+    };
+    const rows: unknown[][] = [];
+    sheet.eachRow((row, rowNumber) => {
+      const cells: unknown[] = [];
+      row.eachCell((cell, columnNumber) => {
+        // Flatten presentation wrappers without evaluating formulas or changing values.
+        cells[columnNumber - 1] = rawValue(cell.value);
+      });
+      rows[rowNumber - 1] = cells;
+    });
+    return rows;
+  }
   const wb = XLSX.read(buf, { type: "array", cellDates: false });
   const sheetName = wb.SheetNames[0];
-  if (!sheetName) {
+  if (!sheetName) return null;
+  return XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[sheetName], {
+    header: 1,
+    raw: true,
+    defval: null,
+  });
+}
+
+export async function parseFoodstoryBuffer(
+  buf: ArrayBuffer
+): Promise<ParseResult> {
+  const raw = await readFoodstoryRows(buf);
+  if (!raw) {
     return {
       rows: [],
       errors: [{ row: 0, message: "ไม่พบ sheet ในไฟล์" }],
       totalDataRows: 0,
     };
   }
-  const sheet = wb.Sheets[sheetName];
-  const raw = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-    header: 1,
-    raw: true,
-    defval: null,
-  });
-
   const headerRow = findHeaderRow(raw);
   if (headerRow < 0) {
     return {
@@ -244,36 +320,16 @@ export function parseFoodstoryBuffer(buf: ArrayBuffer): ParseResult {
     };
   }
 
-  const headers = (raw[headerRow] ?? []).map((c) => String(c ?? "").trim());
+  const headers = (raw[headerRow] ?? []).map(normalizeHeader);
 
   // Build column index → field key
   const colToField = new Map<number, keyof ParsedBill | "_skip">();
   const paidTimeColIndex = headers.findIndex((h) =>
-    h.includes("เวลาที่ชำระเงิน")
-  );
-
-  // Canonical keys sorted by length DESC so longer/more specific names win first.
-  // Foodstory sometimes appends formula descriptions to headers like:
-  //   "รวมสุทธิ (ยอดก่อนภาษี + ภาษี + ยอดปัดเศษ) - ยอดขายสินค้าไม่มีภาษี"
-  // We match these via prefix lookup. Sorting by length avoids collisions where
-  // "ยอดสินค้ามีภาษี" / "ยอดก่อนภาษี" would otherwise be eclipsed by "ยอดรวม".
-  const SORTED_KEYS = Object.keys(HEADER_MAP).sort(
-    (a, b) => b.length - a.length
+    h.includes(normalizeHeader("เวลาที่ชำระเงิน"))
   );
 
   for (let i = 0; i < headers.length; i++) {
-    const h = headers[i];
-    // 1) Exact match first
-    let field = HEADER_MAP[h];
-    if (!field) {
-      // 2) Longest-prefix match — "ยอดรวม ยอดก่อนลด - ..." → "ยอดรวม"
-      for (const key of SORTED_KEYS) {
-        if (h === key || h.startsWith(key + " ") || h.startsWith(key + "(")) {
-          field = HEADER_MAP[key];
-          break;
-        }
-      }
-    }
+    const field = headerField(headers[i]);
     if (field) colToField.set(i, field);
   }
 

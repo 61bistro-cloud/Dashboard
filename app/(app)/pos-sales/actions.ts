@@ -50,7 +50,7 @@ export async function importPosBills(
   let parseResult;
   try {
     const buf = await file.arrayBuffer();
-    parseResult = parseFoodstoryBuffer(buf);
+    parseResult = await parseFoodstoryBuffer(buf);
   } catch (e) {
     return baseError(`อ่านไฟล์ไม่สำเร็จ: ${(e as Error).message}`);
   }

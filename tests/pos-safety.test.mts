@@ -3,7 +3,9 @@ import { test } from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 import { readFileSync } from "node:fs";
-async function harness(role = "OWNER") {
+import { parseFoodstoryBuffer } from "../lib/foodstory-parser.ts";
+import { fixture } from "./fixtures/foodstory/helpers.mts";
+async function harness(role = "OWNER", realParser = false) {
   let state = {
     bills: [
       { businessId: 1, id: "bill1", netAmount: 10, importBatchId: 1 },
@@ -67,8 +69,9 @@ async function harness(role = "OWNER") {
     "@/lib/business": { requireBusiness: async () => ({ id: 1 }) },
     "@/lib/prisma": { prisma },
     "@/lib/foodstory-parser": {
-      parseFoodstoryBuffer: () => {
+      parseFoodstoryBuffer: (buffer: ArrayBuffer) => {
         parseCalls++;
+        if (realParser) return parseFoodstoryBuffer(buffer);
         return {
           rows: Array.from({ length: 150 }, (_, i) => ({
             id: "bill" + (i + 1),
@@ -113,10 +116,10 @@ async function harness(role = "OWNER") {
     );
   });
   await m.evaluate();
-  const run = (businessId = 1) => {
+  const run = (businessId = 1, content: Buffer | string = "fixture") => {
     const fd = new FormData();
     fd.set("businessId", String(businessId));
-    fd.set("file", new File(["fixture"], "sales.xlsx"));
+    fd.set("file", new File([content], "sales.xlsx"));
     return (m.namespace as any).importPosBills(fd);
   };
   return {
@@ -168,4 +171,33 @@ test("staff and unauthenticated users cannot import POS sales", async () => {
     assert.deepEqual(h.state(), before);
     assert.equal(h.parseCalls(), 0);
   }
+});
+
+test("real desktop and mobile XLSX imports upsert the same bills without affecting unrelated sales", async () => {
+  const h = await harness("OWNER", true);
+  const original = structuredClone(h.state().bills);
+  const first = await h.run(1, fixture("desktop-shared"));
+  assert.equal(first.ok, true);
+  assert.equal(first.inserted, 3);
+  assert.equal(first.updated, 0);
+  const financials = h.state().bills.map(({ importBatchId, ...b }) => b);
+  const again = await h.run(1, fixture("mobile-inline-whitespace"));
+  assert.equal(again.ok, true);
+  assert.equal(again.inserted, 0);
+  assert.equal(again.updated, 3);
+  assert.equal(h.state().bills.length, 5);
+  assert.deepEqual(h.state().bills.slice(0, 2), original);
+  assert.deepEqual(
+    h.state().bills.map(({ importBatchId, ...b }) => b),
+    financials
+  );
+});
+
+test("corrupt XLSX returns an import error without opening a transaction or touching existing bills", async () => {
+  const h = await harness("OWNER", true);
+  const before = structuredClone(h.state());
+  const result = await h.run(1, Buffer.from("PK corrupt"));
+  assert.equal(result.ok, false);
+  assert.deepEqual(h.state(), before);
+  assert.deepEqual(h.invalidated, []);
 });
