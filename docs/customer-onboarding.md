@@ -16,6 +16,23 @@ Google Workspace/custom-domain Google accounts are supported, not only Gmail. Th
 - Global user/business pages, navigation and server actions require system-administrator access. Customer owners can manage their own shop’s financial and integration pages, and cannot grant themselves another business.
 - The selected business cookie is checked against current memberships; a forged/stale selection fails closed. An absent selection chooses the first accessible business. When testing a second account on the same browser, choose its own business if an old selection remains, or use a private browser window. No automatic fallback to another business occurs during financial operations.
 
+## Shop settings and connection help
+
+Shop owners can open the shop-name menu in the desktop sidebar or mobile drawer,
+choose **Edit shop name**, and save their own display name. This is available for
+single-shop customers too. The server checks the selected business, current
+database role/membership and original name in a serializable transaction. Only
+`Business.name` changes; IDs, slug, integrations and financial records are kept.
+Accountants/staff cannot use this action. Existing system operators retain access
+to their selected business. Concurrent/stale edits must reopen the form after
+refreshing, rather than overwrite a newer name.
+
+The Google/LINE page prioritizes storage, uploads and LINE connection status.
+Task-specific native disclosures hold setup steps and data-use explanations.
+Operator-only Google Cloud/OpenRouter configuration is excluded from customer
+HTML. AI opt-in, processing, upload queue/context locks and integration write
+permissions are unchanged by this presentation update.
+
 ## Storage and integrations
 
 Financial records remain in the existing shared database with businessId scoping and server-side authorization. This is application-level tenant separation, not separate databases or PostgreSQL row-level security. Calendar metadata is shared; financial rows and integration configurations are owned by each business. Data-safety snapshots before/after deployment are local read-only verification artifacts, not a new scheduled backup/PITR service.

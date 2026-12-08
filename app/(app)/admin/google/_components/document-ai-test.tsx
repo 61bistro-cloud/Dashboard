@@ -13,11 +13,11 @@ export function DocumentAiTest({
   const [pending, start] = useTransition(),
     [status, setStatus] = useState("");
   const labels: Record<string, string> = {
-    complete: "เชื่อมต่อโมเดลฟรีและตรวจรูปแบบผลลัพธ์ได้แล้ว",
-    not_configured: "ยังไม่ได้ตั้งค่า OpenRouter API key",
-    not_enabled: "ยังไม่เปิด AI ให้ธุรกิจนี้",
-    invalid: "AI ตอบไม่ตรงรูปแบบ ใช้ผล OCR และรอตรวจ",
-    unavailable: "AI ไม่พร้อมหรือโควตาหมด ใช้ผล OCR และรอตรวจ",
+    complete: "ผู้ช่วยอ่านเอกสารพร้อมใช้งาน",
+    not_configured: "ผู้ช่วยยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลระบบ",
+    not_enabled: "ผู้ช่วยยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลระบบ",
+    invalid: "ผู้ช่วยยังอ่านไม่สำเร็จ กรุณาตรวจเอกสารด้วยตัวเอง",
+    unavailable: "ผู้ช่วยยังอ่านไม่สำเร็จ กรุณาตรวจเอกสารด้วยตัวเอง",
     forbidden: "ไม่มีสิทธิ์ทดสอบ AI",
   };
   return (
@@ -37,10 +37,10 @@ export function DocumentAiTest({
           })
         }
       >
-        {ui(pending ? "กำลังทดสอบ..." : "ทดสอบ AI ด้วยข้อความตัวอย่าง")}
+        {ui(pending ? "กำลังทดสอบ..." : "ทดลองด้วยข้อมูลตัวอย่าง")}
       </button>
       <p className="text-xs text-muted">
-        {ui("ปุ่มทดสอบส่งเฉพาะข้อความสมมติ ไม่มีรูปหรือข้อมูลบัญชีจริง")}
+        {ui("การทดลองใช้ข้อมูลสมมติ ไม่ใช้เอกสารจริงของร้าน")}
       </p>
       {status && (
         <p role="status" className="text-xs">
