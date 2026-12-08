@@ -201,3 +201,32 @@ test("corrupt XLSX returns an import error without opening a transaction or touc
   assert.deepEqual(h.state(), before);
   assert.deepEqual(h.invalidated, []);
 });
+
+const originalDesktopPath = process.env.FOODSTORY_DESKTOP_FIXTURE;
+const originalMobilePath = process.env.FOODSTORY_MOBILE_FIXTURE;
+test(
+  "private original desktop/mobile exports import identical bills and reimport without duplicates",
+  {
+    skip: !originalDesktopPath || !originalMobilePath,
+  },
+  async () => {
+    const h = await harness("OWNER", true);
+    const untouched = JSON.stringify(h.state().bills);
+    const first = await h.run(1, readFileSync(originalDesktopPath!));
+    assert.equal(first.ok, true);
+    assert.equal(first.errored, 0);
+    assert.ok(first.inserted > 0);
+    const canonical = () =>
+      JSON.stringify(h.state().bills.map(({ importBatchId, ...bill }) => bill));
+    const desktop = canonical();
+    const mobile = await h.run(1, readFileSync(originalMobilePath!));
+    assert.equal(mobile.ok, true);
+    assert.equal(mobile.errored, 0);
+    assert.equal(mobile.inserted, 0);
+    assert.equal(mobile.updated, first.inserted);
+    // Boolean checks avoid dumping private bills to CI output on a failure.
+    assert.ok(canonical() === desktop, "Original exports differ after import");
+    assert.ok(JSON.stringify(h.state().bills.slice(0, 2)) === untouched);
+    assert.equal(h.state().bills.length, first.inserted + 2);
+  }
+);

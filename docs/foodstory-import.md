@@ -12,8 +12,11 @@ This is a reader compatibility bug; extra legal XML whitespace does not make
 an XLSX file invalid. The old header finder also scanned only 10 rows and used
 un-normalized substring searches; column mapping only used `trim()`.
 
-The cause is reproduced by synthetic fixtures matching the reported XML.
-Verification against the two customer originals remains pending their receipt.
+The cause is reproduced by both synthetic fixtures and the supplied original
+desktop/mobile exports. Both originals contain inline strings and omit worksheet
+dimensions; the mobile file adds whitespace in its XML tags. The new reader
+returns identical parsed fields for both originals. Its desktop output also
+matches the legacy parser's desktop output exactly.
 
 ## Change
 
@@ -44,6 +47,12 @@ npm run build
 includes the XML/header fixtures and actual parser-to-action integration tests.
 Tests run against in-memory database mocks, never customer records. A corrupt
 file must fail before the action opens a transaction.
+
+To run the optional real-file import/reimport regression locally, set
+`FOODSTORY_DESKTOP_FIXTURE` and `FOODSTORY_MOBILE_FIXTURE` to the two private
+file paths before `npm run test:pos`. It uses the real parser and action with an
+in-memory database. Without those variables, that single private-fixture test
+is skipped; the synthetic desktop/mobile regressions still run in CI.
 
 Before deployment, compare the supplied original files outside the repository:
 

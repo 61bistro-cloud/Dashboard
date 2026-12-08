@@ -17,8 +17,8 @@ mixed shared/inline strings, Unicode headers, header row location, dates,
 duplicates and legacy binary `.xls`. POS action tests use the real parser and
 in-memory transaction mocks; they do not connect to a database.
 
-Customer desktop/mobile originals have not been provided for this bug report.
-Do not describe these synthetic fixtures as original exports or claim that the
-original-file acceptance check has passed. Once both originals are available,
-keep them outside Git and run the read-only comparison documented in
-`docs/foodstory-import.md` before production deployment.
+Customer desktop/mobile originals are kept outside Git and have passed the
+read-only comparison documented in `docs/foodstory-import.md`. They can also
+be supplied through `FOODSTORY_DESKTOP_FIXTURE` and `FOODSTORY_MOBILE_FIXTURE`
+to run an optional real-file parser/action regression with in-memory database
+mocks. Do not describe these synthetic fixtures as original customer exports.
