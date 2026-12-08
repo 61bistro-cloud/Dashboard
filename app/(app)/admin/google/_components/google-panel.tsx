@@ -15,6 +15,7 @@ import {
 import { createStructure, syncNow, disconnectGoogle } from "../actions";
 
 import { EvidenceUpload } from "./evidence-upload";
+import { InlineHelp } from "@/components/inline-help";
 
 type Month = { id: number; label: string };
 
@@ -23,11 +24,13 @@ export function GooglePanel({
   connected,
   structureReady,
   months,
+  available = true,
 }: {
   businessId: number;
   connected: boolean;
   structureReady: boolean;
   months: Month[];
+  available?: boolean;
 }) {
   const { ui } = useUi();
   const router = useRouter();
@@ -58,28 +61,26 @@ export function GooglePanel({
   }
 
   if (!connected) {
+    if (!available) return null;
     return (
       <a
         href="/api/google/connect"
         className="inline-flex items-center gap-2 rounded-pill bg-ink px-4 py-2 text-sm font-medium text-canvas"
       >
         <ExternalLink className="h-4 w-4" />
-        {ui("เชื่อม Google Drive ของร้าน")}
+        {ui("เชื่อมต่อ Google Drive")}
       </a>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        {!structureReady && (
+      {!structureReady && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() =>
-              run(
-                () => createStructure(),
-                ui("สร้างโฟลเดอร์ + Master Sheet แล้ว")
-              )
+              run(() => createStructure(), ui("พื้นที่เก็บเอกสารพร้อมแล้ว"))
             }
             disabled={pending || uploading}
             className="inline-flex items-center gap-1.5 rounded-pill bg-ink px-4 py-1.5 text-xs font-medium text-canvas disabled:opacity-50"
@@ -89,50 +90,54 @@ export function GooglePanel({
             ) : (
               <FolderTree className="h-3.5 w-3.5" />
             )}{" "}
-            {ui("สร้างโครงสร้าง Drive + Master Sheet")}
+            {ui("สร้างพื้นที่เก็บเอกสาร")}
           </button>
-        )}
-        <button
-          type="button"
-          onClick={() =>
-            run(async () => {
-              const r = await syncNow();
-              if (!r.ok) return r;
-              setMsg(
-                ui("ซิงค์เข้า Master Sheet แล้ว ({v0} แท็บ)", { v0: r.tabs })
-              );
-            })
-          }
-          disabled={pending || uploading}
-          className="inline-flex items-center gap-1.5 rounded-pill border border-hairline px-4 py-1.5 text-xs font-medium hover:bg-surface disabled:opacity-50"
-        >
-          {pending ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <RefreshCw className="h-3.5 w-3.5" />
-          )}{" "}
-          {ui("ซิงค์ข้อมูลเข้า Master Sheet ตอนนี้")}
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            run(() => disconnectGoogle(), ui("ตัดการเชื่อม Google แล้ว"))
-          }
-          disabled={pending || uploading}
-          className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
-        >
-          <Unlink className="h-3.5 w-3.5" /> {ui("ตัดการเชื่อม")}
-        </button>
-      </div>
-
-      {/* Evidence upload */}
-      <EvidenceUpload
-        key={businessId}
-        businessId={businessId}
-        months={months}
-        disabled={pending || !structureReady}
-        onBusy={setUploading}
-      />
+        </div>
+      )}
+      {structureReady && (
+        <EvidenceUpload
+          key={businessId}
+          businessId={businessId}
+          months={months}
+          disabled={pending}
+          onBusy={setUploading}
+        />
+      )}
+      <InlineHelp title={ui("ตัวเลือกการเชื่อมต่อ Google")}>
+        <div className="flex flex-wrap items-center gap-2">
+          {structureReady && (
+            <button
+              type="button"
+              onClick={() =>
+                run(async () => {
+                  const r = await syncNow();
+                  if (!r.ok) return r;
+                  setMsg(ui("อัปเดตชีตสรุปแล้ว"));
+                })
+              }
+              disabled={pending || uploading}
+              className="inline-flex items-center gap-1.5 rounded-pill border border-hairline px-4 py-1.5 text-xs font-medium hover:bg-surface disabled:opacity-50"
+            >
+              {pending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5" />
+              )}{" "}
+              {ui("อัปเดตชีตสรุป")}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() =>
+              run(() => disconnectGoogle(), ui("ตัดการเชื่อม Google แล้ว"))
+            }
+            disabled={pending || uploading}
+            className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
+          >
+            <Unlink className="h-3.5 w-3.5" /> {ui("ตัดการเชื่อม")}
+          </button>
+        </div>
+      </InlineHelp>
 
       {msg && (
         <p className="flex items-center gap-1.5 text-xs text-emerald-700">

@@ -28,6 +28,7 @@ export default async function AppLayout({
         <BusinessSwitcher
           businesses={businesses}
           currentId={current?.id ?? 0}
+          canRename={!!current && session.user.role === "OWNER"}
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">

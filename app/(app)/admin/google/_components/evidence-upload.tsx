@@ -2,6 +2,7 @@
 import { displayMonth } from "@/lib/i18n/core";
 
 import { useUi } from "@/lib/i18n/use-ui";
+import { InlineHelp } from "@/components/inline-help";
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -83,14 +84,7 @@ export function EvidenceUpload({
           );
         }
       );
-      setMessage(
-        ui("สำเร็จ {v0} ไฟล์{v1}", {
-          v0: result.succeeded,
-          v1: result.failed
-            ? ` • ไม่สำเร็จ ${result.failed} ไฟล์ ดูรายละเอียดด้านล่าง`
-            : "",
-        })
-      );
+      setMessage(ui("อัปโหลดเสร็จแล้ว"));
       if (result.succeeded > 0) router.refresh();
     } finally {
       running.current = false;
@@ -109,13 +103,11 @@ export function EvidenceUpload({
     >
       <h3 className="flex items-center gap-2 text-xs font-medium">
         <Upload className="h-3.5 w-3.5" />
-        {ui("อัปโหลดหลักฐานหลายไฟล์เข้า Drive")}
+        {ui("อัปโหลดหลักฐาน")}
       </h3>
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-xs">
-          <span className="block text-muted mb-1">
-            {ui("ประเภทของทั้งชุด")}
-          </span>
+          <span className="block text-muted mb-1">{ui("ประเภทเอกสาร")}</span>
           <select
             value={kind}
             disabled={locked}
@@ -127,7 +119,7 @@ export function EvidenceUpload({
           </select>
         </label>
         <label className="text-xs">
-          <span className="block text-muted mb-1">{ui("เดือนของทั้งชุด")}</span>
+          <span className="block text-muted mb-1">{ui("เดือนของเอกสาร")}</span>
           <select
             value={monthId}
             required
@@ -144,9 +136,7 @@ export function EvidenceUpload({
           </select>
         </label>
         <label className="text-xs flex-1 min-w-[200px]">
-          <span className="block text-muted mb-1">
-            {ui("ไฟล์รูปภาพ / PDF (เลือกหลายไฟล์ได้)")}
-          </span>
+          <span className="block text-muted mb-1">{ui("ไฟล์หลักฐาน")}</span>
           <input
             ref={input}
             type="file"
@@ -164,8 +154,22 @@ export function EvidenceUpload({
               setMessage(null);
               setError(null);
             }}
-            className="block w-full text-xs file:mr-2 file:py-1 file:px-2 file:rounded-pill file:border-0 file:bg-ink file:text-canvas file:cursor-pointer"
+            aria-label={ui("เลือกไฟล์หลักฐาน")}
+            className="peer sr-only"
           />
+          <span
+            className={
+              "inline-flex cursor-pointer items-center rounded-pill border border-hairline bg-canvas px-3 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-ink " +
+              (locked ? "opacity-50" : "hover:bg-surface")
+            }
+          >
+            {ui("เลือกไฟล์")}
+          </span>
+          <span className="ml-2 text-muted">
+            {items.length
+              ? ui("เลือกแล้ว {v0} ไฟล์", { v0: items.length })
+              : ui("ยังไม่เลือกไฟล์")}
+          </span>
         </label>
         {!context && (
           <button
@@ -208,18 +212,26 @@ export function EvidenceUpload({
         )}
       </div>
       <p className="text-xs text-muted">
-        {ui(
-          "เลือกหลายรูปพร้อมกันได้ด้วย Ctrl / Cmd หรือ Shift • ไม่เกิน 4 MB ต่อไฟล์ • ทุกไฟล์ใช้ประเภทและเดือนเดียวกัน ระบบยังไม่อ่านวันที่จากรูป"
-        )}
+        {ui("ทุกไฟล์ใช้เดือนและประเภทเดียวกัน • ไม่เกิน 4 MB ต่อไฟล์")}
       </p>
-      {items.length > 0 && (
-        <p className="text-xs">
-          {ui("เลือก")} {items.length} {ui("ไฟล์ •")}{" "}
-          {kind === "SLIP" ? ui("สลิป") : ui("บิลซื้อ")} •{" "}
-          {months.find((month) => String(month.id) === monthId)?.label ??
-            ui("ยังไม่เลือกเดือน")}
+      <InlineHelp title={ui("วิธีอัปโหลดหลายไฟล์")}>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>{ui("เลือกเดือนและประเภทให้ตรงกับเอกสารชุดนี้")}</li>
+          <li>
+            {ui(
+              "เลือกรูปหรือ PDF ได้หลายไฟล์ บนคอมพิวเตอร์ใช้ Ctrl, Cmd หรือ Shift เพื่อเลือกพร้อมกัน"
+            )}
+          </li>
+          <li>
+            {ui(
+              "กดอัปโหลด แล้วเปิดหน้านี้ไว้จนเสร็จ หากบางไฟล์ไม่สำเร็จให้ลองใหม่เฉพาะไฟล์นั้น"
+            )}
+          </li>
+        </ol>
+        <p className="mt-3">
+          {ui("เดือนที่จัดเก็บยึดตามเดือนที่คุณเลือก ไม่ได้อ่านจากวันที่ในรูป")}
         </p>
-      )}
+      </InlineHelp>
       {busy && (
         <div role="status" className="text-xs space-y-2">
           <p className="flex items-center gap-1.5">
@@ -237,8 +249,10 @@ export function EvidenceUpload({
       )}
       {message && (
         <p role="status" className="text-xs">
-          {ui(message)} {ui("• รวมสำเร็จ")} {successCount} / {items.length}{" "}
-          {ui("ไฟล์")}
+          {ui("สำเร็จ {v0} จาก {v1} ไฟล์", {
+            v0: successCount,
+            v1: items.length,
+          })}
         </p>
       )}
       {error && (

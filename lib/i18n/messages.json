@@ -4745,8 +4745,308 @@
     "th": "ไม่พบรายการในธุรกิจและเดือนที่เลือก",
     "en": "No record was found in the selected business and month."
   },
+  "แก้ไขชื่อร้าน": {
+    "th": "แก้ไขชื่อร้าน",
+    "en": "Edit shop name"
+  },
+  "จัดการชื่อร้าน": {
+    "th": "จัดการชื่อร้าน",
+    "en": "Manage shop name"
+  },
+  "ตัวเลือกร้าน {v0}": {
+    "th": "ตัวเลือกร้าน {v0}",
+    "en": "Shop options for {v0}"
+  },
+  "ชื่อร้าน": {
+    "th": "ชื่อร้าน",
+    "en": "Shop name"
+  },
+  "ชื่อร้านจะแสดงในเมนูและรายงานของธุรกิจนี้": {
+    "th": "ชื่อร้านจะแสดงในเมนูและรายงานของธุรกิจนี้",
+    "en": "This name appears in this business's navigation and reports."
+  },
+  "สูงสุด 80 ตัวอักษร": {
+    "th": "สูงสุด 80 ตัวอักษร",
+    "en": "Up to 80 characters"
+  },
+  "บันทึกชื่อร้าน": {
+    "th": "บันทึกชื่อร้าน",
+    "en": "Save shop name"
+  },
+  "ปิดหน้าต่าง": {
+    "th": "ปิดหน้าต่าง",
+    "en": "Close dialog"
+  },
+  "เฉพาะเจ้าของธุรกิจเท่านั้นที่แก้ไขชื่อร้านได้": {
+    "th": "เฉพาะเจ้าของธุรกิจเท่านั้นที่แก้ไขชื่อร้านได้",
+    "en": "Only business owners can edit the shop name."
+  },
+  "กรุณาระบุชื่อร้านที่ถูกต้อง ความยาวไม่เกิน 80 ตัวอักษร": {
+    "th": "กรุณาระบุชื่อร้านที่ถูกต้อง ความยาวไม่เกิน 80 ตัวอักษร",
+    "en": "Enter a valid shop name, up to 80 characters."
+  },
+  "ธุรกิจที่เลือกเปลี่ยนไปแล้ว กรุณาปิดหน้าต่างนี้แล้วลองใหม่": {
+    "th": "ธุรกิจที่เลือกเปลี่ยนไปแล้ว กรุณาปิดหน้าต่างนี้แล้วลองใหม่",
+    "en": "The selected business has changed. Close this dialog and try again."
+  },
+  "ชื่อร้านมีการเปลี่ยนแปลงแล้ว กรุณาปิดหน้าต่างนี้แล้วลองใหม่": {
+    "th": "ชื่อร้านมีการเปลี่ยนแปลงแล้ว กรุณาปิดหน้าต่างนี้แล้วลองใหม่",
+    "en": "The shop name has changed. Close this dialog and try again."
+  },
+  "บันทึกชื่อร้านไม่สำเร็จ กรุณาลองใหม่": {
+    "th": "บันทึกชื่อร้านไม่สำเร็จ กรุณาลองใหม่",
+    "en": "Could not save the shop name. Please try again."
+  },
   "ไม่พบเดือนที่เลือก": {
     "th": "ไม่พบเดือนที่เลือก",
     "en": "Selected month not found."
+  },
+  "เก็บสลิปและใบเสร็จ พร้อมรับไฟล์จาก LINE": {
+    "th": "เก็บสลิปและใบเสร็จ พร้อมรับไฟล์จาก LINE",
+    "en": "Store slips and receipts, and receive files from LINE."
+  },
+  "การเชื่อมต่อ Google ยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลระบบ": {
+    "th": "การเชื่อมต่อ Google ยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลระบบ",
+    "en": "Google connection is unavailable. Please contact the administrator."
+  },
+  "เชื่อมต่อแล้ว": {
+    "th": "เชื่อมต่อแล้ว",
+    "en": "Connected"
+  },
+  "ยังไม่เชื่อมต่อ": {
+    "th": "ยังไม่เชื่อมต่อ",
+    "en": "Not connected"
+  },
+  "พื้นที่เก็บเอกสารพร้อมแล้ว": {
+    "th": "พื้นที่เก็บเอกสารพร้อมแล้ว",
+    "en": "Document storage is ready"
+  },
+  "สร้างพื้นที่เก็บเอกสารเพื่อเริ่มอัปโหลด": {
+    "th": "สร้างพื้นที่เก็บเอกสารเพื่อเริ่มอัปโหลด",
+    "en": "Prepare document storage to start uploading."
+  },
+  "ใช้บัญชี Google ของร้านเพื่อเก็บสลิป ใบเสร็จ และชีตสรุป": {
+    "th": "ใช้บัญชี Google ของร้านเพื่อเก็บสลิป ใบเสร็จ และชีตสรุป",
+    "en": "Use the shop's Google account for slips, receipts and the summary sheet."
+  },
+  "เปิดชีตสรุป": {
+    "th": "เปิดชีตสรุป",
+    "en": "Open summary sheet"
+  },
+  "เปิดโฟลเดอร์": {
+    "th": "เปิดโฟลเดอร์",
+    "en": "Open folder"
+  },
+  "ตรวจและจับคู่หลักฐาน": {
+    "th": "ตรวจและจับคู่หลักฐาน",
+    "en": "Review and match evidence"
+  },
+  "อัปเดตชีตล่าสุด": {
+    "th": "อัปเดตชีตล่าสุด",
+    "en": "Sheet last updated"
+  },
+  "วิธีเชื่อมต่อและเก็บเอกสาร": {
+    "th": "วิธีเชื่อมต่อและเก็บเอกสาร",
+    "en": "How to connect and store documents"
+  },
+  "เชื่อมต่อด้วยบัญชี Google ที่ต้องการใช้เก็บเอกสารของร้าน": {
+    "th": "เชื่อมต่อด้วยบัญชี Google ที่ต้องการใช้เก็บเอกสารของร้าน",
+    "en": "Connect the Google account you want to use for the shop's documents."
+  },
+  "กดสร้างพื้นที่เก็บเอกสาร ระบบจะเตรียมโฟลเดอร์และชีตสรุปให้": {
+    "th": "กดสร้างพื้นที่เก็บเอกสาร ระบบจะเตรียมโฟลเดอร์และชีตสรุปให้",
+    "en": "Select Prepare document storage to create the folders and summary sheet."
+  },
+  "เลือกเดือน ประเภทเอกสาร และไฟล์ แล้วกดอัปโหลด": {
+    "th": "เลือกเดือน ประเภทเอกสาร และไฟล์ แล้วกดอัปโหลด",
+    "en": "Choose the month, document type and files, then upload."
+  },
+  "เปิดตรวจและจับคู่หลักฐาน แล้วเลือกเดือนเดียวกันเพื่อตรวจรายการกับบัญชีธนาคาร": {
+    "th": "เปิดตรวจและจับคู่หลักฐาน แล้วเลือกเดือนเดียวกันเพื่อตรวจรายการกับบัญชีธนาคาร",
+    "en": "Open Review and match evidence, then choose the same month to compare with bank transactions."
+  },
+  "ผู้ช่วยอ่านเอกสาร": {
+    "th": "ผู้ช่วยอ่านเอกสาร",
+    "en": "Document assistant"
+  },
+  "พร้อมใช้งาน": {
+    "th": "พร้อมใช้งาน",
+    "en": "Ready"
+  },
+  "ยังไม่เปิดใช้งาน": {
+    "th": "ยังไม่เปิดใช้งาน",
+    "en": "Not enabled"
+  },
+  "ช่วยอ่านและแนะนำข้อมูลจากเอกสารให้คุณตรวจสอบ": {
+    "th": "ช่วยอ่านและแนะนำข้อมูลจากเอกสารให้คุณตรวจสอบ",
+    "en": "Read documents and suggest details for you to review."
+  },
+  "ยังเก็บไฟล์และอ่านเอกสารได้ตามปกติ": {
+    "th": "ยังเก็บไฟล์และอ่านเอกสารได้ตามปกติ",
+    "en": "File storage and document reading remain available."
+  },
+  "เมื่อใช้งาน ระบบส่งข้อความจากเอกสารให้ OpenRouter และผู้ให้บริการโมเดลช่วยวิเคราะห์": {
+    "th": "เมื่อใช้งาน ระบบส่งข้อความจากเอกสารให้ OpenRouter และผู้ให้บริการโมเดลช่วยวิเคราะห์",
+    "en": "When used, document text is sent to OpenRouter and model providers for analysis."
+  },
+  "ข้อมูลที่ใช้วิเคราะห์": {
+    "th": "ข้อมูลที่ใช้วิเคราะห์",
+    "en": "What data is used?"
+  },
+  "ไฟล์ล่าสุด {v0} รายการ": {
+    "th": "ไฟล์ล่าสุด {v0} รายการ",
+    "en": "{v0} recent files"
+  },
+  "ตั้งค่าสำหรับผู้ดูแลระบบ": {
+    "th": "ตั้งค่าสำหรับผู้ดูแลระบบ",
+    "en": "Administrator setup"
+  },
+  "เชื่อมต่อ Google Drive": {
+    "th": "เชื่อมต่อ Google Drive",
+    "en": "Connect Google Drive"
+  },
+  "สร้างพื้นที่เก็บเอกสาร": {
+    "th": "สร้างพื้นที่เก็บเอกสาร",
+    "en": "Prepare document storage"
+  },
+  "ตัวเลือกการเชื่อมต่อ Google": {
+    "th": "ตัวเลือกการเชื่อมต่อ Google",
+    "en": "Google connection options"
+  },
+  "อัปเดตชีตสรุปแล้ว": {
+    "th": "อัปเดตชีตสรุปแล้ว",
+    "en": "Summary sheet updated"
+  },
+  "อัปเดตชีตสรุป": {
+    "th": "อัปเดตชีตสรุป",
+    "en": "Update summary sheet"
+  },
+  "รับเอกสารผ่าน LINE": {
+    "th": "รับเอกสารผ่าน LINE",
+    "en": "Receive documents from LINE"
+  },
+  "ส่งสลิปหรือใบเสร็จในแชต ระบบจะเก็บไฟล์ในเดือนปัจจุบัน": {
+    "th": "ส่งสลิปหรือใบเสร็จในแชต ระบบจะเก็บไฟล์ในเดือนปัจจุบัน",
+    "en": "Send slips or receipts in chat. Files are stored in the current month."
+  },
+  "เชื่อมต่อ Google Drive และสร้างพื้นที่เก็บเอกสารก่อนรับไฟล์จาก LINE": {
+    "th": "เชื่อมต่อ Google Drive และสร้างพื้นที่เก็บเอกสารก่อนรับไฟล์จาก LINE",
+    "en": "Connect Google Drive and prepare document storage before receiving LINE files."
+  },
+  "แก้ไขการเชื่อมต่อ LINE": {
+    "th": "แก้ไขการเชื่อมต่อ LINE",
+    "en": "Edit LINE connection"
+  },
+  "เชื่อมต่อ LINE": {
+    "th": "เชื่อมต่อ LINE",
+    "en": "Connect LINE"
+  },
+  "ลิงก์ Webhook สำหรับ LINE Developers": {
+    "th": "ลิงก์ Webhook สำหรับ LINE Developers",
+    "en": "Webhook URL for LINE Developers"
+  },
+  "เว้นว่างเพื่อใช้ค่าเดิม": {
+    "th": "เว้นว่างเพื่อใช้ค่าเดิม",
+    "en": "Leave blank to keep the current value"
+  },
+  "วิธีเชื่อมต่อและส่งเอกสารผ่าน LINE": {
+    "th": "วิธีเชื่อมต่อและส่งเอกสารผ่าน LINE",
+    "en": "How to connect and send LINE documents"
+  },
+  "เปิด LINE Developers แล้วเลือกช่องทาง Messaging API ของร้าน": {
+    "th": "เปิด LINE Developers แล้วเลือกช่องทาง Messaging API ของร้าน",
+    "en": "Open LINE Developers and select the shop's Messaging API channel."
+  },
+  "เปิดใช้ Webhook วางลิงก์จากหน้านี้ แล้วกรอก Channel secret และ Access token เพื่อบันทึก": {
+    "th": "เปิดใช้ Webhook วางลิงก์จากหน้านี้ แล้วกรอก Channel secret และ Access token เพื่อบันทึก",
+    "en": "Enable the webhook, paste the URL from this page, then enter the channel secret and access token and save."
+  },
+  "อนุญาตให้บอตเข้ากลุ่ม แล้วเชิญบอตเข้ากลุ่มของร้าน": {
+    "th": "อนุญาตให้บอตเข้ากลุ่ม แล้วเชิญบอตเข้ากลุ่มของร้าน",
+    "en": "Allow the bot to join groups, then invite it to the shop's group."
+  },
+  "ส่งสลิปหรือใบเสร็จเป็นรูปในแชต รูปในอัลบั้มจะไม่ถูกนำเข้า": {
+    "th": "ส่งสลิปหรือใบเสร็จเป็นรูปในแชต รูปในอัลบั้มจะไม่ถูกนำเข้า",
+    "en": "Send slips or receipts as chat images. Album images are not imported."
+  },
+  "ไฟล์จาก LINE จะเข้าเดือนปัจจุบัน หากเป็นเอกสารเดือนเก่า ให้อัปโหลดจากหน้านี้และเลือกเดือนเอง": {
+    "th": "ไฟล์จาก LINE จะเข้าเดือนปัจจุบัน หากเป็นเอกสารเดือนเก่า ให้อัปโหลดจากหน้านี้และเลือกเดือนเอง",
+    "en": "LINE files use the current month. For older documents, upload on this page and choose the month."
+  },
+  "อัปโหลดหลักฐาน": {
+    "th": "อัปโหลดหลักฐาน",
+    "en": "Upload evidence"
+  },
+  "เดือนของเอกสาร": {
+    "th": "เดือนของเอกสาร",
+    "en": "Document month"
+  },
+  "ไฟล์หลักฐาน": {
+    "th": "ไฟล์หลักฐาน",
+    "en": "Evidence files"
+  },
+  "เลือกไฟล์หลักฐาน": {
+    "th": "เลือกไฟล์หลักฐาน",
+    "en": "Choose evidence files"
+  },
+  "เลือกแล้ว {v0} ไฟล์": {
+    "th": "เลือกแล้ว {v0} ไฟล์",
+    "en": "{v0} files selected"
+  },
+  "ยังไม่เลือกไฟล์": {
+    "th": "ยังไม่เลือกไฟล์",
+    "en": "No files selected"
+  },
+  "ทุกไฟล์ใช้เดือนและประเภทเดียวกัน • ไม่เกิน 4 MB ต่อไฟล์": {
+    "th": "ทุกไฟล์ใช้เดือนและประเภทเดียวกัน • ไม่เกิน 4 MB ต่อไฟล์",
+    "en": "One month and type for this batch. Maximum 4 MB per file."
+  },
+  "วิธีอัปโหลดหลายไฟล์": {
+    "th": "วิธีอัปโหลดหลายไฟล์",
+    "en": "How to upload multiple files"
+  },
+  "เลือกเดือนและประเภทให้ตรงกับเอกสารชุดนี้": {
+    "th": "เลือกเดือนและประเภทให้ตรงกับเอกสารชุดนี้",
+    "en": "Choose the month and type that match this batch."
+  },
+  "เลือกรูปหรือ PDF ได้หลายไฟล์ บนคอมพิวเตอร์ใช้ Ctrl, Cmd หรือ Shift เพื่อเลือกพร้อมกัน": {
+    "th": "เลือกรูปหรือ PDF ได้หลายไฟล์ บนคอมพิวเตอร์ใช้ Ctrl, Cmd หรือ Shift เพื่อเลือกพร้อมกัน",
+    "en": "Select multiple images or PDFs. On a computer, use Ctrl, Cmd or Shift to select together."
+  },
+  "กดอัปโหลด แล้วเปิดหน้านี้ไว้จนเสร็จ หากบางไฟล์ไม่สำเร็จให้ลองใหม่เฉพาะไฟล์นั้น": {
+    "th": "กดอัปโหลด แล้วเปิดหน้านี้ไว้จนเสร็จ หากบางไฟล์ไม่สำเร็จให้ลองใหม่เฉพาะไฟล์นั้น",
+    "en": "Upload and keep this page open until finished. Retry only failed files if needed."
+  },
+  "เดือนที่จัดเก็บยึดตามเดือนที่คุณเลือก ไม่ได้อ่านจากวันที่ในรูป": {
+    "th": "เดือนที่จัดเก็บยึดตามเดือนที่คุณเลือก ไม่ได้อ่านจากวันที่ในรูป",
+    "en": "The storage month follows your selection, not the date in the image."
+  },
+  "ผู้ช่วยอ่านเอกสารพร้อมใช้งาน": {
+    "th": "ผู้ช่วยอ่านเอกสารพร้อมใช้งาน",
+    "en": "The document assistant is ready"
+  },
+  "ผู้ช่วยยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลระบบ": {
+    "th": "ผู้ช่วยยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลระบบ",
+    "en": "The assistant is unavailable. Please contact the administrator."
+  },
+  "ผู้ช่วยยังอ่านไม่สำเร็จ กรุณาตรวจเอกสารด้วยตัวเอง": {
+    "th": "ผู้ช่วยยังอ่านไม่สำเร็จ กรุณาตรวจเอกสารด้วยตัวเอง",
+    "en": "The assistant could not read the document. Please review it manually."
+  },
+  "ทดลองด้วยข้อมูลตัวอย่าง": {
+    "th": "ทดลองด้วยข้อมูลตัวอย่าง",
+    "en": "Try sample data"
+  },
+  "การทดลองใช้ข้อมูลสมมติ ไม่ใช้เอกสารจริงของร้าน": {
+    "th": "การทดลองใช้ข้อมูลสมมติ ไม่ใช้เอกสารจริงของร้าน",
+    "en": "This test uses sample data, not the shop's documents."
+  },
+  "อัปโหลดเสร็จแล้ว": {
+    "th": "อัปโหลดเสร็จแล้ว",
+    "en": "Upload finished"
+  },
+  "สำเร็จ {v0} จาก {v1} ไฟล์": {
+    "th": "สำเร็จ {v0} จาก {v1} ไฟล์",
+    "en": "{v0} of {v1} files uploaded"
   }
 }
