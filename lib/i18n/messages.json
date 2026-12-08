@@ -2536,13 +2536,9 @@
     "en": "Print / save as PDF",
     "th": "พิมพ์ / บันทึกเป็นไฟล์พีดีเอฟ"
   },
-  "61 Bistro — ระบบบัญชี 2569": {
-    "en": "61 Bistro — Accounting 2026/27",
-    "th": "61 Bistro — ระบบบัญชี 2569"
-  },
-  "ระบบบัญชี + P&L ของร้าน 61 Bistro — Dashboard, Daily/Monthly P&L, Cost Setup, POS Sales, Bank Reconciliation": {
-    "en": "61 Bistro accounting and profit & loss — dashboard, daily and monthly reports, costs, POS sales and bank reconciliation",
-    "th": "ระบบบัญชีร้าน 61 Bistro — ภาพรวม กำไรขาดทุน สรุปต้นทุน ยอดขาย และกระทบยอด"
+  "ระบบติดตามกำไรขาดทุนสำหรับธุรกิจ — ภาพรวม รายรับ รายจ่าย ต้นทุน ยอดขาย และกระทบยอด": {
+    "en": "Business profit and loss tracker — dashboards, revenue, expenses, costs, sales and reconciliation.",
+    "th": "ระบบติดตามกำไรขาดทุนสำหรับธุรกิจ — ภาพรวม รายรับ รายจ่าย ต้นทุน ยอดขาย และกระทบยอด"
   },
   "บัญชี Google นี้ยังไม่ได้รับสิทธิ์เข้าระบบ — ติดต่อเจ้าของร้านเพื่อขอเพิ่มสิทธิ์": {
     "en": "This Google account does not have access. Contact the owner.",
