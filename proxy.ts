@@ -13,7 +13,7 @@ export default auth((req) => {
 
   if (!session) {
     const url = new URL("/sign-in", req.url);
-    url.searchParams.set("from", pathname);
+    url.searchParams.set("from", pathname + req.nextUrl.search);
     return NextResponse.redirect(url);
   }
 

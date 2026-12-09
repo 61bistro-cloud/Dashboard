@@ -18,6 +18,8 @@ import {
   KPI_STATUS_STYLE,
 } from "@/lib/pl-calc";
 import { PageHeader } from "@/components/page-header";
+import { MobilePLReports } from "@/components/pl-mobile-reports";
+import { InlineHelp } from "@/components/inline-help";
 import { StatusDot } from "@/lib/icons";
 import type { LucideIcon } from "lucide-react";
 
@@ -83,23 +85,30 @@ export default async function MonthlyPLPage({
       <PageHeader
         icon={TrendingUp}
         title={ui("Monthly P&L")}
-        description={ui(
-          "งบกำไรขาดทุน — Revenue, COGS, Labor, Fixed, Net Profit, KPI ratios"
-        )}
+        description={`${ui("pl.fiscalYear {v0}", { v0: uiLocale === "en" ? currentYear.yearBE - 543 : currentYear.yearBE })} · ${ui("pl.monthlyHelp")}`}
         action={
           years.length > 1 ? (
             <form>
               <select
+                aria-label={ui("เลือกปีงบ")}
                 name="year"
                 defaultValue={currentYear.yearBE}
                 className="rounded-input border border-hairline bg-canvas px-3 py-2 text-sm"
               >
                 {years.map((y) => (
                   <option key={y.yearBE} value={y.yearBE}>
-                    {displayMonth(y.label, uiLocale)}
+                    {ui("pl.fiscalYear {v0}", {
+                      v0: uiLocale === "en" ? y.yearBE - 543 : y.yearBE,
+                    })}
                   </option>
                 ))}
               </select>
+              <button
+                className="ml-2 min-h-11 rounded-input border border-hairline px-4 text-sm"
+                type="submit"
+              >
+                {ui("ดู")}
+              </button>
             </form>
           ) : undefined
         }
@@ -112,11 +121,53 @@ export default async function MonthlyPLPage({
         costTotal={data.total.totalCost}
       />
 
+      <section
+        className="rounded-card border border-hairline p-4 md:hidden print:hidden"
+        aria-label={ui("pl.yearOverview")}
+      >
+        <h2 className="text-sm font-semibold">{ui("pl.yearOverview")}</h2>
+        <dl className="mt-3 space-y-3 text-sm">
+          {[
+            ["รายได้", total.netRevenue],
+            ["pl.totalExpenses", total.totalCost],
+            ["pl.profitLoss", total.netProfit],
+          ].map(([label, value]) => (
+            <div
+              className="flex flex-wrap justify-between gap-2"
+              key={String(label)}
+            >
+              <dt className="text-muted">{ui(String(label))}</dt>
+              <dd className="font-semibold tabular-nums">
+                {Number(value) === 0 ? "0.00" : fmtTHB(Number(value))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {months.some((m) => m.netRevenue > 0 && m.totalCost === 0) && (
+          <p className="mt-3 text-xs text-muted">{ui("pl.yearIncomplete")}</p>
+        )}
+      </section>
+
       {/* KPI cards */}
-      <KpiPanel total={total} />
+      <InlineHelp title={ui("pl.costRatios")}>
+        <KpiPanel total={total} />
+      </InlineHelp>
 
       {/* Main P&L matrix */}
-      <PLMatrix months={months} total={total} />
+      <div className="overflow-hidden rounded-card border border-hairline md:hidden print:hidden">
+        <MobilePLReports
+          rows={months.map((m) => ({
+            ...m,
+            fullLabel: m.fullLabel.replace(
+              /\b25\d{2}\b/g,
+              String(currentYear.yearBE + (m.monthIndex >= 10 ? 1 : 0))
+            ),
+          }))}
+        />
+      </div>
+      <div className="hidden md:block print:block">
+        <PLMatrix months={months} total={total} />
+      </div>
     </div>
   );
 }
