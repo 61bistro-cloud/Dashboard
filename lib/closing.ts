@@ -1,3 +1,4 @@
+import { getRevenueBreakdown } from "@/lib/revenue-data";
 import {
   categoryBucket,
   supplierGroups,
@@ -50,14 +51,7 @@ export async function computeBreakdown(
 
   const [posByPay, purchases, payrolls, extras, fixedCosts, costCategories] =
     await Promise.all([
-      prisma.posBill.groupBy({
-        by: ["paymentType"],
-        where: {
-          businessId,
-          businessDate: { gte: monthStart, lte: monthEnd },
-        },
-        _sum: { netAmount: true },
-      }),
+      getRevenueBreakdown(businessId, monthStart, monthEnd, false),
       prisma.supplierPurchase.findMany({
         where: { businessId, fiscalMonthId, amount: { gt: 0 } },
         include: {
@@ -83,10 +77,18 @@ export async function computeBreakdown(
 
   // Revenue is POS net sales only. Bank credits and legacy overrides are not sales.
   const revenue: BreakdownLine[] = posByPay
-    .filter((r) => (r._sum.netAmount ?? 0) !== 0)
+    .filter((r) => r.amount !== 0)
     .map((r) => ({
-      label: r.paymentType || "อื่นๆ / ไม่ระบุ",
-      amount: r._sum.netAmount ?? 0,
+      label:
+        r.payment === "revenue.manual"
+          ? ({
+              "revenue.channel.CASH": "เงินสด",
+              "revenue.channel.TRANSFER": "เงินโอน",
+              "revenue.channel.DELIVERY": "เดลิเวอรี",
+              "revenue.channel.OTHER": "อื่นๆ",
+            }[r.channel] ?? "ยอดขายกรอกเอง")
+          : r.payment || "อื่นๆ / ไม่ระบุ",
+      amount: r.amount,
     }))
     .sort((a, b) => b.amount - a.amount);
   const cogsFood: BreakdownLine[] = [];

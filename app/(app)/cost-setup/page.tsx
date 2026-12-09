@@ -1,3 +1,4 @@
+import { getRevenueBreakdown } from "@/lib/revenue-data";
 import { redirect } from "next/navigation";
 import { Settings } from "lucide-react";
 import { auth } from "@/auth";
@@ -53,15 +54,7 @@ export default async function CostSetupPage({
   const [manual, bank, pos] = await Promise.all([
     getManualCostData(business.id, month.id),
     getDetailedStatementExpenses(month.id, business.id),
-    prisma.posBill.groupBy({
-      by: ["channel", "paymentType"],
-      where: {
-        businessId: business.id,
-        businessDate: { gte: start, lte: end },
-      },
-      _sum: { netAmount: true },
-      _count: { id: true },
-    }),
+    getRevenueBreakdown(business.id, start, end),
   ]);
   const payroll = new Map(manual.payroll.map((p) => [p.employeeId, p]));
   const manualTotal =
@@ -102,10 +95,14 @@ export default async function CostSetupPage({
         laborBase={manual.laborBase}
         laborExtra={manual.legacyLaborExtra}
         revenue={pos.map((row) => ({
-          channel: row.channel || ui("ไม่ระบุ"),
-          payment: row.paymentType || ui("ไม่ระบุ"),
-          count: row._count.id,
-          amount: row._sum.netAmount ?? 0,
+          channel: row.channel.startsWith("revenue.")
+            ? ui(row.channel)
+            : row.channel || ui("ไม่ระบุ"),
+          payment: row.payment.startsWith("revenue.")
+            ? ui(row.payment)
+            : row.payment || ui("ไม่ระบุ"),
+          count: row.count,
+          amount: row.amount,
         }))}
         payrollEditor={
           <PayrollSection

@@ -75,6 +75,10 @@ async function harness({ role = "OWNER", loggedIn = true } = {}) {
       auth: async () => (loggedIn ? { user: { role, id: 1 } } : null),
     },
     "@/lib/prisma": { prisma },
+    "@/lib/bank-revenue-deletion": {
+      bankRevenueLinks: async () => [],
+      detachBankRevenue: async () => {},
+    },
     "@/lib/bank-account-options": accountOptions,
     "next/cache": { revalidatePath: (path: string) => invalidated.push(path) },
     "@/lib/kbank-parser": { parseKbankPdf() {}, suggestCategoryName() {} },

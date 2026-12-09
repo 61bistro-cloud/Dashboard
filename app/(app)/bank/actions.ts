@@ -1,4 +1,8 @@
 "use server";
+import {
+  detachBankRevenue,
+  bankRevenueLinks,
+} from "@/lib/bank-revenue-deletion";
 
 import { z } from "zod";
 import { auth } from "@/auth";
@@ -114,9 +118,13 @@ export async function addTransaction(input: z.input<typeof addTxSchema>) {
 export async function deleteTransaction(id: number) {
   await requireAccess();
   const biz = await requireBusiness();
-  // Scope the delete to the current business so a stray id can't cross tenants
-  await prisma.bankTransaction.deleteMany({
-    where: { id, businessId: biz.id },
+  await prisma.$transaction(async (tx) => {
+    if ((await bankRevenueLinks(tx, biz.id, [id])).some((r) => !r.voidedAt))
+      throw Error(
+        "รายการนี้มีการรับชำระยอดขาย กรุณาใช้ลบที่เลือกพร้อมรหัสอนุมัติ"
+      );
+    await detachBankRevenue(tx, biz.id, [id]);
+    await tx.bankTransaction.deleteMany({ where: { id, businessId: biz.id } });
   });
   revalidateBankCosts();
 }
@@ -158,6 +166,7 @@ export async function bulkDeleteTransactions(
   };
   try {
     const deleted = await prisma.$transaction(async (tx) => {
+      await detachBankRevenue(tx, biz.id, ids);
       const result = await tx.bankTransaction.deleteMany({
         where: { ...scope, id: { in: ids } },
       });

@@ -1,6 +1,6 @@
 # P&L first interface
 
-The overview shows the selected month's recorded P&L first, with revenue, expenses and direct sales/cost entry links. It uses the existing `getYearlyPL(yearBE, businessId)` totals without changing financial calculations or data sources. Revenue is POS net sales; costs are owner-entered Cost Setup amounts. Statements remain reconciliation data. Missing-cost months show a neutral, explicitly provisional result rather than a green profit claim. Year summaries flag missing costs.
+The overview shows the selected month's recorded P&L first, with revenue, expenses and direct sales/cost entry links. It uses the existing `getYearlyPL(yearBE, businessId)` totals without changing financial calculations or data sources. Revenue uses the owner-selected POS or manual-sales source, recognized on the sale date; costs are owner-entered Cost Setup amounts. Statement receipts are matched separately and do not duplicate revenue. Missing-cost months show a neutral, explicitly provisional result rather than a green profit claim. Year summaries flag missing costs.
 
 Month selection accepts `?month=ID`, uses Bangkok's current calendar month by default, then the latest available past month. January–March labels display the calendar year without updating stored fiscal labels. Cross-month links preserve the selected month. Annual reports retain their fiscal year.
 

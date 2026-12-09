@@ -1,3 +1,4 @@
+import { getRevenueDays } from "@/lib/revenue-data";
 import { redirect, notFound } from "next/navigation";
 import { Lightbulb } from "lucide-react";
 import { auth } from "@/auth";
@@ -52,15 +53,7 @@ export default async function BusinessAdvice({
   const [manual, year, bills] = await Promise.all([
     getManualCostData(business.id, selected.id),
     getYearlyPL(selected.year.yearBE, business.id),
-    prisma.posBill.groupBy({
-      by: ["businessDate"],
-      where: {
-        businessId: business.id,
-        businessDate: { gte: start, lte: end },
-      },
-      _sum: { netAmount: true },
-      _count: { id: true },
-    }),
+    getRevenueDays(business.id, start, end),
   ]);
   const costs: AdviceCost[] = COST_GROUPS.map((group) => ({
     key: group.id,
@@ -72,8 +65,10 @@ export default async function BusinessAdvice({
   }));
   costs.find((c) => c.key === "labor")!.amount +=
     manual.laborBase + manual.legacyLaborExtra;
-  const revenue = bills.reduce((sum, b) => sum + (b._sum.netAmount ?? 0), 0);
-  const billCount = bills.reduce((sum, b) => sum + b._count.id, 0);
+  const revenue = bills.rows.reduce((sum, b) => sum + b.net, 0);
+  const billCount = bills.rows.every((b) => b.source === "POS")
+    ? bills.rows.reduce((sum, b) => sum + b.count, 0)
+    : 0;
   const yearRows =
     year?.months.map((m) => {
       const cal = months.find((f) => f.id === m.fiscalMonthId)!;
@@ -116,7 +111,7 @@ export default async function BusinessAdvice({
         }
         revenue={revenue}
         billCount={billCount}
-        salesDays={bills.length}
+        salesDays={bills.rows.filter((b) => b.count > 0).length}
         costs={costs}
         daysInMonth={selected.daysInMonth}
         timing={timing}

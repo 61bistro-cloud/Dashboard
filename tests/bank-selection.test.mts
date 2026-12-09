@@ -51,6 +51,9 @@ async function setup(
     "./transaction-remark": { TransactionRemark: "remark-cell" },
     "./tx-category-select": { TxCategorySelect: "category-select" },
     "./delete-button": { DeleteButton: "delete-button" },
+    "@/components/revenue/bank-receipts": {
+      BankSalesReceiptButton: "sales-receipt-button",
+    },
   };
   const context = vm.createContext({ console });
   const code = ts.transpileModule(

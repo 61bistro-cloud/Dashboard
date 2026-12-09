@@ -23,6 +23,13 @@ async function load(
   dependencies: Record<string, any>,
   env: any = {}
 ) {
+  dependencies = {
+    "@/lib/bank-revenue-deletion": {
+      bankRevenueLinks: async () => [],
+      detachBankRevenue: async () => {},
+    },
+    ...dependencies,
+  };
   const context = vm.createContext({
     console,
     File,
@@ -186,6 +193,14 @@ async function harness(role = "OWNER") {
         auth: async () => (role === "NONE" ? null : { user: { role } }),
       },
       "@/lib/prisma": { prisma },
+      "@/lib/bank-revenue-deletion": {
+        bankRevenueLinks: async () => [],
+        detachBankRevenue: async () => {},
+      },
+      "@/lib/bank-revenue-deletion": {
+        bankRevenueLinks: async () => [],
+        detachBankRevenue: async () => {},
+      },
       "@/lib/business": { requireBusiness: async () => ({ id: 1 }) },
       "next/cache": { revalidatePath: (p: string) => invalidations.push(p) },
       "@/lib/bank-account-options": options,

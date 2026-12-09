@@ -56,6 +56,9 @@ model Business {
   driveFiles          DriveFile[]
   reconItems          ReconItem[]
   reconEntries        ReconEntry[]
+  revenueSourceRules  RevenueSourceRule[]
+  manualSales         ManualSale[]
+  revenueReceipts     RevenueReceipt[]
 }
 
 // Explicit business access for shop OWNER, ACCOUNTANT and STAFF. Only system
@@ -107,15 +110,17 @@ model FiscalMonth {
   fullLabel     String // "เมษายน 2569"
   daysInMonth   Int
 
-  year             FiscalYear               @relation(fields: [yearId], references: [id], onDelete: Cascade)
-  payrolls         EmployeePayroll[]
-  payrollExtras    PayrollExtra[]
-  purchases        SupplierPurchase[]
-  fixedCosts       FixedCost[]
-  revenueOverrides MonthlyRevenueOverride[]
-  bankTransactions BankTransaction[]
-  accountOpenings  AccountOpening[]
-  closings         MonthlyClosing[]
+  year               FiscalYear               @relation(fields: [yearId], references: [id], onDelete: Cascade)
+  payrolls           EmployeePayroll[]
+  payrollExtras      PayrollExtra[]
+  purchases          SupplierPurchase[]
+  fixedCosts         FixedCost[]
+  revenueOverrides   MonthlyRevenueOverride[]
+  bankTransactions   BankTransaction[]
+  accountOpenings    AccountOpening[]
+  closings           MonthlyClosing[]
+  revenueSourceRules RevenueSourceRule[]
+  manualSales        ManualSale[]
 
   @@unique([yearId, monthIndex])
   @@index([calendarYear, calendarMonth])
@@ -139,7 +144,7 @@ model Employee {
 }
 
 model EmployeePayroll {
-  id            Int   @id @default(autoincrement())
+  id            Int     @id @default(autoincrement())
   businessId    Int
   employeeId    Int
   fiscalMonthId Int
@@ -201,7 +206,7 @@ model Supplier {
 }
 
 model SupplierPurchase {
-  id            Int   @id @default(autoincrement())
+  id            Int     @id @default(autoincrement())
   businessId    Int
   supplierId    Int
   fiscalMonthId Int
@@ -268,14 +273,14 @@ model MonthlyRevenueOverride {
 // ───────── POS Bills (จาก Foodstory) ─────────
 
 model PosBill {
-  id          String // หมายเลขใบเสร็จ (Foodstory receipt ID) — unique per business
-  businessId  Int
-  paidAt      DateTime // วันที่+เวลาที่ชำระเงิน
-  paymentDate String // "YYYY-MM-DD" — actual payment date (calendar)
+  id           String // หมายเลขใบเสร็จ (Foodstory receipt ID) — unique per business
+  businessId   Int
+  paidAt       DateTime // วันที่+เวลาที่ชำระเงิน
+  paymentDate  String // "YYYY-MM-DD" — actual payment date (calendar)
   /// "YYYY-MM-DD" — business day (cutoff 04:00). A bill paid 2026-05-01 02:30
   /// counts as the 2026-04-30 business day. Use this for revenue grouping
   /// to match Foodstory dashboard.
-  businessDate String @default("")
+  businessDate String   @default("")
   posId        String?
   invoiceNo    String?
 
@@ -358,10 +363,10 @@ model PosImportBatch {
 // ───────── Bank & Reconciliation ─────────
 
 model BankAccount {
-  id         Int    @id @default(autoincrement())
-  businessId Int
-  code       String // "KBANK", "SCB", "CASH", "KBANK_CREDIT" — unique per business
-  name       String
+  id          Int     @id @default(autoincrement())
+  businessId  Int
+  code        String // "KBANK", "SCB", "CASH", "KBANK_CREDIT" — unique per business
+  name        String
   // "BANK" = checking/savings, "CREDIT_CARD" = card (closing balance shown as
   // outstanding debt rather than asset).
   accountType String  @default("BANK")
@@ -423,12 +428,12 @@ model BankTransaction {
   accountId     Int
   categoryId    Int?
 
-  date        DateTime
-  description String
-  deposit     Float    @default(0)
-  withdraw    Float    @default(0)
-  channel     String? // K PLUS / SCB Mobile / EDC / Cash / ATM ...
-  note        String?
+  date         DateTime
+  description  String
+  deposit      Float    @default(0)
+  withdraw     Float    @default(0)
+  channel      String? // K PLUS / SCB Mobile / EDC / Cash / ATM ...
+  note         String?
   // Running balance shown on the statement after this row. Used to dedupe
   // re-imports of overlapping date ranges. Null for manual entries.
   balanceAfter Float?
@@ -436,14 +441,88 @@ model BankTransaction {
   createdAt   DateTime @default(now())
   createdById String?
 
-  business    Business             @relation(fields: [businessId], references: [id])
-  account     BankAccount          @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  fiscalMonth FiscalMonth          @relation(fields: [fiscalMonthId], references: [id], onDelete: Cascade)
-  category    TransactionCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  createdBy   User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  business        Business             @relation(fields: [businessId], references: [id])
+  account         BankAccount          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  fiscalMonth     FiscalMonth          @relation(fields: [fiscalMonthId], references: [id], onDelete: Cascade)
+  category        TransactionCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdBy       User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  revenueReceipts RevenueReceipt[]
 
+  @@unique([businessId, id])
   @@index([businessId, fiscalMonthId, accountId, date])
   @@index([categoryId])
+}
+
+// Revenue is recognized on saleDate; receipts never add revenue a second time.
+// Rules start at a fiscal month and apply until the next rule. No rule = POS.
+model RevenueSourceRule {
+  businessId    Int
+  fiscalMonthId Int
+  source        String // POS | MANUAL
+  updatedAt     DateTime    @updatedAt
+  updatedById   String
+  business      Business    @relation(fields: [businessId], references: [id])
+  fiscalMonth   FiscalMonth @relation(fields: [fiscalMonthId], references: [id])
+
+  @@id([businessId, fiscalMonthId])
+}
+
+model ManualSale {
+  businessId    Int
+  id            String
+  fiscalMonthId Int
+  saleDate      String // YYYY-MM-DD, actual sale date (Bangkok calendar)
+  customerName  String
+  reference     String
+  channel       String // CASH | TRANSFER | DELIVERY | OTHER
+  note          String
+  netSatang     BigInt
+  vatSatang     BigInt           @default(0)
+  totalSatang   BigInt
+  creationKey   String // immutable idempotency payload digest
+  revision      Int              @default(1)
+  voidedAt      DateTime?
+  voidedById    String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  createdById   String
+  updatedById   String
+  business      Business         @relation(fields: [businessId], references: [id])
+  fiscalMonth   FiscalMonth      @relation(fields: [fiscalMonthId], references: [id])
+  receipts      RevenueReceipt[]
+
+  @@id([businessId, id])
+  @@index([businessId, saleDate])
+  @@index([businessId, fiscalMonthId])
+}
+
+model RevenueReceipt {
+  businessId        Int
+  id                String
+  saleId            String
+  bankTransactionId Int?
+  bankOrigin        Boolean          @default(false)
+  receivedDate      String // actual payment date; a linked bank has its own posting date
+  amountSatang      BigInt // money actually received
+  deductionSatang   BigInt           @default(0) // explicit withheld fee; not an automatic P&L expense
+  method            String // CASH | TRANSFER | DELIVERY | OTHER
+  note              String
+  creationKey       String
+  revision          Int              @default(1)
+  voidedAt          DateTime?
+  voidedById        String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  createdById       String
+  updatedById       String
+  business          Business         @relation(fields: [businessId], references: [id])
+  sale              ManualSale       @relation(fields: [businessId, saleId], references: [businessId, id])
+  bankTransaction   BankTransaction? @relation(fields: [businessId, bankTransactionId], references: [businessId, id], onDelete: Restrict)
+
+  @@id([businessId, id])
+  @@index([businessId, saleId])
+  @@index([businessId, bankTransactionId])
+  @@index([businessId, receivedDate])
 }
 
 // ───────── Monthly P&L Closing (ปิดงบรายเดือน) ─────────
@@ -516,14 +595,14 @@ model ClosingLog {
 // ───────── Daily reconciliation (รายการกระทบยอด + ยอดเข้าจริงที่กรอกเอง) ─────────
 
 model ReconItem {
-  id         Int     @id @default(autoincrement())
-  businessId Int
-  name       String
+  id            Int      @id @default(autoincrement())
+  businessId    Int
+  name          String
   /// Priority: bills are matched against items in this order, first match wins.
-  sortOrder  Int     @default(0)
-  active     Boolean @default(true)
+  sortOrder     Int      @default(0)
+  active        Boolean  @default(true)
   /// Which PosBill field to match on: PAYMENT | TABLE | CHANNEL. Null = manual-only.
-  matchField String?
+  matchField    String?
   /// Comma-separated, case-insensitive "contains" keywords.
   matchKeywords String?
   createdAt     DateTime @default(now())
@@ -539,10 +618,10 @@ model ReconEntry {
   businessId  Int
   reconItemId Int
   /// Business day, YYYY-MM-DD
-  date      String
-  actual    Float
-  note      String?
-  updatedAt DateTime @updatedAt
+  date        String
+  actual      Float
+  note        String?
+  updatedAt   DateTime @updatedAt
 
   business  Business  @relation(fields: [businessId], references: [id])
   reconItem ReconItem @relation(fields: [reconItemId], references: [id], onDelete: Cascade)

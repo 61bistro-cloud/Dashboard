@@ -36,6 +36,43 @@ try {
   const endpoint = new URL(connection);
   if (!endpoint.hostname.endsWith(".neon.tech"))
     throw Error("Neon connection required");
+  const headers = {
+    "Content-Type": "application/json",
+    "Neon-Connection-String": connection,
+    "Neon-Raw-Text-Output": "true",
+    "Neon-Array-Mode": "false",
+    "Neon-Batch-Read-Only": "true",
+    "Neon-Batch-Isolation-Level": "RepeatableRead",
+  };
+  // Discover optional additive tables before taking the consistent data snapshot.
+  // This keeps old databases readable without omitting the new ledger from backups.
+  const optionalTables = ["RevenueSourceRule", "ManualSale", "RevenueReceipt"];
+  const discovery = await fetch(`https://${endpoint.hostname}/sql`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      queries: [
+        {
+          query: "SELECT current_setting('transaction_read_only') AS readonly",
+          params: [],
+        },
+        {
+          query:
+            "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name = ANY($1::text[]) ORDER BY table_name",
+          params: [`{${optionalTables.join(",")}}`],
+        },
+      ],
+    }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!discovery.ok) throw Error("Schema discovery failed");
+  const discovered = await discovery.json();
+  if (discovered.results?.[0]?.rows?.[0]?.readonly !== "on")
+    throw Error("Read-only discovery not verified");
+  const present = discovered.results[1].rows.map((r) => r.table_name);
+  if (present.length && present.length !== optionalTables.length)
+    throw Error("Partial revenue schema");
+  tables.push(...present);
   const queries = [
     "SELECT current_setting('transaction_read_only') AS readonly",
     ...tables.map(
@@ -46,14 +83,7 @@ try {
   ];
   const response = await fetch(`https://${endpoint.hostname}/sql`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Neon-Connection-String": connection,
-      "Neon-Raw-Text-Output": "true",
-      "Neon-Array-Mode": "false",
-      "Neon-Batch-Read-Only": "true",
-      "Neon-Batch-Isolation-Level": "RepeatableRead",
-    },
+    headers,
     body: JSON.stringify({
       queries: queries.map((query) => ({ query, params: [] })),
     }),
@@ -131,6 +161,66 @@ try {
       issue: "transactions-on-hidden-accounts",
       count: hiddenCount,
     });
+  if (records.ManualSale) {
+    const sales = new Map(
+      records.ManualSale.map((r) => [`${r.businessId}:${r.id}`, r])
+    );
+    const bank = new Map(records.BankTransaction.map((r) => [r.id, r]));
+    const paid = new Map(),
+      credits = new Map();
+    let invalidLinks = 0,
+      invalidBalances = 0,
+      invalidSaleMonths = 0;
+    for (const sale of records.ManualSale) {
+      const month = months.get(sale.fiscalMonthId);
+      if (
+        !month ||
+        sale.saleDate.slice(0, 7) !==
+          `${month.calendarYear}-${String(month.calendarMonth).padStart(2, "0")}`
+      )
+        invalidSaleMonths++;
+    }
+    for (const receipt of records.RevenueReceipt) {
+      const key = `${receipt.businessId}:${receipt.saleId}`;
+      if (
+        !sales.has(key) ||
+        (receipt.bankTransactionId != null &&
+          bank.get(receipt.bankTransactionId)?.businessId !==
+            receipt.businessId)
+      )
+        invalidLinks++;
+      if (receipt.voidedAt) continue;
+      paid.set(
+        key,
+        (paid.get(key) ?? 0n) +
+          BigInt(receipt.amountSatang) +
+          BigInt(receipt.deductionSatang)
+      );
+      if (receipt.bankTransactionId != null)
+        credits.set(
+          receipt.bankTransactionId,
+          (credits.get(receipt.bankTransactionId) ?? 0n) +
+            BigInt(receipt.amountSatang)
+        );
+    }
+    for (const [key, amount] of paid)
+      if (amount > BigInt(sales.get(key)?.totalSatang ?? 0)) invalidBalances++;
+    for (const [id, amount] of credits)
+      if (amount > BigInt(Math.round((bank.get(id)?.deposit ?? 0) * 100)))
+        invalidBalances++;
+    if (invalidLinks)
+      findings.push({ issue: "revenue-ownership", count: invalidLinks });
+    if (invalidBalances)
+      findings.push({
+        issue: "receipt-over-allocation",
+        count: invalidBalances,
+      });
+    if (invalidSaleMonths)
+      findings.push({
+        issue: "sale-date-month-mismatch",
+        count: invalidSaleMonths,
+      });
+  }
   const groups = {};
   for (const t of [
     "EmployeePayroll",
@@ -176,8 +266,10 @@ try {
     const before = JSON.parse(readFileSync(process.argv[3], "utf8"));
     if (before.databaseFingerprint !== snapshot.databaseFingerprint)
       throw Error("Database identity changed");
-    changed = tables.filter(
-      (t) => before.fingerprints[t]?.sha256 !== fingerprints[t].sha256
+    changed = tables.filter((t) =>
+      before.fingerprints[t]
+        ? before.fingerprints[t].sha256 !== fingerprints[t].sha256
+        : fingerprints[t].count > 0
     );
   }
   console.log(

@@ -1,3 +1,5 @@
+import { revenueSource as selectedRevenueSource } from "@/lib/revenue";
+import { getRevenueDays } from "@/lib/revenue-data";
 import {
   categoryBucket,
   supplierGroups,
@@ -33,10 +35,11 @@ export type MonthlyTotals = {
   fullLabel: string;
   daysInMonth: number;
 
+  revenueSource?: "POS" | "MANUAL" | "MIXED";
   posBillCount: number;
   posNetSum: number;
   override: number;
-  netRevenue: number; // POS net sales only; legacy overrides are retained but not applied
+  netRevenue: number; // Selected sales source, by sale date; receipts/legacy overrides never add revenue
 
   costSource: "statement" | "manual" | "mixed";
   pendingStatementCost: number;
@@ -97,13 +100,12 @@ export async function getYearlyPL(
   const lastMonth = year.months[11];
   const yearEnd = `${lastMonth.calendarYear}-${String(lastMonth.calendarMonth).padStart(2, "0")}-${String(lastMonth.daysInMonth).padStart(2, "0")}`;
 
-  // Batch query: aggregate POS sales by businessDate for the whole year
-  const billRows = await prisma.posBill.groupBy({
-    by: ["businessDate"],
-    where: { businessId, businessDate: { gte: yearStart, lte: yearEnd } },
-    _sum: { netAmount: true },
-    _count: { id: true },
-  });
+  const revenue = await getRevenueDays(businessId, yearStart, yearEnd);
+  const billRows = revenue.rows.map((row) => ({
+    businessDate: row.date,
+    _sum: { netAmount: row.net },
+    _count: { id: row.count },
+  }));
 
   // Reduce daily into per-fiscal-month buckets
   const posByMonth = new Map<number, { net: number; count: number }>();
@@ -228,6 +230,10 @@ export async function getYearlyPL(
 
     return {
       fiscalMonthId: m.id,
+      revenueSource: selectedRevenueSource(
+        revenue.rules,
+        `${m.calendarYear}-${String(m.calendarMonth).padStart(2, "0")}-01`
+      ),
       monthIndex: m.monthIndex,
       label: m.label,
       fullLabel: m.fullLabel,
@@ -353,19 +359,21 @@ export async function getDailyPL(
   const monthStart = `${month.calendarYear}-${String(month.calendarMonth).padStart(2, "0")}-01`;
   const monthEnd = `${month.calendarYear}-${String(month.calendarMonth).padStart(2, "0")}-${String(days).padStart(2, "0")}`;
 
-  // Per-day POS aggregates
-  const billRows = await prisma.posBill.groupBy({
-    by: ["businessDate"],
-    where: { businessId, businessDate: { gte: monthStart, lte: monthEnd } },
-    _sum: {
-      netAmount: true,
-      grossAmount: true,
-      totalDiscount: true,
-      vatAmount: true,
-    },
-    _count: { id: true },
-  });
-  const byDate = new Map(billRows.map((r) => [r.businessDate, r]));
+  const revenue = await getRevenueDays(businessId, monthStart, monthEnd);
+  const byDate = new Map(
+    revenue.rows.map((row) => [
+      row.date,
+      {
+        _sum: {
+          netAmount: row.net,
+          grossAmount: row.gross,
+          totalDiscount: row.discount,
+          vatAmount: row.vat,
+        },
+        _count: { id: row.count },
+      },
+    ])
+  );
 
   // Allocations: per-day = monthly total / daysInMonth
   const foodPerDay = monthTotals.cogs / days; // COGS distributed (per Excel)
@@ -500,11 +508,10 @@ export async function getDataQuality(
   const lastMonth = year.months[11];
   const yearEnd = `${lastMonth.calendarYear}-${String(lastMonth.calendarMonth).padStart(2, "0")}-${String(lastMonth.daysInMonth).padStart(2, "0")}`;
 
-  const distinctDates = await prisma.posBill.findMany({
-    where: { businessId, businessDate: { gte: yearStart, lte: yearEnd } },
-    distinct: ["businessDate"],
-    select: { businessDate: true },
-  });
+  const revenue = await getRevenueDays(businessId, yearStart, yearEnd);
+  const distinctDates = revenue.rows
+    .filter((row) => row.count > 0)
+    .map((row) => ({ businessDate: row.date }));
 
   const daysByMonth = new Map<number, number>();
   for (const m of year.months) daysByMonth.set(m.id, 0);
