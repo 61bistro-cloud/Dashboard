@@ -3575,8 +3575,8 @@
     "en": "Revenue and costs for profit & loss"
   },
   "รายได้จากยอดขายหน้าร้าน • ต้นทุนจากเจ้าของกรอกเองทุกเดือน • Statement ใช้ตรวจเทียบเท่านั้น": {
-    "en": "Revenue from POS sales • Owner-entered costs every month • Statements are for comparison only",
-    "th": "รายได้จากยอดขายหน้าร้าน • ต้นทุนจากเจ้าของกรอกเองทุกเดือน • รายการเดินบัญชี ใช้ตรวจเทียบเท่านั้น"
+    "th": "รายได้จากแหล่งยอดขายที่เลือก • ต้นทุนจากเจ้าของกรอกเอง • เงินเข้าใช้จับคู่รับชำระ",
+    "en": "Revenue uses the selected sales source; costs are owner-entered. Bank credits match payments."
   },
   "บันทึกต้นทุน": {
     "en": "Save costs"
@@ -3633,8 +3633,8 @@
     "en": "POS revenue and owner-entered costs power the dashboard and profit & loss every month"
   },
   "ใช้ต้นทุนที่เจ้าของกรอกเองทุกเดือน • รายได้จากยอดขายหน้าร้าน • Statement ใช้ตรวจเทียบการจ่ายเท่านั้น": {
-    "en": "Uses owner-entered costs every month and POS revenue. Statements only compare payments.",
-    "th": "ใช้ต้นทุนที่เจ้าของกรอกเองทุกเดือน • รายได้จากยอดขายหน้าร้าน • รายการเดินบัญชี ใช้ตรวจเทียบการจ่ายเท่านั้น"
+    "th": "ใช้ต้นทุนที่เจ้าของกรอกเอง • รายได้จากแหล่งยอดขายที่เลือก • รับเงินภายหลังไม่เพิ่มรายได้ซ้ำ",
+    "en": "Costs use owner-entered amounts. Revenue uses the selected sales source; later receipts do not add revenue again."
   },
   "ต้นทุนขาย": {
     "en": "Cost of goods sold"
@@ -5162,8 +5162,8 @@
     "en": "Getting started & understanding your figures"
   },
   "pl.helpSales": {
-    "th": "บันทึกหรือนำเข้ายอดขายในหน้าบันทึกยอดขาย ระบบใช้ยอดขายสุทธิคำนวณรายได้",
-    "en": "Record or import sales on the Sales page. Net sales are used as revenue."
+    "th": "เลือกนำเข้าจาก POS หรือบันทึกยอดขายเองในหน้ายอดขาย ระบบใช้ยอดขายสุทธิตามวันที่ขายคำนวณรายได้",
+    "en": "Choose POS imports or manual sales on Sales. Net sales are recognized on the sale date."
   },
   "pl.helpCosts": {
     "th": "กรอกต้นทุนขาย ค่าแรง และค่าใช้จ่ายอื่นให้ครบในหน้าสรุปต้นทุน",
@@ -5174,8 +5174,8 @@
     "en": "Profit or loss = revenue − expenses. Select a month above to review earlier periods."
   },
   "pl.helpBank": {
-    "th": "รายการเดินบัญชีใช้ตรวจเทียบการรับจ่าย ไม่บวกเป็นยอดขายหรือต้นทุนซ้ำ",
-    "en": "Bank statements are used to check receipts and payments. They do not add duplicate sales or costs."
+    "th": "สเตทเมนท์ใช้จับคู่การรับเงิน ยอดขายใหม่ต้องยืนยันก่อน รายการที่เคยบันทึกแล้วจะไม่บวกรายได้ซ้ำ",
+    "en": "Use statements to match payments. Confirm unrecorded sales first; existing sales are not counted again."
   },
   "pl.signInTagline": {
     "th": "รู้ว่าร้านกำไรหรือขาดทุน ในหน้าเดียว",
@@ -5272,5 +5272,501 @@
   "ดู": {
     "th": "ดู",
     "en": "View"
+  },
+  "revenue.source": {
+    "th": "แหล่งรายได้",
+    "en": "Revenue source"
+  },
+  "revenue.pos": {
+    "th": "นำเข้าจาก POS",
+    "en": "Import from POS"
+  },
+  "revenue.manual": {
+    "th": "บันทึกเอง (ไม่มี POS)",
+    "en": "Enter sales without POS"
+  },
+  "revenue.sourceHelp": {
+    "th": "เลือกรูปแบบรายได้ของร้าน รายการเงินเข้าไม่ถูกนับเป็นยอดขายอัตโนมัติ",
+    "en": "Choose how this shop records revenue. Bank credits are not automatically treated as sales."
+  },
+  "revenue.chooseSource": {
+    "th": "รูปแบบยอดขาย",
+    "en": "Sales entry method"
+  },
+  "revenue.effective {v0}": {
+    "th": "เริ่มตั้งแต่ {v0} และเดือนถัดไปจนกว่าจะเปลี่ยนใหม่ ยอดก่อนเดือนนี้ยังคงเดิม",
+    "en": "Applies from {v0} until the next change. Earlier months are unchanged."
+  },
+  "revenue.useSource": {
+    "th": "ใช้รูปแบบนี้",
+    "en": "Use this method"
+  },
+  "revenue.ownerSource": {
+    "th": "เจ้าของร้านเป็นผู้เปลี่ยนรูปแบบรายได้",
+    "en": "Only the shop owner can change the revenue source."
+  },
+  "revenue.addSale": {
+    "th": "บันทึกยอดขาย",
+    "en": "Record sale"
+  },
+  "revenue.editSale": {
+    "th": "แก้ไขยอดขาย",
+    "en": "Edit sale"
+  },
+  "revenue.saleDate": {
+    "th": "วันที่ขาย",
+    "en": "Sale date"
+  },
+  "revenue.saleTotal": {
+    "th": "ยอดขายหลังส่วนลด (บาท)",
+    "en": "Sale amount after discounts (THB)"
+  },
+  "revenue.customer": {
+    "th": "ลูกค้า / ผู้จ่าย",
+    "en": "Customer / payer"
+  },
+  "revenue.reference": {
+    "th": "เลขบิล / เลขอ้างอิง",
+    "en": "Invoice / reference"
+  },
+  "revenue.paymentState": {
+    "th": "การรับชำระ",
+    "en": "Payment status"
+  },
+  "revenue.status.PAID": {
+    "th": "รับชำระครบแล้ว",
+    "en": "Fully settled"
+  },
+  "revenue.status.UNPAID": {
+    "th": "รอรับชำระ",
+    "en": "Awaiting payment"
+  },
+  "revenue.status.PARTIAL": {
+    "th": "รับชำระบางส่วน",
+    "en": "Partially settled"
+  },
+  "revenue.channel.CASH": {
+    "th": "เงินสด",
+    "en": "Cash"
+  },
+  "revenue.channel.TRANSFER": {
+    "th": "เงินโอน",
+    "en": "Bank transfer"
+  },
+  "revenue.channel.DELIVERY": {
+    "th": "เดลิเวอรี",
+    "en": "Delivery"
+  },
+  "revenue.channel.OTHER": {
+    "th": "อื่นๆ",
+    "en": "Other"
+  },
+  "revenue.receivedAmount": {
+    "th": "เงินที่รับจริง (บาท)",
+    "en": "Amount received (THB)"
+  },
+  "revenue.receivedDate": {
+    "th": "วันที่รับเงินจริง",
+    "en": "Payment date"
+  },
+  "revenue.withheldFee": {
+    "th": "ค่าธรรมเนียมที่ถูกหัก",
+    "en": "Withheld fees"
+  },
+  "revenue.feeHelp": {
+    "th": "ใช้เฉพาะค่าธรรมเนียมที่ถูกหักจากยอดขาย ส่วนนี้ช่วยปิดยอดค้างรับ แต่ยังต้องกรอกเป็นค่าใช้จ่ายในสรุปต้นทุนเองเพียงครั้งเดียว",
+    "en": "Use only for fees withheld from the sale. This settles the receivable but does not add an expense. Record the fee once in Costs."
+  },
+  "revenue.moreDetails": {
+    "th": "รายละเอียดเพิ่มเติม",
+    "en": "More details"
+  },
+  "revenue.vatIncluded": {
+    "th": "ยอดนี้รวมภาษีมูลค่าเพิ่ม 7%",
+    "en": "This amount includes 7% VAT"
+  },
+  "revenue.vat": {
+    "th": "ภาษีมูลค่าเพิ่ม",
+    "en": "VAT"
+  },
+  "revenue.lockedSaleHelp": {
+    "th": "รายการนี้มีการรับชำระแล้ว แก้ชื่อและหมายเหตุได้ หากต้องแก้วันที่หรือยอด ให้ยกเลิกรับชำระก่อน",
+    "en": "This sale has payments. You can edit its name and notes. Cancel its receipts before changing the sale date or amount."
+  },
+  "revenue.confirmBankSale": {
+    "th": "ยืนยันว่าเป็นยอดขายจริง ไม่ใช่เงินเติมร้าน เงินกู้ หรือเงินโอนระหว่างบัญชี",
+    "en": "I confirm this is a sale, rather than owner funding, a loan or an internal transfer."
+  },
+  "revenue.saleDateHelp": {
+    "th": "รายได้อยู่ในเดือนตามวันที่ขาย การรับเงินภายหลังจะไม่เพิ่มรายได้ซ้ำ",
+    "en": "Revenue belongs to the sale date. Later payments do not add revenue again."
+  },
+  "revenue.recordReceipt": {
+    "th": "บันทึกรับชำระ",
+    "en": "Record payment"
+  },
+  "revenue.remaining": {
+    "th": "ยอดค้างรับ",
+    "en": "Outstanding"
+  },
+  "revenue.received": {
+    "th": "รับเงินจริงแล้ว",
+    "en": "Money received"
+  },
+  "revenue.netSales": {
+    "th": "ยอดขายสุทธิ",
+    "en": "Net sales"
+  },
+  "revenue.receiptHelp": {
+    "th": "ใช้เมื่อรับเงินจริงแล้ว หากมีรายการในสเตทเมนท์ ให้ไปจับคู่ยอดรับเงินเดิมแทนการบันทึกซ้ำ",
+    "en": "Record money already received. When its statement arrives, link this existing receipt instead of adding another payment."
+  },
+  "revenue.voidSale": {
+    "th": "ยกเลิกยอดขาย",
+    "en": "Cancel sale"
+  },
+  "revenue.voidReceipt": {
+    "th": "ยกเลิกรับชำระ",
+    "en": "Cancel payment"
+  },
+  "revenue.voidSaleHelp": {
+    "th": "ยกเลิกรายการนี้ออกจากรายได้ โดยเก็บรายการเดิมไว้ตรวจสอบ รายการที่มีรับชำระต้องยกเลิกรับชำระก่อน",
+    "en": "Exclude this sale from revenue while retaining its record. Cancel active receipts first."
+  },
+  "revenue.voidReceiptHelp": {
+    "th": "ยอดค้างรับจะเพิ่มกลับตามเงินที่ยกเลิก ยอดขายและรายการธนาคารยังคงเดิม",
+    "en": "The cancelled payment returns to outstanding receivables. The sale and bank transaction remain unchanged."
+  },
+  "revenue.search": {
+    "th": "ค้นหาลูกค้า / เลขอ้างอิง",
+    "en": "Search customer / reference"
+  },
+  "revenue.dailySales": {
+    "th": "ยอดขายประจำวัน",
+    "en": "Daily sales"
+  },
+  "revenue.receiptHistory": {
+    "th": "รายการรับชำระ",
+    "en": "Payment records"
+  },
+  "revenue.matched": {
+    "th": "จับคู่สเตทเมนท์แล้ว",
+    "en": "Statement matched"
+  },
+  "revenue.notMatched": {
+    "th": "ยังไม่ได้จับคู่สเตทเมนท์",
+    "en": "Not linked to a statement"
+  },
+  "revenue.partMatched": {
+    "th": "จับคู่บางส่วน",
+    "en": "Partially matched"
+  },
+  "revenue.empty": {
+    "th": "ยังไม่มีรายการที่ตรงกับเงื่อนไข",
+    "en": "No matching sales."
+  },
+  "revenue.showMonth": {
+    "th": "ดูยอดขายเดือนที่เลือก",
+    "en": "View selected month"
+  },
+  "revenue.allOutstanding": {
+    "th": "ยอดค้างรับทุกเดือน",
+    "en": "All outstanding receivables"
+  },
+  "revenue.openReconcile": {
+    "th": "จับคู่เงินเข้าในบัญชี",
+    "en": "Match bank receipts"
+  },
+  "revenue.summaryHelp": {
+    "th": "ยอดรับเงินและยอดค้างรับเป็นสถานะปัจจุบันของยอดขายเดือนที่เลือก รวมการชำระในเดือนถัดมา",
+    "en": "Receipts and outstanding amounts show the current status of the selected sales, including payments received in later months."
+  },
+  "revenue.allOutstandingHelp": {
+    "th": "แสดงยอดขายที่ยังรับชำระไม่ครบจากทุกเดือน พร้อมยอดรับชำระถึงปัจจุบัน",
+    "en": "Shows sales with an outstanding balance across all months and payments received so far."
+  },
+  "revenue.salesTitle": {
+    "th": "ยอดขายและการรับชำระ",
+    "en": "Sales & payments"
+  },
+  "revenue.manualHelp": {
+    "th": "บันทึกยอดขายตามวันที่ขาย แล้วติดตามการรับชำระได้ที่นี่",
+    "en": "Record sales on the sale date and track their payments here."
+  },
+  "revenue.howCreditWorks": {
+    "th": "ยอดขายกับเงินเข้าต่างเดือน ทำอย่างไร",
+    "en": "Sales and payments in different months"
+  },
+  "revenue.helpRecordSale": {
+    "th": "บันทึกวันที่ขายและยอดขาย หากยังไม่ได้รับเงิน เลือกรอรับชำระและระบุลูกค้าหรือเลขอ้างอิง",
+    "en": "Enter the sale date and amount. For credit sales, choose Awaiting payment and enter a customer or reference."
+  },
+  "revenue.helpReceiveLater": {
+    "th": "เมื่อเงินเข้าจริง เลือกรายการธนาคารแล้วจับคู่กับยอดขายที่ค้างรับ รองรับทยอยจ่ายและจ่ายรวมหลายบิล",
+    "en": "When payment arrives, match the bank credit to outstanding sales. Split payments and one transfer covering several sales are supported."
+  },
+  "revenue.helpMatchExisting": {
+    "th": "ถ้าเคยบันทึกรับเงินแล้ว ให้เลือกจับคู่ยอดรับเงินเดิม เพื่อป้องกันยอดซ้ำ รวมถึงเงินสดที่นำฝากธนาคารภายหลัง",
+    "en": "If you already recorded the payment, link the existing receipt to avoid duplication. This also applies to cash later deposited into a bank."
+  },
+  "revenue.noPosHint": {
+    "th": "ไม่มี POS? ตั้งค่าบันทึกยอดขายเอง",
+    "en": "No POS? Set up manual sales"
+  },
+  "revenue.matchSale": {
+    "th": "รับชำระยอดขาย",
+    "en": "Match sales payment"
+  },
+  "revenue.bankCredit": {
+    "th": "เงินเข้ารายการนี้",
+    "en": "Bank credit"
+  },
+  "revenue.unallocated": {
+    "th": "รอจับคู่",
+    "en": "Unallocated"
+  },
+  "revenue.linkedPayments": {
+    "th": "รายการที่จับคู่แล้ว",
+    "en": "Matched receipts"
+  },
+  "revenue.unmatch": {
+    "th": "ยกเลิกการจับคู่",
+    "en": "Unmatch receipt"
+  },
+  "revenue.unmatchHelp": {
+    "th": "การรับชำระที่สร้างจากสเตทเมนท์นี้จะถูกยกเลิกด้วย หากบันทึกรับเงินไว้ก่อนแล้ว ระบบจะเก็บยอดรับเงินเดิมไว้",
+    "en": "Receipts created from this statement will also be cancelled. Independently recorded payments will be retained."
+  },
+  "revenue.inflowAction": {
+    "th": "จัดการเงินเข้า",
+    "en": "Bank credit action"
+  },
+  "revenue.action.MATCH": {
+    "th": "รับชำระยอดเดิม",
+    "en": "Pay existing sales"
+  },
+  "revenue.action.NEW": {
+    "th": "ยอดขายใหม่",
+    "en": "New sale"
+  },
+  "revenue.action.OTHER": {
+    "th": "เงินเข้าอื่น",
+    "en": "Other inflow"
+  },
+  "revenue.matchHelp": {
+    "th": "เลือกยอดค้างรับ หรือยอดรับเงินที่เคยบันทึกแล้ว เลือกหลายรายการได้ โดยรวมไม่เกินเงินเข้ารายการนี้",
+    "en": "Choose outstanding sales or previously recorded payments. Multiple selections must fit within this bank credit."
+  },
+  "revenue.payOutstanding": {
+    "th": "รับชำระยอดค้าง",
+    "en": "Pay outstanding balance"
+  },
+  "revenue.linkRecorded": {
+    "th": "จับคู่ยอดรับเงินเดิม",
+    "en": "Link recorded payment"
+  },
+  "revenue.noCandidates": {
+    "th": "ไม่พบรายการ ลองค้นหาชื่อลูกค้าหรือเลขอ้างอิง หรือเลือกยอดขายใหม่หากยังไม่เคยบันทึก",
+    "en": "No sales found. Search by customer or reference, or record a new sale if it has not been entered."
+  },
+  "revenue.selectedAmount": {
+    "th": "เงินรับที่เลือก",
+    "en": "Selected receipts"
+  },
+  "revenue.confirmMatch": {
+    "th": "ยืนยันจับคู่",
+    "en": "Confirm matching"
+  },
+  "revenue.newBankSaleHelp": {
+    "th": "ใช้เมื่อยังไม่ได้บันทึกยอดขายนี้ ตรวจวันที่ขายและยอดก่อนยืนยัน หากเคยบันทึกแล้ว ให้เลือกยอดเดิม",
+    "en": "Use only for an unrecorded sale. Check its sale date and amount. For an existing sale, choose Pay existing sales."
+  },
+  "revenue.chooseManualFirst": {
+    "th": "ตั้งค่าเดือนนี้เป็นบันทึกเองในหน้ายอดขายก่อน หากเป็นยอดขายเดือนก่อน ให้บันทึกในเดือนที่ขายแล้วกลับมาจับคู่",
+    "en": "Set this month to manual entry on Sales first. For an earlier sale, record it in its sale month, then match it here."
+  },
+  "revenue.otherInflowHelp": {
+    "th": "เงินเติมร้าน เงินกู้ และโอนระหว่างบัญชีไม่ใช่ยอดขาย จัดหมวดในตารางรายการธนาคารได้ โดยไม่ต้องเพิ่มยอดขาย",
+    "en": "Owner funding, loans and internal transfers are not sales. Categorize them in the bank table without creating sales."
+  },
+  "revenue.returnCategories": {
+    "th": "กลับไปจัดหมวดรายการ",
+    "en": "Return to bank categories"
+  },
+  "revenue.salesReceipt": {
+    "th": "รับชำระยอดขาย",
+    "en": "Sales payment"
+  },
+  "revenue.receivablesReconcile": {
+    "th": "กระทบยอดการรับชำระ",
+    "en": "Reconcile sales payments"
+  },
+  "revenue.reconcileHelp": {
+    "th": "ยอดขายอาจรับเงินคนละเดือน เลือกรับชำระยอดขายในรายการเงินเข้าเพื่อจับคู่กับยอดค้างรับหรือยอดรับเงินเดิม",
+    "en": "Sales and payments can occur in different months. Use Match sales payment on a credit to link outstanding sales or existing payments."
+  },
+  "revenue.errAmount": {
+    "th": "กรอกจำนวนเงินให้ถูกต้อง ไม่เกินสองตำแหน่งทศนิยม",
+    "en": "Enter a valid amount with up to two decimal places."
+  },
+  "revenue.errDate": {
+    "th": "วันที่ไม่ถูกต้อง",
+    "en": "Invalid date."
+  },
+  "revenue.errInput": {
+    "th": "กรุณาตรวจข้อมูล วันที่ และจำนวนเงินอีกครั้ง",
+    "en": "Check the entered details, dates and amounts."
+  },
+  "revenue.errDuplicate": {
+    "th": "มีรายการซ้ำ กรุณาตรวจรายการที่เลือก",
+    "en": "Duplicate items. Check the selection."
+  },
+  "revenue.errOverpayment": {
+    "th": "ยอดรับชำระและค่าธรรมเนียมรวมเกินยอดค้างรับ หรือไม่ได้ระบุจำนวนเงิน",
+    "en": "Payment plus withheld fees must be positive and no greater than the outstanding balance."
+  },
+  "revenue.errPaymentDate": {
+    "th": "วันที่รับเงินต้องไม่ก่อนวันที่ขาย และต้องสอดคล้องกับรายการธนาคาร",
+    "en": "Payment dates must not precede the sale and must match the bank record when applicable."
+  },
+  "revenue.errStored": {
+    "th": "ข้อมูลยอดขายหรือการรับชำระไม่สอดคล้อง กรุณาติดต่อผู้ดูแล",
+    "en": "Sales or receipt data is inconsistent. Contact the administrator."
+  },
+  "revenue.errMonth": {
+    "th": "วันที่ไม่อยู่ในเดือนที่เลือก หรือระบบยังไม่มีเดือนนี้",
+    "en": "The date does not belong to the selected month, or that month is not available."
+  },
+  "revenue.errClosed": {
+    "th": "เดือนนี้ปิดบัญชีแล้ว เปิดบัญชีก่อนแก้ไขรายการในเดือนนี้",
+    "en": "This month is closed. Reopen it before changing its financial records."
+  },
+  "revenue.errSource": {
+    "th": "วันที่ขายนี้ใช้รายได้จาก POS กรุณาตรวจแหล่งรายได้ในหน้ายอดขาย",
+    "en": "This sale date uses POS revenue. Check the revenue source on Sales."
+  },
+  "revenue.errSale": {
+    "th": "ไม่พบยอดขายหรือการรับชำระนี้ในธุรกิจปัจจุบัน",
+    "en": "This sale or receipt is not available in the current business."
+  },
+  "revenue.errBank": {
+    "th": "รายการนี้ไม่ใช่เงินเข้าจากบัญชีที่ใช้รับชำระได้",
+    "en": "This transaction is not an eligible bank credit."
+  },
+  "revenue.errBankLimit": {
+    "th": "ยอดที่เลือกเกินเงินเข้าที่ยังไม่จับคู่ กรุณาตรวจจำนวนเงิน",
+    "en": "The selected receipts exceed the unallocated bank credit."
+  },
+  "revenue.errTransfer": {
+    "th": "รายการนี้ถูกจัดเป็นเงินโอนระหว่างบัญชี กรุณาตรวจหมวดก่อนรับชำระยอดขาย",
+    "en": "This credit is categorized as an internal transfer. Review its category before applying it to a sale."
+  },
+  "revenue.errStale": {
+    "th": "ข้อมูลเปลี่ยนไปแล้ว กรุณารีเฟรชและตรวจรายการอีกครั้ง",
+    "en": "The records have changed. Refresh and review them again."
+  },
+  "revenue.errCustomer": {
+    "th": "ยอดขายที่ค้างรับต้องมีชื่อลูกค้าหรือเลขอ้างอิง",
+    "en": "Credit sales need a customer name or reference."
+  },
+  "revenue.errConfirmBank": {
+    "th": "กรุณายืนยันว่าเงินเข้ารายการนี้เป็นยอดขายจริง",
+    "en": "Confirm that this credit represents an actual sale."
+  },
+  "revenue.errExistingPos": {
+    "th": "ช่วงที่เลือกมีบิล POS อยู่แล้ว กรุณาเลือกเดือนเริ่มต้นที่ไม่มีบิล POS เพื่อรักษารายได้เดิม",
+    "en": "This period contains POS bills. Choose a starting month without POS bills to preserve existing revenue."
+  },
+  "revenue.errExistingManual": {
+    "th": "ช่วงที่เลือกมีบันทึกยอดขายเองอยู่แล้ว จึงยังเปลี่ยนเป็น POS ไม่ได้",
+    "en": "This period contains manual sales and cannot be switched to POS."
+  },
+  "revenue.errFuture": {
+    "th": "บันทึกได้ถึงวันที่ปัจจุบัน กรุณาตรวจวันที่ขายหรือรับเงิน",
+    "en": "Sales and payments cannot be dated in the future."
+  },
+  "revenue.errAccess": {
+    "th": "ไม่มีสิทธิ์ทำรายการนี้",
+    "en": "You do not have permission for this action."
+  },
+  "revenue.errBusiness": {
+    "th": "ธุรกิจที่เลือกเปลี่ยนไปแล้ว กรุณารีเฟรชหน้า",
+    "en": "The selected business has changed. Refresh the page."
+  },
+  "revenue.errSave": {
+    "th": "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง ข้อมูลเดิมยังคงอยู่",
+    "en": "Could not save. Please retry. Existing records are retained."
+  },
+  "revenue.errUnavailable": {
+    "th": "ส่วนบันทึกยอดขายยังไม่พร้อม กรุณาติดต่อผู้ดูแล",
+    "en": "Sales entry is not available yet. Contact the administrator."
+  },
+  "revenue.errPassword": {
+    "th": "รหัสอนุมัติไม่ถูกต้อง",
+    "en": "Incorrect approval password."
+  },
+  "revenue.errHasPayments": {
+    "th": "รายการนี้มีรับชำระแล้ว กรุณายกเลิกรับชำระก่อนเปลี่ยนยอด วันที่ หรือยกเลิกยอดขาย",
+    "en": "This sale has payments. Cancel its receipts before changing its amount/date or cancelling the sale."
+  },
+  "revenue.outstandingLink": {
+    "th": "ดูยอดค้างรับและการรับชำระ",
+    "en": "View receivables and payments"
+  },
+  "revenue.manualRevenueNotice": {
+    "th": "รายได้ตามวันที่ขาย แยกจากวันที่รับเงิน",
+    "en": "Revenue follows the sale date, separately from payment dates."
+  },
+  "เดือนในไฟล์ตั้งค่าให้บันทึกยอดขายเอง กรุณาตรวจแหล่งรายได้ก่อนนำเข้า POS": {
+    "th": "เดือนในไฟล์ตั้งค่าให้บันทึกยอดขายเอง กรุณาตรวจแหล่งรายได้ก่อนนำเข้า POS",
+    "en": "The file includes a month set to manual sales. Review the revenue source before importing POS bills."
+  },
+  "รายการนี้มีการรับชำระยอดขาย กรุณาใช้ลบที่เลือกพร้อมรหัสอนุมัติ": {
+    "th": "รายการนี้มีการรับชำระยอดขาย กรุณาใช้ลบที่เลือกพร้อมรหัสอนุมัติ",
+    "en": "This transaction has sales receipts. Use selected deletion with an approval code."
+  },
+  "การลบรายการธนาคารจะยกเลิกการจับคู่รับชำระที่เกี่ยวข้อง ยอดขายยังคงอยู่": {
+    "th": "การลบรายการธนาคารจะยกเลิกการจับคู่รับชำระที่เกี่ยวข้อง ยอดขายยังคงอยู่",
+    "en": "Deleting bank transactions releases their sales payment matches. Sales remain recorded."
+  },
+  "ยืนยัน": {
+    "th": "ยืนยัน",
+    "en": "Confirm"
+  },
+  "ก่อนหน้า": {
+    "th": "ก่อนหน้า",
+    "en": "Previous"
+  },
+  "ถัดไป": {
+    "th": "ถัดไป",
+    "en": "Next"
+  },
+  "ค้นหา": {
+    "th": "ค้นหา",
+    "en": "Search"
+  },
+  "ลองอีกครั้ง": {
+    "th": "ลองอีกครั้ง",
+    "en": "Retry"
+  },
+  "revenue.errReference": {
+    "th": "เลขอ้างอิงนี้มีอยู่แล้ว กรุณาเลือกรายการเดิมเพื่อรับชำระ หรือใช้เลขอ้างอิงอื่น",
+    "en": "This reference already exists. Apply payment to the existing sale, or use a different reference."
+  },
+  "revenue.creditList": {
+    "th": "เงินเข้าในบัญชีที่เลือก",
+    "en": "Credits in the selected account"
+  },
+  "revenue.showAllCredits": {
+    "th": "แสดงรายการที่จับคู่แล้วและเงินโอนอื่นด้วย",
+    "en": "Also show matched credits and other transfers"
+  },
+  "revenue.noPendingCredits": {
+    "th": "ไม่มีเงินเข้ารอจับคู่ในรายการที่แสดง",
+    "en": "No unallocated credits in this view."
+  },
+  "revenue.grossBeforeFees": {
+    "th": "หากเงินเข้าถูกหักค่าธรรมเนียม ให้กรอกยอดขายก่อนหัก และระบุส่วนที่ถูกหักแยก",
+    "en": "For a payment received after fees, enter the sale amount before fees and record the withheld portion separately."
   }
 }

@@ -1,4 +1,8 @@
 "use server";
+import {
+  bankRevenueLinks,
+  detachBankRevenue,
+} from "@/lib/bank-revenue-deletion";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
@@ -79,12 +83,24 @@ async function deletionState(
         where: { businessId, fiscalMonthId: { in: months }, status: "CLOSED" },
       })
     : 0;
+  const salesReceipts = await bankRevenueLinks(
+    tx,
+    businessId,
+    transactions.map((t) => t.id)
+  );
   const token = createHash("sha256")
-    .update(JSON.stringify({ account, transactions, openings, files, closed }))
+    .update(
+      JSON.stringify(
+        { account, transactions, openings, files, closed, salesReceipts },
+        (_, value) => (typeof value === "bigint" ? value.toString() : value)
+      )
+    )
     .digest("hex");
   return { account, transactions, openings, files, closed, token, months };
 }
 function message(error: unknown) {
+  if (error instanceof Error && error.message.startsWith("revenue.err"))
+    return error.message;
   return error instanceof Error &&
     /ไม่มีสิทธิ์|ธุรกิจเปลี่ยน|ไม่พบบัญชี|รายการเปลี่ยน|เดือนที่ปิดงบ|ข้อมูลบัญชีไม่สอดคล้อง/.test(
       error.message
@@ -226,6 +242,11 @@ export async function deleteBankAccount(input: {
             },
           });
         const where = { businessId: d.businessId, accountId: d.id };
+        await detachBankRevenue(
+          tx,
+          d.businessId,
+          state.transactions.map((t) => t.id)
+        );
         const count = await tx.bankTransaction.deleteMany({ where });
         const openings = await tx.accountOpening.deleteMany({ where });
         if (

@@ -29,7 +29,8 @@
     "test:remarks": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/transaction-remark.test.mts",
     "test:grab": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/grab-report.test.mts tests/grab-actions.test.mts tests/grab-data.test.mts",
     "test:tenants": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/auth-tenancy.test.mts tests/customer-onboarding.test.mts tests/tenant-integrations.test.mts tests/business-name.test.mts tests/integration-page.test.mts",
-    "test:interface": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/pl-interface.test.mts"
+    "test:interface": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/pl-interface.test.mts",
+    "test:revenue": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/revenue-ledger.test.mts tests/revenue-schema.test.mts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -58,6 +59,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@tailwindcss/postcss": "^4.3.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^25.9.1",

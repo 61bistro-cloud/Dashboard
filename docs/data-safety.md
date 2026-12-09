@@ -41,3 +41,7 @@ Configure Neon point-in-time recovery retention and encrypted scheduled backups 
 Create the isolated preview branch and set preview-only Vercel environment variables above, then gate production deployment on successful CI. New durable audit-log/trash tables, immutable import provenance and schema-level tenant constraints need a separately reviewed migration; none is run automatically in this change. Until those exist, do not claim full edit history, universal closed-period locking across every endpoint, a customer-facing recycle bin, scheduled backups or a proven recovery time.
 
 For an incident: stop the affected write path, take a new read-only snapshot, identify exact business/month/IDs and compare authoritative sources. If data was deleted, prepare a scoped recovery from provider history/private backup and review it before applying. Rolling back application code does not restore deleted database rows.
+
+## Manual revenue schema rollout
+
+The December manual-sales/receivables release has an explicit additive schema prerequisite, documented in `manual-revenue.md`. It must not be merged or deployed against a database missing its tables. The user's earlier prohibition on production migrations remains in force until they approve this specific migration. Apply only the reviewed new file after approval, not pending legacy migrations. Existing financial records and default POS policies are not backfilled or rewritten.

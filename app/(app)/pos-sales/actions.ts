@@ -1,4 +1,6 @@
 "use server";
+import { getRevenueRules } from "@/lib/revenue-data";
+import { revenueSource } from "@/lib/revenue";
 
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
@@ -75,6 +77,13 @@ export async function importPosBills(
   try {
     const saved = await prisma.$transaction(
       async (tx) => {
+        const revenueRules = await getRevenueRules(biz.id, tx);
+        if (
+          parseResult.rows.some(
+            (row) => revenueSource(revenueRules, row.businessDate) !== "POS"
+          )
+        )
+          throw Error("REVENUE_SOURCE_MANUAL");
         const ids = parseResult.rows.map((r) => r.id);
         const existing = new Set(
           (
@@ -119,9 +128,11 @@ export async function importPosBills(
       { isolationLevel: "Serializable", timeout: 60_000 }
     );
     ({ batch, inserted, updated } = saved);
-  } catch {
+  } catch (error) {
     return baseError(
-      "นำเข้าไม่สำเร็จ ไม่มีการบันทึกข้อมูลบางส่วน กรุณาลองใหม่"
+      (error as Error).message === "REVENUE_SOURCE_MANUAL"
+        ? "เดือนในไฟล์ตั้งค่าให้บันทึกยอดขายเอง กรุณาตรวจแหล่งรายได้ก่อนนำเข้า POS"
+        : "นำเข้าไม่สำเร็จ ไม่มีการบันทึกข้อมูลบางส่วน กรุณาลองใหม่"
     );
   }
 

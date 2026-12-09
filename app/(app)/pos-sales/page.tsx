@@ -1,3 +1,11 @@
+import { getRevenueRules, revenueRevision } from "@/lib/revenue-data";
+import {
+  revenueSource,
+  monthStart as revenueMonthStart,
+  bankDate,
+} from "@/lib/revenue";
+import { RevenueSourcePicker } from "@/components/revenue/source-picker";
+import { ManualSalesPage } from "./_components/manual-sales-page";
 import { displayMonth, dateLocale } from "@/lib/i18n/core";
 
 import { useUi } from "@/lib/i18n/use-ui";
@@ -28,6 +36,7 @@ type SearchParams = Promise<{
   channel?: string;
   payment?: string;
   page?: string;
+  view?: string;
 }>;
 
 const PAGE_SIZE = 50;
@@ -54,6 +63,7 @@ export default async function PosSalesPage({
   }
 
   const sp = await searchParams;
+  const revenueRules = await getRevenueRules(business.id);
   const page = Math.max(1, Number(sp.page ?? "1"));
 
   // ── Month selector — default to the latest month that has POS data ──
@@ -84,6 +94,17 @@ export default async function PosSalesPage({
     }
     if (!sel) sel = (await getCurrentFiscalMonth()) ?? allMonths[0] ?? null;
   }
+  if (
+    !sp.month &&
+    revenueSource(revenueRules, bankDate(new Date())) === "MANUAL"
+  ) {
+    sel =
+      allMonths.find(
+        (m) =>
+          `${m.calendarYear}-${String(m.calendarMonth).padStart(2, "0")}` ===
+          bankDate(new Date()).slice(0, 7)
+      ) ?? sel;
+  }
   const selectedMonthId = sel?.id ?? 0;
   const monthStart = sel
     ? `${sel.calendarYear}-${String(sel.calendarMonth).padStart(2, "0")}-01`
@@ -91,6 +112,40 @@ export default async function PosSalesPage({
   const monthEnd = sel
     ? `${sel.calendarYear}-${String(sel.calendarMonth).padStart(2, "0")}-${String(sel.daysInMonth).padStart(2, "0")}`
     : undefined;
+
+  const selectedMonth = allMonths.find((m) => m.id === selectedMonthId);
+  const selectedSource = selectedMonth
+    ? revenueSource(revenueRules, revenueMonthStart(selectedMonth))
+    : "POS";
+  const sourcePicker = selectedMonth ? (
+    <RevenueSourcePicker
+      key={`${business.id}:${selectedMonthId}:${revenueRevision(revenueRules)}`}
+      businessId={business.id}
+      monthId={selectedMonthId}
+      monthLabel={displayMonth(selectedMonth.fullLabel, uiLocale)}
+      source={selectedSource}
+      revision={revenueRevision(revenueRules)}
+      canChange={session.user.role === "OWNER"}
+    />
+  ) : null;
+  if (
+    selectedMonth &&
+    (selectedSource === "MANUAL" || sp.view === "receivables")
+  )
+    return (
+      <ManualSalesPage
+        businessId={business.id}
+        month={selectedMonth}
+        months={allMonths}
+        canManage={["OWNER", "ACCOUNTANT"].includes(session.user.role)}
+        canAdd={
+          selectedSource === "MANUAL" &&
+          ["OWNER", "ACCOUNTANT"].includes(session.user.role)
+        }
+        sourcePicker={sourcePicker}
+        outstanding={sp.view === "receivables"}
+      />
+    );
 
   const where: {
     businessId: number;
@@ -194,6 +249,7 @@ export default async function PosSalesPage({
         }
       />
 
+      {sourcePicker}
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Stat

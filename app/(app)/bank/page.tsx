@@ -1,3 +1,10 @@
+import { BankReceiptList } from "@/components/revenue/bank-receipt-list";
+import { getRevenueRules } from "@/lib/revenue-data";
+import {
+  revenueSource,
+  monthStart as revenueMonthStart,
+  baht,
+} from "@/lib/revenue";
 import { supportsStatement } from "@/lib/bank-account-options";
 import { displayMonth } from "@/lib/i18n/core";
 
@@ -106,7 +113,7 @@ export default async function BankPage({
 
   const sp = await searchParams;
 
-  const [allMonths, allAccounts, categories] = await Promise.all([
+  const [allMonths, allAccounts, categories, revenueRules] = await Promise.all([
     prisma.fiscalMonth.findMany({
       orderBy: [{ year: { yearBE: "desc" } }, { monthIndex: "asc" }],
       include: { year: true },
@@ -119,6 +126,7 @@ export default async function BankPage({
       where: { active: true, businessId: business.id },
       orderBy: [{ kind: "asc" }, { sortOrder: "asc" }],
     }),
+    getRevenueRules(business.id),
   ]);
 
   const accounts = allAccounts.filter((account) => account.active);
@@ -157,6 +165,23 @@ export default async function BankPage({
     (await getCurrentFiscalMonth()) ??
     allMonths[0];
 
+  const manualRevenue =
+    revenueSource(revenueRules, revenueMonthStart(currentMonth)) === "MANUAL";
+  const showSalesReceipts = revenueRules.some((r) => r.source === "MANUAL");
+  const receipts = showSalesReceipts
+    ? await prisma.revenueReceipt.groupBy({
+        by: ["bankTransactionId"],
+        where: {
+          businessId: business.id,
+          voidedAt: null,
+          bankTransaction: { fiscalMonthId: currentMonth.id },
+        },
+        _sum: { amountSatang: true },
+      })
+    : [];
+  const receiptAmounts = new Map(
+    receipts.map((r) => [r.bankTransactionId, baht(r._sum.amountSatang ?? 0n)])
+  );
   const requestedAccount = sp.account ?? accounts[0].code;
   const currentAccount =
     accounts.find((a) => a.code === requestedAccount) ?? accounts[0];
@@ -174,7 +199,9 @@ export default async function BankPage({
       ),
       getBankMonth(currentMonth.id, currentAccount.id, business.id),
       getCategorySummary(currentMonth.id, business.id),
-      getReconciliation(currentMonth.id, business.id),
+      manualRevenue
+        ? Promise.resolve([])
+        : getReconciliation(currentMonth.id, business.id),
       prisma.driveFile.findMany({
         where: {
           businessId: business.id,
@@ -300,99 +327,123 @@ export default async function BankPage({
         })}
       </div>
 
-      {/* Reconciliation panel */}
-      <section className="rounded-card border border-hairline bg-canvas overflow-hidden">
-        <header className="border-b border-hairline-soft px-5 py-3">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <ArrowLeftRight
-              className="h-4 w-4 text-muted-soft"
-              strokeWidth={1.75}
-            />
-            {ui("กระทบยอด POS vs Statement —")}{" "}
-            {displayMonth(currentMonth.fullLabel, uiLocale)}
+      {manualRevenue ? (
+        <section className="rounded-card border border-hairline bg-surface p-4 text-sm">
+          <h2 className="font-semibold">
+            {ui("revenue.receivablesReconcile")}
           </h2>
-          <p className="text-xs text-muted mt-0.5">
-            {ui(
-              "เทียบยอด POS (จากบิล Foodstory) กับยอดเข้าบัญชี (จาก Bank Transaction ที่ categorized) — diff อาจเป็นค่าธรรมเนียม / ยังไม่ลง statement"
-            )}
-          </p>
-        </header>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-surface text-left">
-              <tr>
-                <th className="px-3 py-2 font-medium">{ui("ช่องทาง")}</th>
-                <th className="px-3 py-2 font-medium text-right">
-                  {ui("POS (Net)")}
-                </th>
-                <th className="px-3 py-2 font-medium text-right">
-                  {ui("Statement (Credit)")}
-                </th>
-                <th className="px-3 py-2 font-medium text-right">
-                  {ui("ส่วนต่าง")}
-                </th>
-                <th className="px-3 py-2 font-medium text-right">
-                  {ui("%Diff")}
-                </th>
-                <th className="px-3 py-2 font-medium">{ui("สถานะ")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline-soft">
-              {recon.map((r) => {
-                const style = RECON_STATUS_STYLE[r.status];
-                const StatusIcon = RECON_ICONS[style.icon];
-                const ChannelIcon = CHANNEL_ICONS[r.posChannel] ?? Circle;
-                return (
-                  <tr key={r.posChannel}>
-                    <td className="px-3 py-2">
-                      <span className="inline-flex items-center gap-2">
-                        <ChannelIcon
-                          className="h-4 w-4 text-muted-soft"
-                          strokeWidth={1.75}
-                        />
-                        {r.label}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      {fmtTHB(r.posAmount)}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      {fmtTHB(r.bankAmount)}
-                    </td>
-                    <td
-                      className={
-                        "px-3 py-2 text-right tabular-nums " +
-                        (r.diff > 0
-                          ? "text-amber-700"
-                          : r.diff < 0
-                            ? "text-sky-700"
-                            : "")
-                      }
-                    >
-                      {r.posAmount === 0 && r.bankAmount === 0
-                        ? "-"
-                        : fmtTHB(r.diff)}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-muted">
-                      {r.diffPct == null
-                        ? "-"
-                        : `${(r.diffPct * 100).toFixed(2)}%`}
-                    </td>
-                    <td className="px-3 py-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-xs rounded-pill px-2 py-0.5 ${style.bg}`}
-                      >
-                        <StatusIcon className="h-3 w-3" strokeWidth={2.5} />
-                        {ui(style.label)}
-                      </span>
-                    </td>
+          <p className="mt-2 text-muted">{ui("revenue.reconcileHelp")}</p>
+          <Link
+            href={`/pos-sales?month=${currentMonth.id}&view=receivables`}
+            className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            {ui("revenue.allOutstanding")}
+          </Link>
+        </section>
+      ) : (
+        <>
+          {/* Reconciliation panel */}
+          <section className="rounded-card border border-hairline bg-canvas overflow-hidden">
+            <header className="border-b border-hairline-soft px-5 py-3">
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <ArrowLeftRight
+                  className="h-4 w-4 text-muted-soft"
+                  strokeWidth={1.75}
+                />
+                {ui("กระทบยอด POS vs Statement —")}{" "}
+                {displayMonth(currentMonth.fullLabel, uiLocale)}
+              </h2>
+              <p className="text-xs text-muted mt-0.5">
+                {ui(
+                  "เทียบยอด POS (จากบิล Foodstory) กับยอดเข้าบัญชี (จาก Bank Transaction ที่ categorized) — diff อาจเป็นค่าธรรมเนียม / ยังไม่ลง statement"
+                )}
+              </p>
+            </header>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-surface text-left">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">{ui("ช่องทาง")}</th>
+                    <th className="px-3 py-2 font-medium text-right">
+                      {ui("POS (Net)")}
+                    </th>
+                    <th className="px-3 py-2 font-medium text-right">
+                      {ui("Statement (Credit)")}
+                    </th>
+                    <th className="px-3 py-2 font-medium text-right">
+                      {ui("ส่วนต่าง")}
+                    </th>
+                    <th className="px-3 py-2 font-medium text-right">
+                      {ui("%Diff")}
+                    </th>
+                    <th className="px-3 py-2 font-medium">{ui("สถานะ")}</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                </thead>
+                <tbody className="divide-y divide-hairline-soft">
+                  {recon.map((r) => {
+                    const style = RECON_STATUS_STYLE[r.status];
+                    const StatusIcon = RECON_ICONS[style.icon];
+                    const ChannelIcon = CHANNEL_ICONS[r.posChannel] ?? Circle;
+                    return (
+                      <tr key={r.posChannel}>
+                        <td className="px-3 py-2">
+                          <span className="inline-flex items-center gap-2">
+                            <ChannelIcon
+                              className="h-4 w-4 text-muted-soft"
+                              strokeWidth={1.75}
+                            />
+                            {r.label}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {fmtTHB(r.posAmount)}
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {fmtTHB(r.bankAmount)}
+                        </td>
+                        <td
+                          className={
+                            "px-3 py-2 text-right tabular-nums " +
+                            (r.diff > 0
+                              ? "text-amber-700"
+                              : r.diff < 0
+                                ? "text-sky-700"
+                                : "")
+                          }
+                        >
+                          {r.posAmount === 0 && r.bankAmount === 0
+                            ? "-"
+                            : fmtTHB(r.diff)}
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums text-muted">
+                          {r.diffPct == null
+                            ? "-"
+                            : `${(r.diffPct * 100).toFixed(2)}%`}
+                        </td>
+                        <td className="px-3 py-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-xs rounded-pill px-2 py-0.5 ${style.bg}`}
+                          >
+                            <StatusIcon className="h-3 w-3" strokeWidth={2.5} />
+                            {ui(style.label)}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <Link
+            href={`/pos-sales?month=${currentMonth.id}`}
+            className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+          >
+            {ui("revenue.noPosHint")}
+          </Link>
+        </>
+      )}
 
       {/* Add / manage accounts & channels + categories */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -424,6 +475,32 @@ export default async function BankPage({
         currentCode={currentAccount.code}
         monthId={currentMonth.id}
       />
+
+      {showSalesReceipts && currentAccount.accountType !== "CREDIT_CARD" && (
+        <BankReceiptList
+          key={`${business.id}:${currentAccount.id}:${currentMonth.id}`}
+          businessId={business.id}
+          accountName={currentAccount.name}
+          canCreateManual={manualRevenue}
+          months={allMonths.map((m) => ({
+            id: m.id,
+            calendarYear: m.calendarYear,
+            calendarMonth: m.calendarMonth,
+          }))}
+          rows={selectedData.rows
+            .filter((r) => r.deposit > 0)
+            .map((r) => ({
+              id: r.id,
+              date: r.date.toISOString(),
+              description: r.description,
+              deposit: r.deposit,
+              matched: receiptAmounts.get(r.id) ?? 0,
+              isTransfer:
+                categories.find((c) => c.id === r.categoryId)?.kind ===
+                "TRANSFER",
+            }))}
+        />
+      )}
 
       {/* Selected account detail */}
       <section className="rounded-card border border-hairline bg-canvas overflow-hidden">
@@ -521,6 +598,14 @@ export default async function BankPage({
         />
 
         <TransactionTable
+          showSalesReceipts={showSalesReceipts}
+          canCreateManual={manualRevenue}
+          salesMonths={allMonths.map((m) => ({
+            id: m.id,
+            calendarYear: m.calendarYear,
+            calendarMonth: m.calendarMonth,
+          }))}
+          receiptAmounts={Object.fromEntries(receiptAmounts)}
           businessId={business.id}
           key={`${currentAccount.id}:${currentMonth.id}`}
           fiscalMonthId={currentMonth.id}

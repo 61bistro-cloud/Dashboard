@@ -1,3 +1,6 @@
+import { loadModules } from "./helpers/modules.mts";
+import * as revenueRules from "../lib/revenue.ts";
+import * as crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
@@ -267,12 +270,21 @@ async function pipeline(snapshot: any = null, structured = false) {
       },
     },
   };
+  const revenueData = await loadModules("lib/revenue-data.ts", {
+    "@/lib/prisma": {
+      prisma: { ...prisma, revenueSourceRule: { findMany: async () => [] } },
+    },
+    "node:crypto": crypto,
+    "./revenue": revenueRules,
+  });
   const context = vm.createContext({ console });
   const modules = new Map<string, vm.Module>();
   async function load(name: string): Promise<vm.Module> {
     if (modules.has(name)) return modules.get(name)!;
     const mock: Record<string, any> = {
       "@/lib/prisma": { prisma },
+      "@/lib/revenue-data": revenueData,
+      "@/lib/revenue": revenueRules,
       "@/lib/flexible-costs": { isPayrollExtraCategory },
       "@/lib/cost-plan": costPlan,
       "@/lib/fiscal": { PAYROLL_EXTRA_LABELS: {} },

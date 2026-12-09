@@ -68,6 +68,8 @@ async function harness(role = "OWNER", realParser = false) {
     },
     "@/lib/business": { requireBusiness: async () => ({ id: 1 }) },
     "@/lib/prisma": { prisma },
+    "@/lib/revenue-data": { getRevenueRules: async () => [] },
+    "@/lib/revenue": { revenueSource: () => "POS" },
     "@/lib/foodstory-parser": {
       parseFoodstoryBuffer: (buffer: ArrayBuffer) => {
         parseCalls++;

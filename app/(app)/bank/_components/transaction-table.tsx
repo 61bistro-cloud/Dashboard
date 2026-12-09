@@ -1,4 +1,5 @@
 "use client";
+import { BankSalesReceiptButton } from "@/components/revenue/bank-receipts";
 import { transactionRemark } from "@/lib/transaction-remark";
 import { TransactionRemark } from "./transaction-remark";
 import { displayMonth } from "@/lib/i18n/core";
@@ -14,6 +15,11 @@ import { TxCategorySelect } from "./tx-category-select";
 import { DeleteButton } from "./delete-button";
 
 type Props = {
+  showSalesReceipts?: boolean;
+  canCreateManual?: boolean;
+  salesMonths?: { id: number; calendarYear: number; calendarMonth: number }[];
+  receiptAmounts?: Record<number, number>;
+
   businessId: number;
   fiscalMonthId: number;
   accountId: number;
@@ -31,6 +37,10 @@ type Props = {
 
 export function TransactionTable({
   businessId,
+  showSalesReceipts = false,
+  canCreateManual = false,
+  salesMonths = [],
+  receiptAmounts = {},
   fiscalMonthId,
   accountId,
   accountName,
@@ -83,7 +93,7 @@ export function TransactionTable({
           resetOpening: allSelected && resetOpening,
         });
         if (!result.ok) {
-          setError(result.message);
+          setError(ui(result.message));
           return;
         }
         setSelected(new Set());
@@ -168,6 +178,13 @@ export function TransactionTable({
             {ui("ยืนยันลบ")} {selectedIds.length} {ui("รายการจาก")}{" "}
             {accountName} — {displayMonth(monthLabel, uiLocale)}?
           </p>
+          {showSalesReceipts && (
+            <p className="text-muted">
+              {ui(
+                "การลบรายการธนาคารจะยกเลิกการจับคู่รับชำระที่เกี่ยวข้อง ยอดขายยังคงอยู่"
+              )}
+            </p>
+          )}
           <p className="text-muted">
             {ui(
               "เมื่อลบแล้วจะกู้คืนไม่ได้ หากลงผิดเดือน สามารถนำเข้า Statement อีกครั้งในเดือนที่ถูกต้องได้"
@@ -267,6 +284,11 @@ export function TransactionTable({
                   {ui("Remark / หมายเหตุ")}
                 </th>
                 <th className="px-3 py-2 font-medium">{ui("หลักฐาน")}</th>
+                {showSalesReceipts && (
+                  <th className="px-3 py-2 font-medium">
+                    {ui("revenue.salesReceipt")}
+                  </th>
+                )}
                 <th className="px-3 py-2 font-medium"></th>
               </tr>
             </thead>
@@ -354,6 +376,21 @@ export function TransactionTable({
                       <span className="text-muted">—</span>
                     )}
                   </td>
+                  {showSalesReceipts && (
+                    <td className="px-3 py-1.5">
+                      {r.deposit > 0 && accountType !== "CREDIT_CARD" && (
+                        <BankSalesReceiptButton
+                          key={`${businessId}:${r.id}`}
+                          businessId={businessId}
+                          bankTransactionId={r.id}
+                          matchedAmount={receiptAmounts[r.id] ?? 0}
+                          deposit={r.deposit}
+                          months={salesMonths}
+                          canCreateManual={canCreateManual}
+                        />
+                      )}
+                    </td>
+                  )}
                   <td className="px-3 py-1.5 text-right">
                     {!editing && <DeleteButton id={r.id} />}
                   </td>

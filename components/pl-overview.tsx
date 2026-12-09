@@ -216,6 +216,20 @@ export function PLOverview({
         ))}
       </section>
 
+      {month.revenueSource === "MANUAL" && (
+        <div className="rounded-input bg-surface px-4 py-3 text-sm">
+          <p className="text-xs text-muted">
+            {ui("revenue.manualRevenueNotice")}
+          </p>
+          <Link
+            href={`/pos-sales?month=${month.fiscalMonthId}&view=receivables`}
+            className="mt-1 inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
+          >
+            {ui("revenue.outstandingLink")}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
       <section className="rounded-card border border-hairline p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">{ui("pl.yearOverview")}</h2>
