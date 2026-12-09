@@ -1,5 +1,7 @@
 # Grab report comparison
 
+**Retired from the customer interface on 9 December 2026.** The overview, sidebar and Bank page no longer expose the Grab summary. Old `/bank/grab?month=…` links redirect to that month's Bank page. Existing imported files and metadata remain stored; no deletion, migration or change to P&L calculations was performed. The implementation notes below document the retained historical parser/storage code, not an available customer workflow.
+
 Open **Bank & Reconciliation → Grab summary**, choose the sales month, select the original UTF-8 Grab CSV and preview it. Check the store, dates and totals, then confirm. Google Drive must be connected: originals are archived under the business root / รายงาน Grab / YYYY-MM. Importing is an explicit user action; deploying this feature does not import the sample attachment or alter financial records.
 
 Revenue remains POS netAmount. Owner-entered Cost Setup amounts remain the cost source for Dashboard, daily/monthly P&L and business advice. Grab figures are a separate comparison. Record missing GP once under selling/marketing expenses; compare existing costs first. Net settlement is neither additional revenue nor profit. Closed P&L snapshots are unaffected by importing a comparison report.

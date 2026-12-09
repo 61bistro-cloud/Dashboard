@@ -80,7 +80,7 @@ export function BusinessSwitcher({
           >
             {current?.name ?? ui("ธุรกิจ")}
           </div>
-          <div className="text-xs text-muted">{ui("ระบบบัญชี 2569")}</div>
+          <div className="text-xs text-muted">Kamlai P&amp;L Tracker</div>
         </div>
       </div>
     );

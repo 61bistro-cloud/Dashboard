@@ -5048,5 +5048,229 @@
   "สำเร็จ {v0} จาก {v1} ไฟล์": {
     "th": "สำเร็จ {v0} จาก {v1} ไฟล์",
     "en": "{v0} of {v1} files uploaded"
+  },
+  "pl.overview": {
+    "th": "กำไรขาดทุนร้าน",
+    "en": "Your shop’s P&L"
+  },
+  "pl.monthResult": {
+    "th": "ผลประกอบการเดือนนี้",
+    "en": "Monthly result"
+  },
+  "pl.netLoss": {
+    "th": "ขาดทุนสุทธิ",
+    "en": "Net loss"
+  },
+  "pl.beforeCosts": {
+    "th": "ยอดก่อนกรอกต้นทุน",
+    "en": "Before costs are recorded"
+  },
+  "pl.start": {
+    "th": "เริ่มจากบันทึกยอดขายและต้นทุนของเดือนนี้ แล้วดูผลกำไรขาดทุนได้ที่นี่",
+    "en": "Start by recording this month’s sales and costs. Your P&L will appear here."
+  },
+  "pl.missingCosts": {
+    "th": "ยังไม่ได้บันทึกต้นทุน ยอดนี้ยังไม่ใช่กำไรหลังหักค่าใช้จ่าย",
+    "en": "Costs have not been recorded. This amount does not yet include expenses."
+  },
+  "pl.missingSales": {
+    "th": "มีต้นทุนแล้ว แต่ยังไม่มียอดขาย ตรวจว่าบันทึกยอดขายครบหรือยัง",
+    "en": "Costs are recorded, but there are no sales yet. Check that sales are complete."
+  },
+  "pl.recordedAmounts": {
+    "th": "คำนวณจากยอดที่บันทึกไว้",
+    "en": "Based on recorded amounts"
+  },
+  "pl.margin {v0}": {
+    "th": "อัตรากำไร {v0}",
+    "en": "Profit margin {v0}"
+  },
+  "pl.viewDaily": {
+    "th": "ดูรายวัน",
+    "en": "View daily P&L"
+  },
+  "pl.totalExpenses": {
+    "th": "ค่าใช้จ่ายรวม",
+    "en": "Total expenses"
+  },
+  "pl.expenseBreakdown": {
+    "th": "ค่าใช้จ่ายมีอะไรบ้าง",
+    "en": "Expense breakdown"
+  },
+  "pl.cogs": {
+    "th": "ต้นทุนขาย",
+    "en": "Cost of goods sold"
+  },
+  "pl.opex": {
+    "th": "ค่าใช้จ่ายดำเนินงาน",
+    "en": "Operating expenses"
+  },
+  "pl.opexIncludesLabor": {
+    "th": "ค่าใช้จ่ายดำเนินงานรวมค่าแรงและค่าใช้จ่ายอื่นในร้าน",
+    "en": "Operating expenses include payroll and other shop expenses."
+  },
+  "pl.editCosts": {
+    "th": "ดูและแก้ไขต้นทุน",
+    "en": "View and edit costs"
+  },
+  "pl.quickActions": {
+    "th": "บันทึกข้อมูล",
+    "en": "Record your figures"
+  },
+  "pl.recordSales": {
+    "th": "บันทึกยอดขาย",
+    "en": "Record sales"
+  },
+  "pl.recordCosts": {
+    "th": "บันทึกต้นทุน",
+    "en": "Record costs"
+  },
+  "pl.yearOverview": {
+    "th": "สรุปทั้งปีงบ",
+    "en": "Fiscal year summary"
+  },
+  "pl.profitLoss": {
+    "th": "กำไร / ขาดทุน",
+    "en": "Profit / loss"
+  },
+  "pl.yearIncomplete": {
+    "th": "บางเดือนยังไม่มีต้นทุน ยอดกำไรทั้งปีจึงอาจยังไม่ครบ",
+    "en": "Some months have no recorded costs. Annual profit may be incomplete."
+  },
+  "pl.fullReport": {
+    "th": "ดูรายงานทั้งปี",
+    "en": "View annual report"
+  },
+  "pl.compareMonths": {
+    "th": "เทียบกำไรขาดทุนแต่ละเดือน",
+    "en": "Compare monthly results"
+  },
+  "pl.noData": {
+    "th": "ยังไม่มีข้อมูล",
+    "en": "No data yet"
+  },
+  "pl.revenueValue {v0}": {
+    "th": "รายได้ {v0}",
+    "en": "Revenue {v0}"
+  },
+  "pl.businessAdvice": {
+    "th": "ดูเป้าหมายยอดขายและจุดคุ้มทุน",
+    "en": "View sales targets and break-even"
+  },
+  "pl.howItWorks": {
+    "th": "เริ่มใช้และอ่านตัวเลขอย่างไร",
+    "en": "Getting started & understanding your figures"
+  },
+  "pl.helpSales": {
+    "th": "บันทึกหรือนำเข้ายอดขายในหน้าบันทึกยอดขาย ระบบใช้ยอดขายสุทธิคำนวณรายได้",
+    "en": "Record or import sales on the Sales page. Net sales are used as revenue."
+  },
+  "pl.helpCosts": {
+    "th": "กรอกต้นทุนขาย ค่าแรง และค่าใช้จ่ายอื่นให้ครบในหน้าสรุปต้นทุน",
+    "en": "Enter cost of goods sold, payroll and other expenses on the Costs page."
+  },
+  "pl.helpProfit": {
+    "th": "กำไรขาดทุน = รายได้ − ค่าใช้จ่าย เลือกเดือนด้านบนเพื่อดูย้อนหลัง",
+    "en": "Profit or loss = revenue − expenses. Select a month above to review earlier periods."
+  },
+  "pl.helpBank": {
+    "th": "รายการเดินบัญชีใช้ตรวจเทียบการรับจ่าย ไม่บวกเป็นยอดขายหรือต้นทุนซ้ำ",
+    "en": "Bank statements are used to check receipts and payments. They do not add duplicate sales or costs."
+  },
+  "pl.signInTagline": {
+    "th": "รู้ว่าร้านกำไรหรือขาดทุน ในหน้าเดียว",
+    "en": "See your shop’s profit or loss in one place."
+  },
+  "pl.noInstall": {
+    "th": "เปิดผ่านมือถือหรือคอมพิวเตอร์ได้ ไม่ต้องติดตั้งแอป",
+    "en": "Use on your phone or computer. No app installation needed."
+  },
+  "pl.signInAccess": {
+    "th": "ใช้อีเมล Google ที่ได้รับสิทธิ์เข้าใช้งาน",
+    "en": "Use the Google email approved for your shop."
+  },
+  "pl.firstVisit": {
+    "th": "ใช้งานครั้งแรก?",
+    "en": "First visit?"
+  },
+  "pl.firstVisitHelp": {
+    "th": "ให้ผู้ดูแลเพิ่มอีเมล Google และเปิดธุรกิจให้ก่อน จากนั้นกดเข้าสู่ระบบ ข้อมูลแต่ละร้านแยกกัน",
+    "en": "Ask the administrator to add your Google email and set up your business, then sign in. Each shop’s data is kept separate."
+  },
+  "mobile.overview": {
+    "th": "ภาพรวม",
+    "en": "Overview"
+  },
+  "mobile.sales": {
+    "th": "ยอดขาย",
+    "en": "Sales"
+  },
+  "mobile.costs": {
+    "th": "ต้นทุน",
+    "en": "Costs"
+  },
+  "mobile.reports": {
+    "th": "รายงาน",
+    "en": "Reports"
+  },
+  "mobile.navigation": {
+    "th": "เมนูใช้งานด่วน",
+    "en": "Quick navigation"
+  },
+  "mobile.records": {
+    "th": "บันทึกข้อมูล",
+    "en": "Record figures"
+  },
+  "mobile.moreTools": {
+    "th": "เครื่องมือเพิ่มเติม",
+    "en": "More tools"
+  },
+  "pl.dailyResults": {
+    "th": "ผลกำไรขาดทุนรายวัน",
+    "en": "Daily P&L results"
+  },
+  "pl.monthlyResults": {
+    "th": "ผลกำไรขาดทุนรายเดือน",
+    "en": "Monthly P&L results"
+  },
+  "pl.allocatedCosts": {
+    "th": "ค่าใช้จ่ายเฉลี่ยต่อวัน",
+    "en": "Allocated daily expenses"
+  },
+  "pl.dailyHelp": {
+    "th": "กำไรขาดทุนรายวัน โดยเฉลี่ยต้นทุนรายเดือนเท่ากันทุกวัน",
+    "en": "Daily P&L with monthly costs spread evenly across all days."
+  },
+  "pl.monthlyHelp": {
+    "th": "เปรียบเทียบรายได้ ค่าใช้จ่าย และกำไรขาดทุนของแต่ละเดือน",
+    "en": "Compare revenue, expenses and profit or loss across months."
+  },
+  "pl.costRatios": {
+    "th": "ดูสัดส่วนต้นทุนและเกณฑ์เปรียบเทียบ",
+    "en": "View cost ratios and benchmarks"
+  },
+  "pl.amountSource": {
+    "th": "ตัวเลขนี้มาจากไหน",
+    "en": "Where do these figures come from?"
+  },
+  "เลือกปีงบ": {
+    "th": "เลือกปีงบ",
+    "en": "Select fiscal year"
+  },
+  "ดูรายละเอียด": {
+    "th": "ดูรายละเอียด",
+    "en": "View details"
+  },
+  "pl.fiscalYear {v0}": {
+    "th": "ปีงบ {v0}",
+    "en": "Fiscal year {v0}"
+  },
+  "เลือกเดือน": {
+    "th": "เลือกเดือน",
+    "en": "Select month"
+  },
+  "ดู": {
+    "th": "ดู",
+    "en": "View"
   }
 }

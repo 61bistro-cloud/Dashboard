@@ -18,6 +18,7 @@ export function MonthPicker({
 
   return (
     <select
+      aria-label={ui("เลือกเดือน")}
       value={currentId}
       onChange={(e) => {
         const p = new URLSearchParams(params);

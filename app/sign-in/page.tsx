@@ -1,7 +1,9 @@
 import { getUi } from "@/lib/i18n/server";
 import { auth, signIn } from "@/auth";
 import { redirect } from "next/navigation";
-import { UtensilsCrossed } from "lucide-react";
+import { ChartNoAxesCombined } from "lucide-react";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { InlineHelp } from "@/components/inline-help";
 
 type SearchParams = Promise<{ from?: string; error?: string }>;
 
@@ -25,16 +27,19 @@ export default async function SignInPage({
   const { from, error } = await searchParams;
 
   return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center px-6">
+    <div className="min-h-dvh bg-canvas flex items-center justify-center px-5 py-10">
       <div className="w-full max-w-[420px]">
         <div className="mb-10 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-ink text-canvas">
-            <UtensilsCrossed className="h-6 w-6" strokeWidth={1.75} />
+            <ChartNoAxesCombined className="h-6 w-6" strokeWidth={1.75} />
           </div>
           <h1 className="mt-5 text-[28px] font-semibold tracking-tight">
-            {ui("บัญชีธุรกิจ")}
+            Kamlai P&amp;L Tracker
           </h1>
-          <p className="mt-1 text-[15px] text-muted">{ui("ระบบบัญชี 2569")}</p>
+          <p className="mt-3 text-[15px] text-muted">
+            {ui("pl.signInTagline")}
+          </p>
+          <p className="mt-2 text-xs text-muted">{ui("pl.noInstall")}</p>
         </div>
 
         <form
@@ -63,17 +68,14 @@ export default async function SignInPage({
           </div>
         )}
 
-        <div className="mt-10 rounded-card bg-surface p-5 text-xs text-muted">
-          <div className="font-medium mb-2 text-ink uppercase tracking-wide">
-            {ui("สิทธิ์เข้าถึง")}
-          </div>
-          <p>
-            {ui(
-              "ใช้อีเมลที่ผูกกับบัญชี Google และได้รับเชิญเท่านั้น แต่ละบัญชีเข้าถึงเฉพาะธุรกิจที่ได้รับสิทธิ์"
-            )}
-            <br />{" "}
-            {ui("ผู้ใช้ใหม่ติดต่อผู้ดูแลระบบเพื่อเปิดธุรกิจและเพิ่มอีเมล")}
-          </p>
+        <p className="mt-4 text-center text-xs leading-relaxed text-muted">
+          {ui("pl.signInAccess")}
+        </p>
+        <div className="mt-8 space-y-5">
+          <InlineHelp title={ui("pl.firstVisit")}>
+            <p>{ui("pl.firstVisitHelp")}</p>
+          </InlineHelp>
+          <LanguageSwitcher compact />
         </div>
       </div>
     </div>

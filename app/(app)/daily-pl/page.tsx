@@ -21,6 +21,7 @@ import { getCurrentBusiness } from "@/lib/business";
 import { getDailyPL } from "@/lib/pl-calc";
 import { MonthPicker } from "../cost-setup/_components/month-picker";
 import { PageHeader } from "@/components/page-header";
+import { MobilePLReports } from "@/components/pl-mobile-reports";
 import type { LucideIcon } from "lucide-react";
 
 type SearchParams = Promise<{ month?: string }>;
@@ -88,10 +89,7 @@ export default async function DailyPLPage({
       <PageHeader
         icon={Calendar}
         title={ui("Daily P&L")}
-        description={ui(
-          "กำไร/ขาดทุนรายวัน — Net Sales ดึงจาก POS, ต้นทุนกระจายจาก Cost Setup หาร {v0} วัน",
-          { v0: month.daysInMonth }
-        )}
+        description={ui("pl.dailyHelp")}
         action={
           <MonthPicker
             months={allMonths.map((m) => ({
@@ -134,14 +132,24 @@ export default async function DailyPLPage({
         />
         <SummaryCard
           icon={TrendingUp}
-          label={ui("กำไรสุทธิ")}
+          label={ui(
+            totals.netRevenue > 0 && totals.totalCost === 0
+              ? "pl.beforeCosts"
+              : "กำไรสุทธิ"
+          )}
           value={fmtTHB(totals.netProfit)}
           sub={
             totals.marginPct == null
               ? "-"
               : `${(totals.marginPct * 100).toFixed(1)}% margin`
           }
-          tone={totals.netProfit >= 0 ? "lime" : "coral"}
+          tone={
+            totals.netRevenue > 0 && totals.totalCost === 0
+              ? "neutral"
+              : totals.netProfit >= 0
+                ? "lime"
+                : "coral"
+          }
         />
         <SummaryCard
           icon={CalendarCheck}
@@ -168,7 +176,12 @@ export default async function DailyPLPage({
             {ui("• Fixed")} {fmtTHB(totals.fixed / month.daysInMonth)}
           </p>
         </header>
-        <div className="overflow-x-auto">
+        <MobilePLReports
+          rows={days}
+          daily
+          missingCosts={totals.netRevenue > 0 && totals.totalCost === 0}
+        />
+        <div className="hidden overflow-x-auto md:block print:block">
           <table className="w-full text-xs">
             <thead className="bg-surface text-left">
               <tr>
@@ -359,14 +372,14 @@ function SummaryCard({
   const txtLabel = onPastel ? "text-black/65" : "text-muted";
   const txtSub = onPastel ? "text-black/60" : "text-muted";
   return (
-    <div className={`rounded-card p-5 ${bg} ${txtMain}`}>
+    <div className={`min-w-0 rounded-card p-4 sm:p-5 ${bg} ${txtMain}`}>
       <Icon className={`h-5 w-5 ${txtIcon}`} strokeWidth={1.6} />
       <div
         className={`mt-3 text-[11px] uppercase tracking-[0.06em] font-medium ${txtLabel}`}
       >
         {label}
       </div>
-      <div className="mt-1 text-[22px] font-semibold tabular-nums tracking-tight leading-none">
+      <div className="mt-1 break-all text-xl sm:text-[22px] font-semibold tabular-nums tracking-tight leading-tight">
         {value}
       </div>
       {sub && <div className={`mt-2 text-xs ${txtSub}`}>{sub}</div>}

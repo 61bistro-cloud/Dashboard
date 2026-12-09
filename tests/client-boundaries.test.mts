@@ -93,6 +93,8 @@ for (const path of [
   "app/(app)/admin/users/_components/add-user-form.tsx",
   "app/(app)/admin/users/_components/user-businesses.tsx",
   "components/sidebar-nav.tsx",
+  "components/mobile-nav.tsx",
+  "components/mobile-bottom-nav.tsx",
   "components/business-switcher.tsx",
   "app/(app)/admin/google/_components/google-panel.tsx",
   "app/(app)/admin/google/_components/line-config.tsx",

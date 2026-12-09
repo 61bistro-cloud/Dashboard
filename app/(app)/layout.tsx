@@ -5,6 +5,7 @@ import { SidebarNav } from "@/components/sidebar-nav";
 import { UserMenu } from "@/components/user-menu";
 import { BusinessSwitcher } from "@/components/business-switcher";
 import { MobileNav } from "@/components/mobile-nav";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { getAccessibleBusinesses, getCurrentBusiness } from "@/lib/business";
 
 export default async function AppLayout({
@@ -60,7 +61,7 @@ export default async function AppLayout({
         <MobileNav title={current?.name ?? ui("เลือกธุรกิจ")}>
           {navBody}
         </MobileNav>
-        <main className="flex-1 min-w-0">
+        <main className="flex-1 min-w-0 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0 print:pb-0">
           {!current && businesses.length > 0 ? (
             <div
               role="alert"
@@ -74,6 +75,7 @@ export default async function AppLayout({
             children
           )}
         </main>
+        <MobileBottomNav role={session.user.role} />
       </div>
     </div>
   );
