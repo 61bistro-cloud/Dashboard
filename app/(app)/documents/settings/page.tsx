@@ -7,6 +7,22 @@ import { InboxSettings } from "@/components/inbox/settings";
 import { inboxEncryptionReady } from "@/lib/inbox-crypto";
 import { inboxScannerReady } from "@/lib/inbox-scanner";
 import { documentContext, documentDate } from "../_context";
+const productionWebhookHost = "dashboard-roan-eta-72.vercel.app";
+function inboxWebhookUrl(businessId: number, env = process.env) {
+  if (env.VERCEL_ENV !== "preview")
+    return `https://${productionWebhookHost}/api/line/inbox/${businessId}`;
+
+  // Never display the live endpoint in a Preview if branch metadata is absent.
+  const branchHost = env.VERCEL_BRANCH_URL?.toLowerCase();
+  if (
+    !branchHost ||
+    !/^[a-z0-9][a-z0-9-]*-git-[a-z0-9-]+\.vercel\.app$/.test(branchHost) ||
+    branchHost === env.VERCEL_PROJECT_PRODUCTION_URL?.toLowerCase()
+  )
+    return "";
+  return `https://${branchHost}/api/line/inbox/${businessId}`;
+}
+
 export const maxDuration = 60;
 export default async function DocumentSettingsPage() {
   const { ui, uiLocale } = await getUi(),
@@ -69,7 +85,7 @@ export default async function DocumentSettingsPage() {
         businessId={businessId}
         encryptionReady={inboxEncryptionReady()}
         scannerReady={inboxScannerReady()}
-        webhookUrl={`https://dashboard-roan-eta-72.vercel.app/api/line/inbox/${businessId}`}
+        webhookUrl={inboxWebhookUrl(businessId)}
         connection={
           connection
             ? {
