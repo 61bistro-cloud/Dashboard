@@ -13,9 +13,17 @@ export type NavItem = {
   icon: LucideIcon;
   roles: Role[];
   systemAdminOnly?: boolean;
+  inboxOnly?: boolean;
 };
 
 export const NAV_ITEMS: NavItem[] = [
+  {
+    href: "/documents",
+    label: "inbox.title",
+    icon: NAV_ICONS["/documents"],
+    roles: ["OWNER", "ACCOUNTANT", "STAFF"],
+    inboxOnly: true,
+  },
   {
     href: "/",
     label: "Dashboard",
@@ -97,6 +105,11 @@ export function canAccess(
   role: Role,
   systemAdmin = false
 ): boolean {
+  if (
+    pathname === "/documents/settings" ||
+    pathname.startsWith("/documents/settings/")
+  )
+    return role === "OWNER";
   if (pathname === "/sign-in") return true;
   const item = [...NAV_ITEMS]
     .sort((a, b) => b.href.length - a.href.length)

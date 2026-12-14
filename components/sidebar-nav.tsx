@@ -14,15 +14,19 @@ const RECORD_PATHS = new Set(["/pos-sales", "/cost-setup"]);
 export function SidebarNav({
   role,
   systemAdmin = false,
+  documentInboxEnabled = false,
 }: {
   role: Role;
   systemAdmin?: boolean;
+  documentInboxEnabled?: boolean;
 }) {
   const { ui } = useUi();
   const pathname = usePathname();
   const items = NAV_ITEMS.filter(
     (item) =>
-      item.roles.includes(role) && (!item.systemAdminOnly || systemAdmin)
+      item.roles.includes(role) &&
+      (!item.systemAdminOnly || systemAdmin) &&
+      (!item.inboxOnly || documentInboxEnabled)
   );
   const active = (item: NavItem) =>
     item.href === "/"

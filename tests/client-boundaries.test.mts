@@ -89,6 +89,10 @@ test("actual browser fiscal utilities load without Prisma initialization or serv
   assert.equal(w.values[3], 1);
 });
 for (const path of [
+  "components/inbox/upload.tsx",
+  "components/inbox/rows.tsx",
+  "components/inbox/settings.tsx",
+  "components/inbox/link-account.tsx",
   "app/(app)/admin/users/_components/customer-onboarding.tsx",
   "app/(app)/admin/users/_components/add-user-form.tsx",
   "app/(app)/admin/users/_components/user-businesses.tsx",

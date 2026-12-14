@@ -1,34 +1,36 @@
 # แผนอัปเกรด LINE และศูนย์ภาษี
 
-วันที่ตรวจ: 14 ธันวาคม 2569  
-สถานะ: ตรวจโค้ดและจัดทำแผนแล้ว — ยังไม่ได้พัฒนาหรือเปิดฟีเจอร์ใหม่  
+วันที่ตรวจ: 14 ธันวาคม 2569
+
+สถานะ: พัฒนาและทดสอบ 1A บน branch แล้ว — ยังไม่เปลี่ยน schema หรือเปิดฟีเจอร์ใน production
+
 ฐานโค้ดที่ตรวจ: `a84266a8237153057e8ae7514e10fe69146c351e`
 
 ## ขอบเขตและหลักฐาน
 
-รวบรวมข้อกำหนด LINE-First Accounting Assistant และ Tax Compliance & Financial Monitoring จากข้อความต้นฉบับในบทสนทนาที่เกี่ยวข้องได้แล้ว หลังเครื่องมือดาวน์โหลดไฟล์แนบใช้งานไม่ได้ ข้อความต้นฉบับมีหัวข้อ 1–16 และ 17–31 ครบ แต่ยังไม่ได้เปรียบเทียบไฟล์แนบแบบ byte-for-byte
+อ่านไฟล์แนบ Pasted text ทั้งสองฉบับแล้ว ครบหัวข้อ 1–16 และ 17–31: LINE-First Accounting Assistant และ Tax Compliance & Financial Monitoring ข้อกำหนดให้ตรวจระบบเดิมและพัฒนาทีละระยะ พร้อม migration/rollback plan และ automated tests
 
-Cloud ของงานนี้เริ่มต้นไม่สำเร็จด้วย `caas_session_limit_reached` (HTTP 429) ตรวจซ้ำแล้วไม่พร้อมใช้งาน การตรวจครั้งนี้จึงอ่านไฟล์ที่ระบุด้านล่างผ่าน GitHub โดยไม่เข้าฐานข้อมูลจริง ไม่แก้การเชื่อมต่อ LINE ของลูกค้า และไม่ส่งข้อความ LINE
+การตรวจ baseline เดิมอ่าน source ผ่าน GitHub ระหว่าง Cloud ไม่พร้อมใช้งาน ขณะนี้ Cloud กลับมาใช้งานได้แล้ว จึงตรวจ workspace, ทดสอบระบบเดิม, พัฒนา 1A และเก็บ readonly snapshot ของ production เพิ่มเติม โดยไม่แก้การเชื่อมต่อ LINE ของลูกค้าและไม่ส่งข้อความ LINE จริง
 
-เอกสารนี้เป็นผลตรวจ source code ไม่ใช่ผลตรวจข้อมูลหรือการเชื่อมต่อ production ไม่มีฟีเจอร์ใน roadmap ที่ถือว่าผ่าน End-to-End หรือพร้อมใช้งานเพราะปรากฏในแผนนี้
+ตารางถัดไปบันทึกผลตรวจ baseline ที่ commit ด้านบน ไม่ใช่สถานะหลังแก้ไข รายละเอียด implementation และหลักฐานทดสอบ 1A อยู่ใน [คู่มือกล่องเอกสาร](line-document-inbox.md) ยังไม่มี live LINE/Drive/scanner End-to-End และไม่มีฟีเจอร์ใน roadmap ที่ถือว่าพร้อมใช้งานเพราะปรากฏในแผนนี้
 
 ## สิ่งที่พบในระบบจริง
 
-| ส่วน | สิ่งที่มีแล้ว | ช่องว่างที่ต้องแก้ | แหล่งอ้างอิง |
-|---|---|---|---|
-| รับ webhook | ตรวจ HMAC จาก raw body, ค้นธุรกิจที่ตรง signature, ปฏิเสธ channel กำกวม, handshake ไม่โหลด Google SDK | ยังตอบ HTTP ก่อนบันทึก event ลงคิวถาวร, ไม่มี event-level inbox ก่อน acknowledgement | [route](../app/api/line/webhook/route.ts), [tests](../tests/line-webhook.test.mts) |
-| รับไฟล์ LINE | ดาวน์โหลดรูปและไฟล์, เก็บ Drive ตามธุรกิจ, ตรวจ message/content hash ซ้ำ, คัดกรอง OCR | ไฟล์ทั้งหมดถูกเก็บเป็น SLIP, อ้างเดือนปัจจุบัน, ไม่ route Statement/POS ไป import engine และไม่ตรวจสิทธิ์ source group/user | [worker](../lib/line-webhook.ts) |
-| Google Drive | OAuth และที่เก็บเอกสารต่อธุรกิจ | ต้องเพิ่ม quarantine, ตรวจเนื้อหาไฟล์ และสิทธิ์ไฟล์จริงก่อนประมวลผลเอกสารทั่วไป | [Google](../lib/google.ts), [OAuth tests](../tests/tenant-integrations.test.mts) |
-| OCR / AI | คิว review ใน DriveFile.note, compare-and-swap claim, retry, ผลเสนอพร้อมหลักฐานข้อความ | คิวนี้เริ่มหลังบันทึกไฟล์ ไม่ใช่คิวรับ LINE event; ยังไม่มี taxonomy ครบ, draft payable/tax invoice หรือสถานะ import ทั่วไป | [processing](../lib/document-processing.ts), [review](../lib/document-review.ts) |
-| การกู้งาน OCR | endpoint ที่ตรวจ CRON_SECRET และประมวลผลแบบจำกัดเวลา | vercel.json ยังไม่ได้ตั้ง cron; ต้องกำหนด worker/scheduler ที่รันจริงและทดสอบการกู้งาน | [endpoint](../app/api/evidence/process-queue/route.ts), [Vercel](../vercel.json) |
-| Statement | parser PDF ของ KBANK, SCB, Krungsri, Krungthai และ Bangkok Bank; รหัส PDF; preview/dedup ตามบัญชี | import action ผูกกับ session และเดือนที่เลือก; ยังไม่มี adapter Statement XLS/XLSX/CSV หรือ account-number mapping ที่พิสูจน์ได้ | [parser](../lib/kbank-parser.ts), [bank actions](<../app/(app)/bank/actions.ts>) |
-| ธุรกรรมธนาคาร | มี dedup ตามเวลา/ยอด/รายละเอียด/ยอดคงเหลือ | การอ่าน dedup และการเขียนรายการ/ยอดยกมาใน importStatementRows ยังแยกกัน ต้องหุ้ม transaction และป้องกัน concurrent import ก่อน reuse ใน worker | [bank actions](<../app/(app)/bank/actions.ts>) |
-| POS | FoodStory parser และ transaction import, composite business/bill key, source rule ป้องกัน import ทับเดือน manual | ต้องแยก service กลางจาก server action โดยคงสูตรและพฤติกรรม update เดิม, เพิ่ม document provenance และตรวจงวดปิดใน worker | [POS actions](<../app/(app)/pos-sales/actions.ts>), [parser](../lib/foodstory-parser.ts) |
-| หลักฐานและรับชำระ | OCR matching/automation และ manual sale/receipt allocation มีอยู่ | ไม่ใช่ reconciliation ครบทุกชนิดเอกสาร ต้องเพิ่ม proposal/review ที่ไม่สร้างรายได้หรือค่าใช้จ่ายซ้ำ | [matching](../lib/evidence-match.ts), [automation](../lib/evidence-auto.ts), [revenue](../docs/manual-revenue.md) |
-| สิทธิ์เว็บ | OWNER / ACCOUNTANT / STAFF, UserBusiness และ system-admin policy | ยังไม่มี LINE user linking, group allowlist หรือ Manager ต่อสาขา; ห้ามแปลงสมาชิกกลุ่มเป็นสิทธิ์เว็บอัตโนมัติ | [schema](../prisma/schema.prisma), [RBAC](../lib/rbac.ts), [proxy](../proxy.ts) |
-| ตั้งค่า LINE | เก็บ secret/token ต่อธุรกิจ, ป้องกันใช้ credentials ซ้ำข้ามธุรกิจ | ยังไม่มี Test Connection, verified webhook timestamp, activity/error log, quota และ report recipient mapping; ตั้งค่าแล้วไม่เท่ากับเชื่อมสำเร็จ | [actions](<../app/(app)/admin/google/actions.ts>), [UI](<../app/(app)/admin/google/_components/line-config.tsx>) |
-| รายงาน | คำนวณ P&L/รายได้/ต้นทุนจาก service เว็บเดิม | ไม่มี LINE intent dispatcher, authorized report delivery, schedule/outbox/cooldown | [P&L](../lib/pl-calc.ts), [รายได้](../lib/revenue-data.ts) |
-| ภาษี | มี VAT จากยอดขายและ role ACCOUNTANT บางส่วน | ยังไม่มี Taxpayer/Branch, rule registry, tax ledger, การยื่นแบบ หรือ monitoring ตามผู้ถือบัญชี | [schema](../prisma/schema.prisma), [closing](../lib/closing.ts) |
+| ส่วน              | สิ่งที่มีแล้ว                                                                                                    | ช่องว่างที่ต้องแก้                                                                                                                              | แหล่งอ้างอิง                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| รับ webhook       | ตรวจ HMAC จาก raw body, ค้นธุรกิจที่ตรง signature, ปฏิเสธ channel กำกวม, handshake ไม่โหลด Google SDK            | ยังตอบ HTTP ก่อนบันทึก event ลงคิวถาวร, ไม่มี event-level inbox ก่อน acknowledgement                                                            | [route](../app/api/line/webhook/route.ts), [tests](../tests/line-webhook.test.mts)                                |
+| รับไฟล์ LINE      | ดาวน์โหลดรูปและไฟล์, เก็บ Drive ตามธุรกิจ, ตรวจ message/content hash ซ้ำ, คัดกรอง OCR                            | ไฟล์ทั้งหมดถูกเก็บเป็น SLIP, อ้างเดือนปัจจุบัน, ไม่ route Statement/POS ไป import engine และไม่ตรวจสิทธิ์ source group/user                     | [worker](../lib/line-webhook.ts)                                                                                  |
+| Google Drive      | OAuth และที่เก็บเอกสารต่อธุรกิจ                                                                                  | ต้องเพิ่ม quarantine, ตรวจเนื้อหาไฟล์ และสิทธิ์ไฟล์จริงก่อนประมวลผลเอกสารทั่วไป                                                                 | [Google](../lib/google.ts), [OAuth tests](../tests/tenant-integrations.test.mts)                                  |
+| OCR / AI          | คิว review ใน DriveFile.note, compare-and-swap claim, retry, ผลเสนอพร้อมหลักฐานข้อความ                           | คิวนี้เริ่มหลังบันทึกไฟล์ ไม่ใช่คิวรับ LINE event; ยังไม่มี taxonomy ครบ, draft payable/tax invoice หรือสถานะ import ทั่วไป                     | [processing](../lib/document-processing.ts), [review](../lib/document-review.ts)                                  |
+| การกู้งาน OCR     | endpoint ที่ตรวจ CRON_SECRET และประมวลผลแบบจำกัดเวลา                                                             | vercel.json ยังไม่ได้ตั้ง cron; ต้องกำหนด worker/scheduler ที่รันจริงและทดสอบการกู้งาน                                                          | [endpoint](../app/api/evidence/process-queue/route.ts), [Vercel](../vercel.json)                                  |
+| Statement         | parser PDF ของ KBANK, SCB, Krungsri, Krungthai และ Bangkok Bank; รหัส PDF; preview/dedup ตามบัญชี                | import action ผูกกับ session และเดือนที่เลือก; ยังไม่มี adapter Statement XLS/XLSX/CSV หรือ account-number mapping ที่พิสูจน์ได้                | [parser](../lib/kbank-parser.ts), [bank actions](<../app/(app)/bank/actions.ts>)                                  |
+| ธุรกรรมธนาคาร     | มี dedup ตามเวลา/ยอด/รายละเอียด/ยอดคงเหลือ                                                                       | การอ่าน dedup และการเขียนรายการ/ยอดยกมาใน importStatementRows ยังแยกกัน ต้องหุ้ม transaction และป้องกัน concurrent import ก่อน reuse ใน worker  | [bank actions](<../app/(app)/bank/actions.ts>)                                                                    |
+| POS               | FoodStory parser และ transaction import, composite business/bill key, source rule ป้องกัน import ทับเดือน manual | ต้องแยก service กลางจาก server action โดยคงสูตรและพฤติกรรม update เดิม, เพิ่ม document provenance และตรวจงวดปิดใน worker                        | [POS actions](<../app/(app)/pos-sales/actions.ts>), [parser](../lib/foodstory-parser.ts)                          |
+| หลักฐานและรับชำระ | OCR matching/automation และ manual sale/receipt allocation มีอยู่                                                | ไม่ใช่ reconciliation ครบทุกชนิดเอกสาร ต้องเพิ่ม proposal/review ที่ไม่สร้างรายได้หรือค่าใช้จ่ายซ้ำ                                             | [matching](../lib/evidence-match.ts), [automation](../lib/evidence-auto.ts), [revenue](../docs/manual-revenue.md) |
+| สิทธิ์เว็บ        | OWNER / ACCOUNTANT / STAFF, UserBusiness และ system-admin policy                                                 | ยังไม่มี LINE user linking, group allowlist หรือ Manager ต่อสาขา; ห้ามแปลงสมาชิกกลุ่มเป็นสิทธิ์เว็บอัตโนมัติ                                    | [schema](../prisma/schema.prisma), [RBAC](../lib/rbac.ts), [proxy](../proxy.ts)                                   |
+| ตั้งค่า LINE      | เก็บ secret/token ต่อธุรกิจ, ป้องกันใช้ credentials ซ้ำข้ามธุรกิจ                                                | ยังไม่มี Test Connection, verified webhook timestamp, activity/error log, quota และ report recipient mapping; ตั้งค่าแล้วไม่เท่ากับเชื่อมสำเร็จ | [actions](<../app/(app)/admin/google/actions.ts>), [UI](<../app/(app)/admin/google/_components/line-config.tsx>)  |
+| รายงาน            | คำนวณ P&L/รายได้/ต้นทุนจาก service เว็บเดิม                                                                      | ไม่มี LINE intent dispatcher, authorized report delivery, schedule/outbox/cooldown                                                              | [P&L](../lib/pl-calc.ts), [รายได้](../lib/revenue-data.ts)                                                        |
+| ภาษี              | มี VAT จากยอดขายและ role ACCOUNTANT บางส่วน                                                                      | ยังไม่มี Taxpayer/Branch, rule registry, tax ledger, การยื่นแบบ หรือ monitoring ตามผู้ถือบัญชี                                                  | [schema](../prisma/schema.prisma), [closing](../lib/closing.ts)                                                   |
 
 ข้อสรุปเกี่ยวกับ 401: source code แยก webhook จากหน้า login และตรวจ signature จริงอยู่แล้ว แต่ข้อมูลที่ตรวจไม่เพียงพอจะฟันธงว่า 401 ของลูกค้าเกิดจาก secret ผิด, token ยังไม่ครบ, channel mapping หรือการตั้งค่า deployment ต้องตรวจ request/status ของ channel นั้นโดยไม่พิมพ์ credentials ลง log ห้ามแก้ให้ webhook คืน 200 โดยข้าม signature เพื่อกลบอาการ
 
@@ -78,19 +80,19 @@ LINE / Web upload
 
 ## Roadmap พร้อมเกณฑ์ผ่าน
 
-| ระยะ | ผลลัพธ์ที่จะส่งมอบ | เงื่อนไขก่อนเปิด |
-|---|---|---|
-| 0 — Audit | Gap analysis นี้, inventory ของ parser และจุดเขียนข้อมูล, ขอบเขต migration/flags/test | ไม่เปลี่ยนข้อมูลจริงและไม่อ้างผล runtime ที่ยังไม่ได้ตรวจ |
-| 1A — Inbox ที่เชื่อถือได้ | channel/group/user linking, encrypted credential storage, durable event/download queue, quarantine, inbox/retry, connection diagnostics | ทดสอบ signature, handshake, tenant, redelivery, crash/retry, timeout, invalid file และ storage ก่อนเปิด |
-| 1B — Statement / POS | shared import service, account mapping, multi-month validation, web และ LINE ใช้ dedup/transaction เดียวกัน, PDF unlock; เพิ่ม XLS/XLSX/CSV ทีละ adapter ที่มี fixture | desktop/mobile FoodStory ตรงกัน, import ซ้อน/พร้อมกันไม่ซ้ำ, เลขบัญชีไม่มั่นใจรอตรวจ, งวดปิดปฏิเสธ, rollback atomic |
-| 1C — Receipt / Invoice | OCR field extraction, supplier/item/VAT/due-date, draft expense/payable, confidence และ human review | สลิป+ใบเสร็จ+Statement รายการเดียวไม่สร้างต้นทุนซ้ำ; ไม่ถือทุกสลิปเป็น tax invoice |
-| 2 — Reconcile | one-to-one/one-to-many/many-to-one proposal, partial/missing/unmatched/duplicate review | เทียบเงิน/วันที่/reference/บัญชี/ทิศทาง, internal transfer แยก, POS settlement ไม่เป็นรายได้ใหม่ |
-| 3 — LINE query | intents ไทย/อังกฤษ, backend reports ที่ตรวจสิทธิ์, deep links ที่ล็อกอิน | คำตอบมี business/period/coverage/as-of; employee เข้าถึง owner report ไม่ได้; missing data ไม่กลายเป็นเลขสมมติ |
-| 4 — Schedule / Alerts | daily/weekly/monthly reports, Bangkok timezone, business-date cutoff, outbox/quota/digest/cooldown | ทดสอบ midnight/cutoff, เปลี่ยนสิทธิ์ก่อนส่ง, quota เต็ม, cooldown, retry และไม่ส่งซ้ำ |
-| 5 — Tax foundation | taxpayer/branch/account owner, versioned rule registry, transaction monitoring และ coverage | verified legal identity, cross-business aggregation ตามสิทธิ์, ไม่เอา bank credits เท่ากับ taxable sales |
-| 6 — Tax phase A | deterministic estimates/reserve, VAT/WHT review, form applicability, calendar, documents และ accountant workflow | official rule/effective date ผ่าน review, golden cases ของผู้เชี่ยวชาญ, ทุกผลมี breakdown และ incomplete state |
-| 7 — Tax phase B | export/validation/RD Prep ตาม format ที่ทางการรองรับจริง | schema/เวอร์ชัน export และ acceptance test ตามเอกสารทางการ |
-| 8 — Tax phase C | RD Open API เฉพาะบริการที่ได้รับสิทธิ์, consent, sandbox, status/receipt retrieval | approval จากผู้ให้บริการ, sandbox ผ่าน, explicit authorization ต่อการยื่น, reliable acceptance/payment evidence |
+| ระยะ                      | ผลลัพธ์ที่จะส่งมอบ                                                                                                                                                     | เงื่อนไขก่อนเปิด                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 0 — Audit                 | Gap analysis นี้, inventory ของ parser และจุดเขียนข้อมูล, ขอบเขต migration/flags/test                                                                                  | ไม่เปลี่ยนข้อมูลจริงและไม่อ้างผล runtime ที่ยังไม่ได้ตรวจ                                                           |
+| 1A — Inbox ที่เชื่อถือได้ | channel/group/user linking, encrypted credential storage, durable event/download queue, quarantine, inbox/retry, connection diagnostics                                | ทดสอบ signature, handshake, tenant, redelivery, crash/retry, timeout, invalid file และ storage ก่อนเปิด             |
+| 1B — Statement / POS      | shared import service, account mapping, multi-month validation, web และ LINE ใช้ dedup/transaction เดียวกัน, PDF unlock; เพิ่ม XLS/XLSX/CSV ทีละ adapter ที่มี fixture | desktop/mobile FoodStory ตรงกัน, import ซ้อน/พร้อมกันไม่ซ้ำ, เลขบัญชีไม่มั่นใจรอตรวจ, งวดปิดปฏิเสธ, rollback atomic |
+| 1C — Receipt / Invoice    | OCR field extraction, supplier/item/VAT/due-date, draft expense/payable, confidence และ human review                                                                   | สลิป+ใบเสร็จ+Statement รายการเดียวไม่สร้างต้นทุนซ้ำ; ไม่ถือทุกสลิปเป็น tax invoice                                  |
+| 2 — Reconcile             | one-to-one/one-to-many/many-to-one proposal, partial/missing/unmatched/duplicate review                                                                                | เทียบเงิน/วันที่/reference/บัญชี/ทิศทาง, internal transfer แยก, POS settlement ไม่เป็นรายได้ใหม่                    |
+| 3 — LINE query            | intents ไทย/อังกฤษ, backend reports ที่ตรวจสิทธิ์, deep links ที่ล็อกอิน                                                                                               | คำตอบมี business/period/coverage/as-of; employee เข้าถึง owner report ไม่ได้; missing data ไม่กลายเป็นเลขสมมติ      |
+| 4 — Schedule / Alerts     | daily/weekly/monthly reports, Bangkok timezone, business-date cutoff, outbox/quota/digest/cooldown                                                                     | ทดสอบ midnight/cutoff, เปลี่ยนสิทธิ์ก่อนส่ง, quota เต็ม, cooldown, retry และไม่ส่งซ้ำ                               |
+| 5 — Tax foundation        | taxpayer/branch/account owner, versioned rule registry, transaction monitoring และ coverage                                                                            | verified legal identity, cross-business aggregation ตามสิทธิ์, ไม่เอา bank credits เท่ากับ taxable sales            |
+| 6 — Tax phase A           | deterministic estimates/reserve, VAT/WHT review, form applicability, calendar, documents และ accountant workflow                                                       | official rule/effective date ผ่าน review, golden cases ของผู้เชี่ยวชาญ, ทุกผลมี breakdown และ incomplete state      |
+| 7 — Tax phase B           | export/validation/RD Prep ตาม format ที่ทางการรองรับจริง                                                                                                               | schema/เวอร์ชัน export และ acceptance test ตามเอกสารทางการ                                                          |
+| 8 — Tax phase C           | RD Open API เฉพาะบริการที่ได้รับสิทธิ์, consent, sandbox, status/receipt retrieval                                                                                     | approval จากผู้ให้บริการ, sandbox ผ่าน, explicit authorization ต่อการยื่น, reliable acceptance/payment evidence     |
 
 Inventory, Cost, Delivery reports และ Unknown documents รับเข้าที่เก็บและรอตรวจได้ตามสิทธิ์ แต่จะไม่อ้างว่า auto-import format ใดได้จนกว่ามี adapter และ fixture ทดสอบ การรองรับ XLS/XLSX สำหรับ POS ไม่ได้แปลว่ารองรับ Statement ของทุกธนาคารรูปแบบเดียวกัน
 
@@ -137,7 +139,7 @@ BankAccount ปัจจุบันมี code/name/type แต่ไม่ม�
 - Tax: individual/corporate/SME, VAT/non-VAT/exempt, branches, effective-date boundary, deductions/credits, fee/refund/tax point, reserve scenarios, invoice review และ filed/paid evidence
 - E2E: isolated database/storage/LINE test channel เท่านั้น ใช้ fixture สังเคราะห์หรือไฟล์ที่ได้รับสิทธิ์ แยกจาก production โดยตรวจ environment ก่อนเริ่ม
 
-ผลในงานนี้: ตรวจโค้ดผ่าน GitHub และตรวจความสอดคล้องของแผนกับไฟล์ที่ระบุแล้ว ยังไม่ได้รัน test suite/build/E2E และยังไม่มีผลทดสอบฟีเจอร์ใหม่ ห้ามนำผลทดสอบจากการ deploy รอบวันที่ 9 ธันวาคมมาอ้างแทนงานนี้
+ผลรอบ 1A: รันทดสอบ inbox, schema PostgreSQL ใน PGlite, compatibility ของระบบเดิม และ browser workflow บน fixture แยกแล้ว รายการและข้อจำกัดอยู่ใน [คู่มือกล่องเอกสาร](line-document-inbox.md#validation) การทดสอบจำลองบริการภายนอกไม่แทน live LINE/Drive/scanner End-to-End และไม่ใช้ผลจากการ deploy วันที่ 9 ธันวาคมแทนงานนี้
 
 ## การนำขึ้นใช้และการรักษาข้อมูล
 
@@ -154,6 +156,6 @@ BankAccount ปัจจุบันมี code/name/type แต่ไม่ม�
 
 มีอยู่แล้วใน source: database, Google OAuth, LINE channel credentials ต่อธุรกิจ, OCR/OpenRouter configuration และ CRON_SECRET สำหรับ endpoint คิวเดิม
 
-ที่จะต้องออกแบบเพิ่ม: encryption key/version, queue worker authentication, scheduler, malware scanner/private storage, rate limits, tenant/channel quotas และ callback validation สำหรับบริการที่เลือก ไม่สร้างค่า secret สมมติใน Vercel ไม่เปลี่ยน channel ลูกค้าเอง และไม่อ้างว่าการเพิ่มชื่อ env var เท่ากับเชื่อมต่อบริการสำเร็จ
+1A เพิ่ม encryption key/version, worker authentication, private quarantine, scanner adapter และ rate limits แล้ว ตาม [ตัวแปรและบริการ](line-document-inbox.md#configuration) ยังต้องตั้งค่าบริการจริงและ scheduler แยก ไม่สร้างค่า secret สมมติใน Vercel ไม่เปลี่ยน channel ลูกค้าเอง และไม่อ้างว่าการเพิ่มชื่อ env var เท่ากับเชื่อมต่อบริการสำเร็จ
 
-ขั้นตอนถัดไปที่ทำได้เมื่อพื้นที่ทำงานพร้อม: ตรวจไฟล์แนบเทียบต้นฉบับที่กู้ได้, อ่าน workspace instructions, รัน baseline tests แล้วพัฒนา 1A พร้อม additive SQL และ fixtures ตามแผนนี้
+ขั้นตอนถัดไป: ตรวจและอนุมัติ SQL ใหม่ 5 ตารางตามขอบเขต production ที่เจ้าของอนุญาต เตรียม staging แยกและบริการจริง แล้วทดสอบการรับ/ดาวน์โหลด/สแกน/ตอบกลับครบก่อนเปิดทีละธุรกิจ หลังผ่าน 1A จึงพัฒนา shared import service และ account mapping ใน 1B ตามเกณฑ์ข้างต้น

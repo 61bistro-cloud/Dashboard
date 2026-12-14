@@ -1,5 +1,7 @@
 import { mergeConfirmedRemark } from "../lib/evidence-category.ts";
 import assert from "node:assert/strict";
+import * as nodeCrypto from "node:crypto";
+import { MAX_LINE_DOCUMENT_BYTES } from "../lib/inbox-domain.ts";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -295,6 +297,8 @@ async function google(failExport = false) {
     setCredentials() {}
   }
   const module = await load("../lib/google.ts", {
+    "node:crypto": nodeCrypto,
+    "@/lib/inbox-domain": { MAX_LINE_DOCUMENT_BYTES },
     stream: { Readable },
     googleapis: { google: { auth: { OAuth2 }, drive: () => ({ files }) } },
     "@/lib/prisma": {

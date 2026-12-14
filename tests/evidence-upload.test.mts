@@ -146,6 +146,7 @@ async function server({
   };
   const ctx = vm.createContext({ File, FormData, Buffer, console });
   const deps: Record<string, any> = {
+    "@/lib/inbox-domain": { inboxEnabled: () => false },
     "@/lib/evidence-upload": { MAX_EVIDENCE_BYTES },
     zod: { z },
     "next/cache": {

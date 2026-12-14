@@ -46,7 +46,17 @@ try {
   };
   // Discover optional additive tables before taking the consistent data snapshot.
   // This keeps old databases readable without omitting the new ledger from backups.
-  const optionalTables = ["RevenueSourceRule", "ManualSale", "RevenueReceipt"];
+  const optionalFamilies = [
+    ["RevenueSourceRule", "ManualSale", "RevenueReceipt"],
+    [
+      "LineInboxConnection",
+      "LineInboxGrant",
+      "LineInboxChallenge",
+      "DocumentInbox",
+      "LineInboxAudit",
+    ],
+  ];
+  const optionalTables = optionalFamilies.flat();
   const discovery = await fetch(`https://${endpoint.hostname}/sql`, {
     method: "POST",
     headers,
@@ -70,8 +80,11 @@ try {
   if (discovered.results?.[0]?.rows?.[0]?.readonly !== "on")
     throw Error("Read-only discovery not verified");
   const present = discovered.results[1].rows.map((r) => r.table_name);
-  if (present.length && present.length !== optionalTables.length)
-    throw Error("Partial revenue schema");
+  for (const family of optionalFamilies) {
+    const count = family.filter((name) => present.includes(name)).length;
+    if (count && count !== family.length)
+      throw Error("Partial additive schema");
+  }
   tables.push(...present);
   const queries = [
     "SELECT current_setting('transaction_read_only') AS readonly",
@@ -220,6 +233,34 @@ try {
         issue: "sale-date-month-mismatch",
         count: invalidSaleMonths,
       });
+  }
+  if (records.DocumentInbox) {
+    const grants = new Set(
+      records.LineInboxGrant.map((g) => `${g.businessId}:${g.id}`)
+    );
+    const documents = new Set(
+      records.DocumentInbox.map((d) => `${d.businessId}:${d.id}`)
+    );
+    const invalidLinks = records.DocumentInbox.filter(
+      (d) =>
+        (d.sourceGrantId &&
+          !grants.has(`${d.businessId}:${d.sourceGrantId}`)) ||
+        (d.userGrantId && !grants.has(`${d.businessId}:${d.userGrantId}`)) ||
+        (d.duplicateOfId &&
+          !documents.has(`${d.businessId}:${d.duplicateOfId}`))
+    ).length;
+    if (invalidLinks)
+      findings.push({ issue: "inbox-ownership", count: invalidLinks });
+    const unscanned = records.DocumentInbox.filter(
+      (d) =>
+        d.status === "PENDING_REVIEW" &&
+        (d.scanState !== "CLEAN" ||
+          !d.scannedAt ||
+          !d.quarantineFileId ||
+          !d.contentHash)
+    ).length;
+    if (unscanned)
+      findings.push({ issue: "inbox-unscanned-review", count: unscanned });
   }
   const groups = {};
   for (const t of [

@@ -1,6 +1,8 @@
 import { Readable } from "stream";
 import { google } from "googleapis";
 import { prisma } from "@/lib/prisma";
+import { MAX_LINE_DOCUMENT_BYTES } from "@/lib/inbox-domain";
+import { createHash } from "node:crypto";
 
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 
@@ -89,6 +91,140 @@ function clientFor(b: Biz) {
   const c = oauthClient();
   c.setCredentials({ refresh_token: b.googleRefreshToken });
   return c;
+}
+
+async function privateInboxMeta(
+  businessId: number,
+  inboxId: string,
+  fileId: string
+) {
+  const drive = google.drive({
+    version: "v3",
+    auth: clientFor(await getBiz(businessId)),
+  });
+  const meta = await drive.files.get(
+    {
+      fileId,
+      fields:
+        "id,trashed,ownedByMe,size,mimeType,appProperties,permissions(type,role)",
+    },
+    { timeout: 10000 }
+  );
+  const m = meta.data;
+  if (
+    m.trashed ||
+    !m.ownedByMe ||
+    m.appProperties?.kamlaiBusinessId !== String(businessId) ||
+    m.appProperties?.kamlaiInboxId !== inboxId ||
+    !m.permissions?.length ||
+    m.permissions.some((p) => p.type !== "user" || p.role !== "owner") ||
+    Number(m.size || 0) > MAX_LINE_DOCUMENT_BYTES
+  )
+    throw Error("inbox.errPrivateStorage");
+  return { drive, meta: m };
+}
+
+/** New inbox originals live in private Drive root, never under a potentially shared folder. */
+export async function storeInboxOriginal(
+  businessId: number,
+  inboxId: string,
+  file: { name: string; mimeType: string; buffer: Buffer },
+  leaseToken: string
+) {
+  if (
+    !/^[a-f\d-]{36}$/i.test(inboxId) ||
+    !file.buffer.length ||
+    file.buffer.length > MAX_LINE_DOCUMENT_BYTES
+  )
+    throw Error("inbox.errFileSize");
+  const drive = google.drive({
+    version: "v3",
+    auth: clientFor(await getBiz(businessId)),
+  });
+  const job = await prisma.documentInbox.findFirst({
+    where: { businessId, id: inboxId, leaseToken },
+  });
+  if (!job) throw Error("inbox.errLease");
+  if (
+    job.contentHash !==
+      createHash("sha256").update(file.buffer).digest("hex") ||
+    job.contentBytes !== file.buffer.length ||
+    job.mimeType !== file.mimeType ||
+    job.fileName !== file.name
+  )
+    throw Error("inbox.errFileChanged");
+  let id = job.reservedFileId;
+  if (!id) {
+    const generated = await drive.files.generateIds(
+      { count: 1, space: "drive" },
+      { timeout: 10000 }
+    );
+    const reserved = generated.data.ids?.[0];
+    if (!reserved) throw Error("inbox.errPrivateStorage");
+    await prisma.documentInbox.updateMany({
+      where: { businessId, id: inboxId, leaseToken, reservedFileId: null },
+      data: { reservedFileId: reserved },
+    });
+    const current = await prisma.documentInbox.findFirst({
+      where: { businessId, id: inboxId, leaseToken },
+    });
+    if (!current?.reservedFileId) throw Error("inbox.errLease");
+    id = current.reservedFileId;
+  }
+  if (!id) throw Error("inbox.errPrivateStorage");
+  // The reserved Drive ID survives a worker crash. Retrying create can only return
+  // the same file (409), never create a second original with another ID.
+  try {
+    await drive.files.create(
+      {
+        requestBody: {
+          id,
+          name: file.name,
+          mimeType: file.mimeType,
+          appProperties: {
+            kamlaiBusinessId: String(businessId),
+            kamlaiInboxId: inboxId,
+            kamlaiQuarantine: "1",
+          },
+        },
+        media: { mimeType: file.mimeType, body: Readable.from(file.buffer) },
+        fields: "id",
+      },
+      { timeout: 20000 }
+    );
+  } catch (error) {
+    const e = error as { code?: number; response?: { status?: number } };
+    if (e.code !== 409 && e.response?.status !== 409)
+      throw Error("inbox.errPrivateStorage");
+  }
+  await privateInboxMeta(businessId, inboxId, id);
+  return id;
+}
+
+export async function readInboxOriginal(
+  businessId: number,
+  inboxId: string,
+  fileId: string
+) {
+  const { drive } = await privateInboxMeta(businessId, inboxId, fileId);
+  const content = await drive.files.get(
+    { fileId, alt: "media" },
+    { responseType: "stream", timeout: 20000 }
+  );
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+  try {
+    for await (const part of content.data) {
+      const chunk = Buffer.isBuffer(part) ? part : Buffer.from(part);
+      bytes += chunk.length;
+      if (bytes > MAX_LINE_DOCUMENT_BYTES) throw Error("inbox.errFileSize");
+      chunks.push(chunk);
+    }
+  } finally {
+    content.data.destroy();
+  }
+  if (!bytes) throw Error("inbox.errFile");
+  return Buffer.concat(chunks, bytes);
 }
 
 async function findOrCreateFolder(

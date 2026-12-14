@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { requireBusiness } from "@/lib/business";
 import { ensureStructure, syncMaster, uploadEvidence } from "@/lib/google";
 import { buildMasterTabs } from "@/lib/google-sheets-data";
+import { inboxEnabled } from "@/lib/inbox-domain";
 
 async function requireOwner() {
   const session = await auth();
@@ -206,6 +207,16 @@ export async function saveLineConfig(input: z.input<typeof lineSchema>) {
   try {
     await requireOwner();
     const biz = await requireBusiness();
+    if (
+      inboxEnabled() &&
+      (
+        await prisma.lineInboxConnection.findUnique({
+          where: { businessId: biz.id },
+          select: { enabled: true },
+        })
+      )?.enabled
+    )
+      return { ok: false as const, message: "inbox.errUseSettings" };
     const data = lineSchema.parse(input);
     await prisma.$transaction(
       async (tx) => {
@@ -250,6 +261,16 @@ export async function saveLineConfig(input: z.input<typeof lineSchema>) {
 export async function disconnectLine() {
   await requireOwner();
   const biz = await requireBusiness();
+  if (
+    inboxEnabled() &&
+    (
+      await prisma.lineInboxConnection.findUnique({
+        where: { businessId: biz.id },
+        select: { enabled: true },
+      })
+    )?.enabled
+  )
+    return { ok: false as const, message: "inbox.errUseSettings" };
   await prisma.business.update({
     where: { id: biz.id },
     data: { lineChannelSecret: null, lineChannelToken: null },
