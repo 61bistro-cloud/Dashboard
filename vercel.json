@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["sin1"],
-  "buildCommand": "npm run build"
+  "regions": [
+    "sin1"
+  ],
+  "buildCommand": "npm run build",
+  "git": {
+    "deploymentEnabled": {
+      "docs/line-first-tax-audit-20261214": false
+    }
+  }
 }
