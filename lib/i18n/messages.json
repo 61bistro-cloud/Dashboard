@@ -5768,5 +5768,597 @@
   "revenue.grossBeforeFees": {
     "th": "หากเงินเข้าถูกหักค่าธรรมเนียม ให้กรอกยอดขายก่อนหัก และระบุส่วนที่ถูกหักแยก",
     "en": "For a payment received after fees, enter the sale amount before fees and record the withheld portion separately."
+  },
+  "inbox.title": {
+    "th": "กล่องเอกสาร",
+    "en": "Document inbox"
+  },
+  "inbox.description": {
+    "th": "รวมไฟล์จาก LINE และเว็บไซต์ เพื่อตรวจสอบก่อนลงบัญชี",
+    "en": "Files from LINE and the web, ready for review before accounting."
+  },
+  "inbox.disabled": {
+    "th": "กล่องเอกสารใหม่ยังไม่เปิดใช้งาน กรุณาใช้การนำเข้าเดิมก่อน",
+    "en": "The new document inbox is not enabled yet. Existing imports remain available."
+  },
+  "inbox.chooseBusiness": {
+    "th": "กรุณาเลือกธุรกิจที่รับเอกสารนี้จากเมนูด้านบน",
+    "en": "Select the business that received this document from the business menu."
+  },
+  "inbox.upload": {
+    "th": "เพิ่มเอกสาร",
+    "en": "Add documents"
+  },
+  "inbox.uploadHelp": {
+    "th": "เลือกได้หลายไฟล์ JPG, PNG, PDF, XLS, XLSX หรือ CSV สูงสุดไฟล์ละ 4 MB",
+    "en": "Select multiple JPG, PNG, PDF, XLS, XLSX or CSV files, up to 4 MB each."
+  },
+  "inbox.chooseFiles": {
+    "th": "เลือกเอกสารหลายไฟล์",
+    "en": "Select multiple documents"
+  },
+  "inbox.uploading": {
+    "th": "กำลังส่ง…",
+    "en": "Uploading…"
+  },
+  "inbox.uploadAll": {
+    "th": "ส่งเอกสารทั้งหมด",
+    "en": "Upload all"
+  },
+  "inbox.uploadState.waiting": {
+    "th": "รอส่ง",
+    "en": "Waiting"
+  },
+  "inbox.uploadState.uploading": {
+    "th": "กำลังส่ง",
+    "en": "Uploading"
+  },
+  "inbox.uploadState.done": {
+    "th": "รับเอกสารแล้ว",
+    "en": "Received"
+  },
+  "inbox.uploadState.error": {
+    "th": "ส่งไม่สำเร็จ",
+    "en": "Upload failed"
+  },
+  "inbox.documents": {
+    "th": "เอกสารล่าสุด",
+    "en": "Recent documents"
+  },
+  "inbox.empty": {
+    "th": "ยังไม่มีเอกสารในรายการนี้",
+    "en": "No documents in this view yet."
+  },
+  "inbox.filter": {
+    "th": "กรองเอกสาร",
+    "en": "Filter documents"
+  },
+  "inbox.filter.all": {
+    "th": "ทั้งหมด",
+    "en": "All"
+  },
+  "inbox.filter.active": {
+    "th": "กำลังตรวจ",
+    "en": "Processing"
+  },
+  "inbox.filter.review": {
+    "th": "รอตรวจรายละเอียด",
+    "en": "Review"
+  },
+  "inbox.filter.failed": {
+    "th": "ต้องแก้ไข",
+    "en": "Needs attention"
+  },
+  "inbox.pagination": {
+    "th": "เปลี่ยนหน้าเอกสาร",
+    "en": "Document pages"
+  },
+  "inbox.previous": {
+    "th": "ก่อนหน้า",
+    "en": "Previous"
+  },
+  "inbox.next": {
+    "th": "ถัดไป",
+    "en": "Next"
+  },
+  "inbox.processQueue": {
+    "th": "ประมวลผลงานที่ค้าง",
+    "en": "Process queued files"
+  },
+  "inbox.processed {v0}": {
+    "th": "ตรวจงานแล้ว {v0} รายการ",
+    "en": "Processed {v0} jobs"
+  },
+  "inbox.classify": {
+    "th": "เลือกประเภทเอกสาร",
+    "en": "Choose document type"
+  },
+  "inbox.download": {
+    "th": "ดาวน์โหลด",
+    "en": "Download"
+  },
+  "inbox.retry": {
+    "th": "ลองประมวลผลใหม่",
+    "en": "Retry processing"
+  },
+  "inbox.settings": {
+    "th": "ตั้งค่ากล่องเอกสาร",
+    "en": "Inbox settings"
+  },
+  "inbox.back": {
+    "th": "กลับกล่องเอกสาร",
+    "en": "Back to inbox"
+  },
+  "inbox.howTo": {
+    "th": "เอกสารจะไปลงบัญชีเมื่อไหร่?",
+    "en": "When does a document affect accounting?"
+  },
+  "inbox.phaseHelp": {
+    "th": "ระบบรับไฟล์และตรวจความปลอดภัยก่อน เอกสารที่ผ่านจะรอตรวจรายละเอียด การรับไฟล์หรือเลือกประเภทเอกสารยังไม่เปลี่ยนยอดขาย ต้นทุน หรือรายการธนาคาร การนำเข้าเดิมในหน้าบัญชีและยอดขายยังใช้ได้ตามเดิม",
+    "en": "Files are stored privately and checked for safety, then await review. Receiving or classifying a file does not change sales, costs or bank transactions. Existing bank and sales imports remain available."
+  },
+  "inbox.origin.LINE": {
+    "th": "LINE",
+    "en": "LINE"
+  },
+  "inbox.origin.WEB": {
+    "th": "เว็บไซต์",
+    "en": "Web"
+  },
+  "inbox.connection": {
+    "th": "การเชื่อมต่อ LINE",
+    "en": "LINE connection"
+  },
+  "inbox.tokenChecked": {
+    "th": "ตรวจโทเคนล่าสุด",
+    "en": "Last token check"
+  },
+  "inbox.webhookVerified": {
+    "th": "ตรวจ Webhook สำเร็จล่าสุด",
+    "en": "Last verified webhook"
+  },
+  "inbox.lastReceived": {
+    "th": "รับข้อความล่าสุด",
+    "en": "Last webhook received"
+  },
+  "inbox.lastStored": {
+    "th": "เก็บเอกสารล่าสุด",
+    "en": "Last document stored"
+  },
+  "inbox.notVerified": {
+    "th": "ยังไม่ยืนยัน",
+    "en": "Not verified yet"
+  },
+  "inbox.lineEnabled": {
+    "th": "เปิดรับเอกสาร LINE",
+    "en": "LINE intake enabled"
+  },
+  "inbox.linePaused": {
+    "th": "หยุดรับเอกสาร LINE",
+    "en": "LINE intake paused"
+  },
+  "inbox.connectionHelp": {
+    "th": "การตรวจโทเคนยืนยันว่าติดต่อบอตได้ ส่วน Webhook จะยืนยันเมื่อ LINE ส่งคำขอที่ตรวจสอบลายเซ็นผ่านแล้ว",
+    "en": "A token check confirms access to the bot. Webhook verification is recorded only after a correctly signed LINE request."
+  },
+  "inbox.scannerWaiting": {
+    "th": "เอกสารจะถูกเก็บแบบส่วนตัวและรอตรวจความปลอดภัยก่อนเปิดดาวน์โหลด",
+    "en": "Documents remain private and quarantined until the safety scanner is available."
+  },
+  "inbox.encryptionWaiting": {
+    "th": "ระบบเข้ารหัสการเชื่อมต่อยังไม่พร้อม กรุณาติดต่อผู้ดูแลระบบก่อนเปิดรับ LINE",
+    "en": "Connection encryption is not configured. Contact the service administrator before enabling LINE intake."
+  },
+  "inbox.configure": {
+    "th": "ตั้งค่าการเชื่อมต่อ",
+    "en": "Configure connection"
+  },
+  "inbox.enableLine": {
+    "th": "เปิดรับเอกสารผ่าน LINE",
+    "en": "Enable LINE document intake"
+  },
+  "inbox.activationHelp": {
+    "th": "เมื่อเปิดรูปแบบใหม่นี้ จะรับเฉพาะผู้ใช้ที่เชื่อมบัญชีและกลุ่มที่อนุมัติไว้ การตั้งค่าเดิมของร้านนี้จะถูกย้ายไปเก็บแบบเข้ารหัส",
+    "en": "The new intake accepts linked users and approved groups only. This shop’s legacy credentials are replaced with encrypted settings when enabled."
+  },
+  "inbox.testConnection": {
+    "th": "ทดสอบการเชื่อมต่อ",
+    "en": "Test connection"
+  },
+  "inbox.testPassed": {
+    "th": "ตรวจโทเคนผ่านแล้ว ตรวจสถานะ Webhook แยกด้านบน",
+    "en": "Token check passed. Webhook verification is shown separately above."
+  },
+  "inbox.pauseLine": {
+    "th": "หยุดรับเอกสาร LINE",
+    "en": "Pause LINE intake"
+  },
+  "inbox.webhookLink": {
+    "th": "ลิงก์ Webhook สำหรับร้านนี้",
+    "en": "Webhook URL for this shop"
+  },
+  "inbox.authorizedSources": {
+    "th": "ผู้ส่งและกลุ่มที่อนุญาต",
+    "en": "Authorized senders and groups"
+  },
+  "inbox.sourceHelp": {
+    "th": "ผู้ส่งต้องเชื่อมบัญชีก่อน ให้เจ้าของร้านส่งข้อความในกลุ่มเพื่อให้กลุ่มปรากฏที่นี่ แล้วตรวจชื่อกลุ่มก่อนอนุมัติ",
+    "en": "Senders must link their account first. The linked owner should post in the group to list it here, then check its name before approval."
+  },
+  "inbox.noSources": {
+    "th": "ยังไม่มีผู้ใช้ที่เชื่อมบัญชีหรือคำขอจากกลุ่ม",
+    "en": "No linked users or observed groups yet."
+  },
+  "inbox.allowed": {
+    "th": "อนุญาตแล้ว",
+    "en": "Allowed"
+  },
+  "inbox.notAllowed": {
+    "th": "ยังไม่อนุญาต",
+    "en": "Not allowed"
+  },
+  "inbox.sourceType.USER": {
+    "th": "ผู้ใช้",
+    "en": "User"
+  },
+  "inbox.sourceType.GROUP": {
+    "th": "กลุ่ม",
+    "en": "Group"
+  },
+  "inbox.sourceType.ROOM": {
+    "th": "ห้องสนทนา",
+    "en": "Room"
+  },
+  "inbox.pushUpdates": {
+    "th": "รับข้อความแจ้งผลภายหลัง",
+    "en": "Receive later status updates"
+  },
+  "inbox.identifyGroup": {
+    "th": "ตรวจชื่อกลุ่ม",
+    "en": "Check group name"
+  },
+  "inbox.savePermissions": {
+    "th": "บันทึกสิทธิ์",
+    "en": "Save permissions"
+  },
+  "inbox.allowSource": {
+    "th": "อนุญาตให้ส่งเอกสาร",
+    "en": "Allow document intake"
+  },
+  "inbox.revokeSource": {
+    "th": "ระงับสิทธิ์",
+    "en": "Revoke access"
+  },
+  "inbox.saved": {
+    "th": "บันทึกแล้ว",
+    "en": "Saved"
+  },
+  "inbox.activity": {
+    "th": "ประวัติการทำงาน",
+    "en": "Activity history"
+  },
+  "inbox.linkAccount": {
+    "th": "เชื่อมบัญชี LINE ของฉัน",
+    "en": "Link my LINE account"
+  },
+  "inbox.linked": {
+    "th": "เชื่อมบัญชี LINE แล้ว",
+    "en": "LINE account linked"
+  },
+  "inbox.linkHelp": {
+    "th": "สร้างคำสั่งแล้วส่งหาบอตในแชตส่วนตัว ห้ามส่งคำสั่งนี้ในกลุ่ม รหัสใช้ได้ครั้งเดียวภายใน 10 นาที การเชื่อมบัญชีให้สิทธิ์ส่งเอกสารและรับสถานะเท่านั้น",
+    "en": "Create a command and send it to the bot in a private chat. Keep it out of groups. The code is single use and expires in 10 minutes. Linking grants document intake and status updates only."
+  },
+  "inbox.createLinkCode": {
+    "th": "สร้างคำสั่งเชื่อมบัญชี",
+    "en": "Create linking command"
+  },
+  "inbox.codeHelp": {
+    "th": "คัดลอกข้อความนี้แล้วส่งหาบอตในแชตส่วนตัว",
+    "en": "Copy this command and send it privately to the bot."
+  },
+  "inbox.copyCommand": {
+    "th": "คัดลอกคำสั่ง",
+    "en": "Copy command"
+  },
+  "inbox.openBot": {
+    "th": "เปิดแชตบอต",
+    "en": "Open bot chat"
+  },
+  "inbox.help": {
+    "th": "ส่งเอกสารให้บอตเพื่อตรวจสอบได้",
+    "en": "Send a document to the bot for review."
+  },
+  "inbox.errUnavailable": {
+    "th": "ระบบยังทำงานไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+    "en": "The request could not be completed. Please try again."
+  },
+  "inbox.errAccess": {
+    "th": "ไม่มีสิทธิ์ทำรายการนี้",
+    "en": "You do not have permission for this action."
+  },
+  "inbox.errBusiness": {
+    "th": "ธุรกิจที่เลือกเปลี่ยนไปแล้ว กรุณากลับไปเลือกร้านเดิม",
+    "en": "The selected business changed. Select the original shop and try again."
+  },
+  "inbox.errDisabled": {
+    "th": "กล่องเอกสารยังไม่เปิดใช้งาน",
+    "en": "The document inbox is not enabled."
+  },
+  "inbox.errEncryption": {
+    "th": "การเข้ารหัสยังไม่พร้อม กรุณาติดต่อผู้ดูแลระบบ",
+    "en": "Connection encryption is unavailable. Contact the administrator."
+  },
+  "inbox.errCredentials": {
+    "th": "กรอกข้อมูลเชื่อมต่อ LINE ให้ครบและตรวจ Channel secret อีกครั้ง",
+    "en": "Provide both LINE credentials and check the channel secret."
+  },
+  "inbox.errChannelUsed": {
+    "th": "บอตนี้เชื่อมกับธุรกิจอื่นแล้ว",
+    "en": "This bot is already connected to another business."
+  },
+  "inbox.errLineToken": {
+    "th": "โทเคน LINE ไม่ถูกต้องหรือหมดอายุ กรุณาตรวจการตั้งค่า",
+    "en": "The LINE token is invalid or expired. Check the connection settings."
+  },
+  "inbox.errLineUnavailable": {
+    "th": "LINE ยังไม่พร้อม กรุณาลองใหม่ภายหลัง",
+    "en": "LINE is temporarily unavailable. Try again later."
+  },
+  "inbox.errLineQuota": {
+    "th": "ยังส่งข้อความ LINE ไม่ได้ กรุณาตรวจโควตาและการเชื่อมต่อ",
+    "en": "LINE delivery is unavailable. Check the message quota and connection."
+  },
+  "inbox.errFileSize": {
+    "th": "ไฟล์เกินขนาดที่รองรับ สูงสุด 20 MB สำหรับ LINE",
+    "en": "The file exceeds the LINE inbox limit of 20 MB."
+  },
+  "inbox.errWebFileSize": {
+    "th": "เลือกไฟล์ที่มีข้อมูลและขนาดไม่เกิน 4 MB",
+    "en": "Choose a non-empty file up to 4 MB."
+  },
+  "inbox.errFile": {
+    "th": "โครงสร้างไฟล์ไม่ถูกต้องหรือใหญ่เกินขนาดอ่าน กรุณาส่งไฟล์ใหม่",
+    "en": "The file is invalid or exceeds safe processing limits. Upload a new file."
+  },
+  "inbox.errUnsupported": {
+    "th": "ยังไม่รองรับไฟล์นี้ กรุณาเลือก JPG, PNG, PDF, XLS, XLSX หรือ CSV",
+    "en": "This file is unsupported. Choose JPG, PNG, PDF, XLS, XLSX or CSV."
+  },
+  "inbox.errExpiredFile": {
+    "th": "ไฟล์ใน LINE หมดอายุแล้ว กรุณาส่งไฟล์ใหม่",
+    "en": "The LINE file has expired. Send the file again."
+  },
+  "inbox.errPrivateStorage": {
+    "th": "ยังยืนยันพื้นที่เก็บไฟล์แบบส่วนตัวไม่ได้ กรุณาตรวจการเชื่อม Google Drive",
+    "en": "Private file storage could not be verified. Check the Google Drive connection."
+  },
+  "inbox.errSource": {
+    "th": "ผู้ส่งหรือกลุ่มนี้ยังไม่มีสิทธิ์รับเอกสาร",
+    "en": "The sender or group is not authorized."
+  },
+  "inbox.errRate": {
+    "th": "รับงานถึงจำนวนที่กำหนดในช่วงนี้แล้ว กรุณารอสักครู่",
+    "en": "The intake limit has been reached. Please wait before trying again."
+  },
+  "inbox.errStale": {
+    "th": "ข้อมูลเปลี่ยนไปแล้ว กรุณารีเฟรชและลองอีกครั้ง",
+    "en": "The record changed. Refresh and try again."
+  },
+  "inbox.errInput": {
+    "th": "ข้อมูลไม่ถูกต้อง กรุณาตรวจอีกครั้ง",
+    "en": "Invalid input. Check the fields and try again."
+  },
+  "inbox.errBusy": {
+    "th": "ไฟล์นี้กำลังอัปโหลดอยู่ กรุณารอสักครู่",
+    "en": "This file is already uploading. Please wait."
+  },
+  "inbox.errRetry": {
+    "th": "รายการนี้ต้องตรวจสอบหรือส่งไฟล์ใหม่ก่อน",
+    "en": "Review this item or upload a new file first."
+  },
+  "inbox.errFileChanged": {
+    "th": "ต้นฉบับเปลี่ยนหลังรับไฟล์ กรุณาส่งเอกสารใหม่เพื่อตรวจสอบ",
+    "en": "The stored original changed. Upload it again for verification."
+  },
+  "inbox.errMissingFile": {
+    "th": "อัปโหลดไม่ครบ กรุณาเลือกไฟล์แล้วส่งใหม่",
+    "en": "The upload was interrupted. Select the file and upload again."
+  },
+  "inbox.errScanner": {
+    "th": "เก็บเอกสารแล้ว กำลังรอบริการตรวจความปลอดภัย",
+    "en": "Document stored privately; waiting for the safety scanner."
+  },
+  "inbox.errInfected": {
+    "th": "ไฟล์ไม่ผ่านการตรวจความปลอดภัย กรุณาตรวจต้นฉบับก่อนส่งใหม่",
+    "en": "The file failed the safety scan. Check the original before uploading again."
+  },
+  "inbox.errReview": {
+    "th": "อ่านประเภทเอกสารอัตโนมัติไม่ได้ กรุณาตรวจรายละเอียด",
+    "en": "The document type could not be identified automatically. Review it manually."
+  },
+  "inbox.errPasswordRequired": {
+    "th": "ไฟล์ PDF มีรหัสผ่าน เก็บต้นฉบับแล้วและรอขั้นตอนปลดล็อกที่ปลอดภัย",
+    "en": "The PDF is password protected. Its original is stored and awaits secure unlocking."
+  },
+  "inbox.errLease": {
+    "th": "งานนี้กำลังถูกประมวลผล กรุณารอสักครู่",
+    "en": "Another worker is processing this item. Please wait."
+  },
+  "inbox.errBatch": {
+    "th": "เลือกได้ครั้งละไม่เกิน 50 ไฟล์ รวมไม่เกิน 100 MB",
+    "en": "Select up to 50 files with a combined size of 100 MB."
+  },
+  "inbox.errClipboard": {
+    "th": "คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกและคัดลอกข้อความ",
+    "en": "Automatic copying failed. Select and copy the text."
+  },
+  "inbox.errLinkExpired": {
+    "th": "คำสั่งหมดอายุแล้ว กรุณาสร้างใหม่",
+    "en": "The linking command expired. Create a new one."
+  },
+  "inbox.kind.UNKNOWN": {
+    "th": "รอระบุประเภท",
+    "en": "Type not identified"
+  },
+  "inbox.kind.PAYMENT_SLIP": {
+    "th": "สลิปโอนเงิน",
+    "en": "Payment slip"
+  },
+  "inbox.kind.BANK_STATEMENT": {
+    "th": "รายการเดินบัญชี",
+    "en": "Bank statement"
+  },
+  "inbox.kind.RECEIPT": {
+    "th": "ใบเสร็จ",
+    "en": "Receipt"
+  },
+  "inbox.kind.TAX_INVOICE": {
+    "th": "ใบกำกับภาษี",
+    "en": "Tax invoice"
+  },
+  "inbox.kind.SUPPLIER_INVOICE": {
+    "th": "ใบแจ้งหนี้ผู้ขาย",
+    "en": "Supplier invoice"
+  },
+  "inbox.kind.CREDIT_NOTE": {
+    "th": "ใบลดหนี้",
+    "en": "Credit note"
+  },
+  "inbox.kind.POS_REPORT": {
+    "th": "รายงานยอดขาย POS",
+    "en": "POS sales report"
+  },
+  "inbox.kind.DELIVERY_REPORT": {
+    "th": "รายงานเดลิเวอรี",
+    "en": "Delivery report"
+  },
+  "inbox.kind.INVENTORY_REPORT": {
+    "th": "รายงานสินค้าคงคลัง",
+    "en": "Inventory report"
+  },
+  "inbox.kind.COST_REPORT": {
+    "th": "รายงานต้นทุน",
+    "en": "Cost report"
+  },
+  "inbox.kind.OTHER": {
+    "th": "เอกสารอื่น",
+    "en": "Other document"
+  },
+  "inbox.kind.CONTROL": {
+    "th": "เหตุการณ์ระบบ",
+    "en": "System event"
+  },
+  "inbox.status.UPLOADING": {
+    "th": "กำลังรับไฟล์",
+    "en": "Receiving upload"
+  },
+  "inbox.status.QUEUED": {
+    "th": "อยู่ในคิว",
+    "en": "Queued"
+  },
+  "inbox.status.DOWNLOADING": {
+    "th": "กำลังรับจาก LINE",
+    "en": "Downloading from LINE"
+  },
+  "inbox.status.QUARANTINED": {
+    "th": "รอตรวจความปลอดภัย",
+    "en": "Quarantined for safety scan"
+  },
+  "inbox.status.PROCESSING": {
+    "th": "กำลังอ่านเอกสาร",
+    "en": "Processing"
+  },
+  "inbox.status.PENDING_REVIEW": {
+    "th": "รอตรวจรายละเอียด",
+    "en": "Pending review"
+  },
+  "inbox.status.DUPLICATE": {
+    "th": "เอกสารซ้ำ",
+    "en": "Duplicate"
+  },
+  "inbox.status.UNSUPPORTED": {
+    "th": "ไฟล์ไม่รองรับ",
+    "en": "Unsupported"
+  },
+  "inbox.status.FAILED": {
+    "th": "ต้องตรวจสอบ",
+    "en": "Failed"
+  },
+  "inbox.status.DENIED": {
+    "th": "ไม่มีสิทธิ์",
+    "en": "Denied"
+  },
+  "inbox.status.CONTROL_DONE": {
+    "th": "ดำเนินการแล้ว",
+    "en": "Completed"
+  },
+  "inbox.audit.USER_LINKED": {
+    "th": "เชื่อมผู้ใช้ LINE",
+    "en": "LINE user linked"
+  },
+  "inbox.audit.LINK_CODE_ISSUED": {
+    "th": "สร้างคำสั่งเชื่อมบัญชี",
+    "en": "Linking command created"
+  },
+  "inbox.audit.CONNECTION_ENABLED": {
+    "th": "เปิดรับเอกสาร LINE",
+    "en": "LINE intake enabled"
+  },
+  "inbox.audit.CONNECTION_SAVED": {
+    "th": "บันทึกการเชื่อมต่อ",
+    "en": "Connection saved"
+  },
+  "inbox.audit.CONNECTION_PAUSED": {
+    "th": "หยุดรับเอกสาร LINE",
+    "en": "LINE intake paused"
+  },
+  "inbox.audit.CONNECTION_TESTED": {
+    "th": "ตรวจโทเคน LINE",
+    "en": "LINE token checked"
+  },
+  "inbox.audit.GROUP_IDENTIFIED": {
+    "th": "ตรวจชื่อกลุ่ม",
+    "en": "Group name checked"
+  },
+  "inbox.audit.GRANT_APPROVED": {
+    "th": "อนุมัติสิทธิ์ผู้ส่งหรือกลุ่ม",
+    "en": "Sender or group approved"
+  },
+  "inbox.audit.GRANT_REVOKED": {
+    "th": "ระงับสิทธิ์ผู้ส่งหรือกลุ่ม",
+    "en": "Sender or group revoked"
+  },
+  "inbox.audit.DOCUMENT_RETRIED": {
+    "th": "สั่งประมวลผลเอกสารใหม่",
+    "en": "Document retry requested"
+  },
+  "inbox.audit.DOCUMENT_CLASSIFIED": {
+    "th": "แก้ประเภทเอกสาร",
+    "en": "Document classification changed"
+  },
+  "inbox.audit.WEB_DOCUMENT_RECEIVED": {
+    "th": "รับเอกสารจากเว็บไซต์",
+    "en": "Web upload received"
+  },
+  "inbox.audit.DOCUMENT_STORED": {
+    "th": "เก็บเอกสารส่วนตัวแล้ว",
+    "en": "Private original stored"
+  },
+  "inbox.audit.DOCUMENT_STATUS": {
+    "th": "เปลี่ยนสถานะเอกสาร",
+    "en": "Document status changed"
+  },
+  "inbox.audit.GROUP_LEFT": {
+    "th": "บอตออกจากกลุ่ม",
+    "en": "Bot left group"
+  },
+  "inbox.errUseSettings": {
+    "th": "ร้านนี้ใช้การเชื่อมต่อแบบใหม่ กรุณาเปิดตั้งค่ากล่องเอกสาร",
+    "en": "This shop uses the new connection. Open Inbox settings to manage it."
+  },
+  "inbox.errPaused": {
+    "th": "ช่องทางนี้หยุดรับเอกสารชั่วคราว งานเดิมยังอยู่ในคิว",
+    "en": "This intake channel is paused. Existing jobs remain queued."
   }
 }

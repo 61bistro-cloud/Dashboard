@@ -22,6 +22,7 @@ import { PageHeader } from "@/components/page-header";
 import { InlineHelp } from "@/components/inline-help";
 import { GooglePanel } from "./_components/google-panel";
 import { LineConfig } from "./_components/line-config";
+import { inboxEnabled } from "@/lib/inbox-domain";
 
 export const maxDuration = 60;
 
@@ -61,6 +62,12 @@ export default async function GoogleAdminPage() {
       take: 20,
     }),
   ]);
+  const inboxConnection = inboxEnabled()
+    ? await prisma.lineInboxConnection.findUnique({
+        where: { businessId: biz.id },
+        select: { enabled: true },
+      })
+    : null;
   const ai = documentAiConfig(biz.id);
   const connected = !!b?.googleRefreshToken;
   const structureReady = !!b?.masterSheetId;
@@ -186,12 +193,26 @@ export default async function GoogleAdminPage() {
         </InlineHelp>
       </section>
 
-      <LineConfig
-        key={biz.id}
-        configured={!!b?.lineChannelSecret}
-        storageReady={connected && structureReady}
-        webhookUrl="https://dashboard-roan-eta-72.vercel.app/api/line/webhook"
-      />
+      {inboxConnection?.enabled ? (
+        <section className="rounded-card border border-hairline bg-canvas p-5 text-sm">
+          <Link
+            href="/documents/settings"
+            className="inline-flex min-h-11 items-center underline"
+          >
+            {ui("inbox.settings")}
+          </Link>
+          <p className="mt-1 text-xs text-muted">
+            {ui("inbox.activationHelp")}
+          </p>
+        </section>
+      ) : (
+        <LineConfig
+          key={biz.id}
+          configured={!!b?.lineChannelSecret}
+          storageReady={connected && structureReady}
+          webhookUrl="https://dashboard-roan-eta-72.vercel.app/api/line/webhook"
+        />
+      )}
 
       <section
         aria-labelledby="document-assistant-title"

@@ -5,6 +5,7 @@ import { createHmac } from "node:crypto";
 import vm from "node:vm";
 import ts from "typescript";
 import { verifyLineSignature } from "../lib/line.ts";
+import { inboxEnabled } from "../lib/inbox-domain.ts";
 
 const secret = "test-channel-secret";
 const token = "test-channel-token";
@@ -86,6 +87,7 @@ async function route(duplicate = false) {
         },
       },
       "@/lib/line": { verifyLineSignature },
+      "@/lib/inbox-domain": { inboxEnabled },
     },
     async (name) => {
       assert.equal(name, "@/lib/line-webhook");

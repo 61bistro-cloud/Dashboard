@@ -12,6 +12,7 @@ export async function loadModules(
     console,
     Buffer,
     URL,
+    URLSearchParams,
     Request,
     Response,
     File,
@@ -62,7 +63,15 @@ export async function loadModules(
         jsx: ts.JsxEmit.ReactJSX,
       },
     }).outputText;
-    const m = new vm.SourceTextModule(code, { context });
+    const m = new vm.SourceTextModule(code, {
+      context,
+      importModuleDynamically: async (name) => {
+        const child = await load(name);
+        if (child.status === "unlinked") await child.link(load);
+        if (child.status === "linked") await child.evaluate();
+        return child;
+      },
+    });
     cache.set(name, m);
     await m.link(load);
     return m;

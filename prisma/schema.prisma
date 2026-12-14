@@ -59,6 +59,7 @@ model Business {
   revenueSourceRules  RevenueSourceRule[]
   manualSales         ManualSale[]
   revenueReceipts     RevenueReceipt[]
+  lineInboxConnection LineInboxConnection?
 }
 
 // Explicit business access for shop OWNER, ACCOUNTANT and STAFF. Only system
@@ -84,10 +85,149 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  posBatches       PosImportBatch[]
-  bankTransactions BankTransaction[]
-  businesses       UserBusiness[]
-  closings         MonthlyClosing[]
+  posBatches          PosImportBatch[]
+  bankTransactions    BankTransaction[]
+  businesses          UserBusiness[]
+  closings            MonthlyClosing[]
+  lineInboxGrants     LineInboxGrant[]
+  lineInboxChallenges LineInboxChallenge[]
+}
+
+// LINE inbox is opt-in. Existing integration fields and accounting rows remain intact.
+model LineInboxConnection {
+  businessId        Int                  @id
+  secretCipher      String?
+  tokenCipher       String?
+  secretDigest      String?              @unique
+  botUserId         String?              @unique
+  botBasicId        String?
+  botName           String?
+  enabled           Boolean              @default(false)
+  webEnabled        Boolean              @default(true)
+  revision          Int                  @default(1)
+  tokenCheckedAt    DateTime?
+  verifiedWebhookAt DateTime?
+  lastReceivedAt    DateTime?
+  lastStoredAt      DateTime?
+  lastErrorCode     String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  business          Business             @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  grants            LineInboxGrant[]
+  challenges        LineInboxChallenge[]
+  documents         DocumentInbox[]
+  audit             LineInboxAudit[]
+}
+
+model LineInboxGrant {
+  businessId      Int
+  id              String              @default(uuid())
+  type            String
+  sourceId        String
+  label           String?
+  webUserId       String?
+  approved        Boolean             @default(false)
+  notifications   Boolean             @default(false)
+  revokedAt       DateTime?
+  lastSeenAt      DateTime            @default(now())
+  approvedById    String?
+  revision        Int                 @default(1)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  connection      LineInboxConnection @relation(fields: [businessId], references: [businessId], onDelete: Restrict)
+  webUser         User?               @relation(fields: [webUserId], references: [id], onDelete: Restrict)
+  sourceDocuments DocumentInbox[]     @relation("InboxSource")
+  userDocuments   DocumentInbox[]     @relation("InboxSender")
+
+  @@id([businessId, id])
+  @@unique([businessId, type, sourceId])
+  @@unique([businessId, type, webUserId])
+}
+
+model LineInboxChallenge {
+  digest     String              @id
+  businessId Int
+  webUserId  String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime            @default(now())
+  connection LineInboxConnection @relation(fields: [businessId], references: [businessId], onDelete: Restrict)
+  webUser    User                @relation(fields: [webUserId], references: [id], onDelete: Restrict)
+
+  @@index([businessId, webUserId, expiresAt])
+}
+
+model DocumentInbox {
+  businessId           Int
+  id                   String              @default(uuid())
+  origin               String
+  eventKey             String
+  kind                 String              @default("UNKNOWN")
+  status               String              @default("QUEUED")
+  sourceGrantId        String?
+  userGrantId          String?
+  createdById          String?
+  messageId            String?
+  fileName             String
+  declaredBytes        Int?
+  contentBytes         Int?
+  mimeType             String?
+  contentHash          String?
+  canonicalHash        String?
+  quarantineFileId     String?
+  reservedFileId       String?
+  duplicateOfId        String?
+  scanState            String              @default("PENDING")
+  scanVersion          String?
+  scannedAt            DateTime?
+  errorCode            String?
+  attempts             Int                 @default(0)
+  downloadAttempts     Int                 @default(0)
+  scanAttempts         Int                 @default(0)
+  nextAttemptAt        DateTime            @default(now())
+  leaseToken           String?
+  leaseUntil           DateTime?
+  revision             Int                 @default(1)
+  replyTokenCipher     String?
+  replyExpiresAt       DateTime?
+  ackState             String              @default("NONE")
+  ackFirstAttemptAt    DateTime?
+  ackAttempts          Int                 @default(0)
+  resultState          String              @default("NONE")
+  resultFirstAttemptAt DateTime?
+  resultAttempts       Int                 @default(0)
+  resultRetryKey       String              @default(uuid())
+  notificationAttempts Int                 @default(0)
+  notificationError    String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  completedAt          DateTime?
+  connection           LineInboxConnection @relation(fields: [businessId], references: [businessId], onDelete: Restrict)
+  sourceGrant          LineInboxGrant?     @relation("InboxSource", fields: [businessId, sourceGrantId], references: [businessId, id], onDelete: Restrict)
+  userGrant            LineInboxGrant?     @relation("InboxSender", fields: [businessId, userGrantId], references: [businessId, id], onDelete: Restrict)
+  duplicateOf          DocumentInbox?      @relation("InboxDuplicate", fields: [businessId, duplicateOfId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  duplicates           DocumentInbox[]     @relation("InboxDuplicate")
+
+  @@id([businessId, id])
+  @@unique([businessId, eventKey])
+  @@unique([businessId, canonicalHash])
+  @@index([status, nextAttemptAt, leaseUntil])
+  @@index([businessId, contentHash])
+  @@index([businessId, createdAt])
+}
+
+model LineInboxAudit {
+  businessId Int
+  id         String              @default(uuid())
+  actorId    String?
+  action     String
+  targetId   String?
+  code       String?
+  createdAt  DateTime            @default(now())
+  connection LineInboxConnection @relation(fields: [businessId], references: [businessId], onDelete: Restrict)
+
+  @@id([businessId, id])
+  @@index([businessId, createdAt])
 }
 
 // ───────── Fiscal calendar (ปีงบ Apr-Mar) — SHARED across businesses ─────────

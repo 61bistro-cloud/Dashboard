@@ -7,6 +7,7 @@ import { BusinessSwitcher } from "@/components/business-switcher";
 import { MobileNav } from "@/components/mobile-nav";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { getAccessibleBusinesses, getCurrentBusiness } from "@/lib/business";
+import { inboxEnabled } from "@/lib/inbox-domain";
 
 export default async function AppLayout({
   children,
@@ -36,6 +37,7 @@ export default async function AppLayout({
         <SidebarNav
           role={session.user.role}
           systemAdmin={session.user.isSystemAdmin}
+          documentInboxEnabled={inboxEnabled()}
         />
       </div>
       <UserMenu
