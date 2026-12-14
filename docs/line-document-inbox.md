@@ -1,6 +1,6 @@
 # Document inbox — phase 1A
 
-Prepared on 14 December 2026. Implemented and tested on the feature branch; **not enabled or migrated in production**. The broader LINE assistant and Tax Center remain on the [phased roadmap](line-first-tax-upgrade.md). This phase accepts and reviews documents; it does not import financial records.
+Prepared on 14 December 2026. Implemented and tested on the feature branch. The owner authorized the exact five-table SQL and it was applied atomically on 14 December. Feature activation is separate from this schema operation; release status and live-provider readiness are tracked in [PR #7](https://github.com/61bistro-cloud/Dashboard/pull/7). The broader LINE assistant and Tax Center remain on the [phased roadmap](line-first-tax-upgrade.md). This phase accepts and reviews documents; it does not import financial records.
 
 ## Behavior and scope
 
@@ -54,7 +54,7 @@ Five new tables only:
 
 The SQL creates these tables and their indexes, foreign keys and check constraints. It has no seed, backfill, drop, reset or modification of an existing business/financial table. Composite foreign keys prevent cross-business source and duplicate references. Database checks reject active plaintext/incomplete credentials, unscanned review states, invalid hashes and incomplete leases.
 
-This SQL has been rehearsed against isolated PostgreSQL semantics in PGlite, including rollback and preservation of existing sample financial rows. **It has not been applied to production.** The owner's original production migration restriction still applies; approval for the earlier manual-revenue schema did not authorize these five tables. Review and authorize this exact SQL before any production DDL. Never run the historical pending migrations as a batch.
+This SQL was rehearsed against isolated PostgreSQL semantics in PGlite, including rollback and preservation of existing sample financial rows. Following the owner's explicit authorization on 14 December, only this exact SQL was applied to production in one transaction with bounded lock/statement timeouts. All five tables were empty after creation. Readonly before/after snapshots matched all 25 pre-existing data-table fingerprints, with no integrity findings. No seed or historical migration was run. The authorization covers this SQL, not other schema changes or a historical migration batch.
 
 ## Configuration
 
