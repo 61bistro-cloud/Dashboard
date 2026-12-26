@@ -1,3 +1,4 @@
+import { calendarMonthLabel } from "@/lib/calendar";
 import { BankReceiptList } from "@/components/revenue/bank-receipt-list";
 import { getRevenueRules } from "@/lib/revenue-data";
 import {
@@ -224,10 +225,7 @@ export default async function BankPage({
           <MonthPicker
             months={allMonths.map((m) => ({
               id: m.id,
-              label: displayMonth(
-                `${displayMonth(m.label, uiLocale)} ${m.year.yearBE}`,
-                uiLocale
-              ),
+              label: calendarMonthLabel(m, uiLocale, "short"),
             }))}
             currentId={currentMonth.id}
           />
@@ -351,7 +349,7 @@ export default async function BankPage({
                   strokeWidth={1.75}
                 />
                 {ui("กระทบยอด POS vs Statement —")}{" "}
-                {displayMonth(currentMonth.fullLabel, uiLocale)}
+                {calendarMonthLabel(currentMonth, uiLocale)}
               </h2>
               <p className="text-xs text-muted mt-0.5">
                 {ui(
@@ -508,7 +506,7 @@ export default async function BankPage({
           <div>
             <h2 className="text-sm font-semibold flex items-center gap-2">
               {currentAccount.name} —{" "}
-              {displayMonth(currentMonth.fullLabel, uiLocale)}
+              {calendarMonthLabel(currentMonth, uiLocale)}
               {currentAccount.accountType === "CREDIT_CARD" && (
                 <span className="inline-flex items-center rounded-pill bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-900">
                   {ui("บัตรเครดิต")}
@@ -611,7 +609,7 @@ export default async function BankPage({
           fiscalMonthId={currentMonth.id}
           accountId={currentAccount.id}
           accountName={currentAccount.name}
-          monthLabel={displayMonth(currentMonth.fullLabel, uiLocale)}
+          monthLabel={calendarMonthLabel(currentMonth, uiLocale)}
           accountType={currentAccount.accountType}
           rows={selectedData.rows.map((row) => ({
             ...row,

@@ -1,3 +1,4 @@
+import { BUSINESS_TIME_ZONE, calendarMonthLabel } from "@/lib/calendar";
 import { DocumentAiTest } from "./_components/document-ai-test";
 import { documentAiConfig } from "@/lib/openrouter-documents";
 import { displayMonth, dateLocale } from "@/lib/i18n/core";
@@ -75,7 +76,7 @@ export default async function GoogleAdminPage() {
   const operator = session.user.isSystemAdmin === true;
   const monthOpts = months.map((m) => ({
     id: m.id,
-    label: displayMonth(`${m.label} ${m.year.yearBE}`, uiLocale),
+    label: calendarMonthLabel(m, uiLocale, "short"),
   }));
 
   return (
@@ -172,7 +173,9 @@ export default async function GoogleAdminPage() {
         {b?.googleSyncedAt && (
           <p className="text-xs text-muted">
             {ui("อัปเดตชีตล่าสุด")}:{" "}
-            {b.googleSyncedAt.toLocaleString(dateLocale(uiLocale))}
+            {b.googleSyncedAt.toLocaleString(dateLocale(uiLocale), {
+              timeZone: BUSINESS_TIME_ZONE,
+            })}
           </p>
         )}
         <InlineHelp title={ui("วิธีเชื่อมต่อและเก็บเอกสาร")}>
@@ -297,8 +300,10 @@ export default async function GoogleAdminPage() {
                   <span />
                 )}
                 <span className="col-span-2 col-start-2 break-words text-muted">
-                  {f.createdAt.toLocaleDateString(dateLocale(uiLocale))} ·{" "}
-                  {f.uploadedByName ?? "—"}
+                  {f.createdAt.toLocaleDateString(dateLocale(uiLocale), {
+                    timeZone: BUSINESS_TIME_ZONE,
+                  })}{" "}
+                  · {f.uploadedByName ?? "—"}
                 </span>
               </li>
             ))}

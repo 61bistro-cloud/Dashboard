@@ -1,3 +1,4 @@
+import { BUSINESS_TIME_ZONE, calendarMonthLabel } from "@/lib/calendar";
 import { displayMonth, dateLocale } from "@/lib/i18n/core";
 
 import { getUi } from "@/lib/i18n/server";
@@ -113,16 +114,13 @@ export default async function ClosingPage({
         title={ui("ปิดงบรายเดือน")}
         description={ui("{v0} — งบกำไรขาดทุน {v1}", {
           v0: business.name,
-          v1: displayMonth(currentMonth.fullLabel, uiLocale),
+          v1: calendarMonthLabel(currentMonth, uiLocale),
         })}
         action={
           <MonthPicker
             months={allMonths.map((m) => ({
               id: m.id,
-              label: displayMonth(
-                `${displayMonth(m.label, uiLocale)} ${m.year.yearBE}`,
-                uiLocale
-              ),
+              label: calendarMonthLabel(m, uiLocale, "short"),
             }))}
             currentId={currentMonth.id}
           />
@@ -164,7 +162,8 @@ export default async function ClosingPage({
                 ? ui("โดย {v0} • {v1}", {
                     v0: view.closing.closedByName ?? "—",
                     v1: view.closing.closedAt.toLocaleString(
-                      dateLocale(uiLocale)
+                      dateLocale(uiLocale),
+                      { timeZone: BUSINESS_TIME_ZONE }
                     ),
                   })
                 : ui(
@@ -175,7 +174,7 @@ export default async function ClosingPage({
         </div>
         <ClosingControls
           fiscalMonthId={currentMonth.id}
-          monthLabel={displayMonth(currentMonth.fullLabel, uiLocale)}
+          monthLabel={calendarMonthLabel(currentMonth, uiLocale)}
           isClosed={isClosed}
           hasDrift={view.drift.length > 0}
           exportHref={exportHref}
@@ -229,8 +228,7 @@ export default async function ClosingPage({
       <section className="rounded-card border border-hairline bg-canvas overflow-hidden">
         <header className="border-b border-hairline-soft px-5 py-3">
           <h2 className="text-sm font-semibold">
-            {ui("งบกำไรขาดทุน —")}{" "}
-            {displayMonth(currentMonth.fullLabel, uiLocale)}
+            {ui("งบกำไรขาดทุน —")} {calendarMonthLabel(currentMonth, uiLocale)}
           </h2>
           <p className="text-xs text-muted mt-0.5">
             {isClosed
@@ -274,7 +272,9 @@ export default async function ClosingPage({
                 className="flex items-center gap-3 px-5 py-2 text-muted"
               >
                 <span className="tabular-nums whitespace-nowrap">
-                  {l.createdAt.toLocaleString(dateLocale(uiLocale))}
+                  {l.createdAt.toLocaleString(dateLocale(uiLocale), {
+                    timeZone: BUSINESS_TIME_ZONE,
+                  })}
                 </span>
                 <span className="flex-1 text-ink/80">
                   {l.detail ?? l.action}

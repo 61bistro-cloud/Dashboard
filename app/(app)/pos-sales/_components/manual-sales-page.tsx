@@ -1,6 +1,6 @@
 import { ReceiptText } from "lucide-react";
 import { getUi } from "@/lib/i18n/server";
-import { displayMonth } from "@/lib/i18n/core";
+import { calendarMonthLabel } from "@/lib/calendar";
 import { bankDate, monthStart } from "@/lib/revenue";
 import { getManualSales } from "@/lib/revenue-data";
 import { ManualSalesPanel } from "@/components/revenue/manual-sales-panel";
@@ -57,13 +57,7 @@ export async function ManualSalesPage({
           <MonthPicker
             months={months.map((m) => ({
               id: m.id,
-              label: displayMonth(
-                m.fullLabel.replace(
-                  /\b25\d{2}\b/g,
-                  String(m.calendarYear + 543)
-                ),
-                uiLocale
-              ),
+              label: calendarMonthLabel(m, uiLocale),
             }))}
             currentId={month.id}
           />

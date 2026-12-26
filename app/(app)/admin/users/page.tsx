@@ -1,3 +1,4 @@
+import { BUSINESS_TIME_ZONE } from "@/lib/calendar";
 import { isSystemAdmin } from "@/lib/system-admin-policy";
 import { CustomerOnboarding } from "./_components/customer-onboarding";
 import { dateLocale } from "@/lib/i18n/core";
@@ -105,7 +106,9 @@ export default async function UsersAdminPage() {
                     />
                   </td>
                   <td className="px-4 py-3 text-muted">
-                    {u.createdAt.toLocaleDateString(dateLocale(uiLocale))}
+                    {u.createdAt.toLocaleDateString(dateLocale(uiLocale), {
+                      timeZone: BUSINESS_TIME_ZONE,
+                    })}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <DeleteUserButton

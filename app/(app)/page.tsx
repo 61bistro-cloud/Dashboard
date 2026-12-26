@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentBusiness } from "@/lib/business";
 import { getYearlyPL } from "@/lib/pl-calc";
 import { getUi } from "@/lib/i18n/server";
-import { displayMonth } from "@/lib/i18n/core";
+import { calendarMonthLabel, selectCalendarMonth } from "@/lib/calendar";
 import { PageHeader } from "@/components/page-header";
 import { PLOverview } from "@/components/pl-overview";
 import { MonthPicker } from "./cost-setup/_components/month-picker";
@@ -33,40 +33,15 @@ export default async function DashboardPage({
     orderBy: [{ year: { yearBE: "desc" } }, { monthIndex: "asc" }],
   });
   const sp = await searchParams;
-  // Restaurant-local calendar; select the latest past month if its year is unavailable.
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Bangkok",
-    year: "numeric",
-    month: "2-digit",
-  }).formatToParts(new Date());
-  const calendarYear = Number(today.find((p) => p.type === "year")?.value);
-  const calendarMonth = Number(today.find((p) => p.type === "month")?.value);
-  const calendarKey = calendarYear * 12 + calendarMonth;
   const selected =
     months.find((m) => String(m.id) === sp.month) ??
-    months.find(
-      (m) =>
-        m.calendarYear === calendarYear && m.calendarMonth === calendarMonth
-    ) ??
-    [...months]
-      .filter((m) => m.calendarYear * 12 + m.calendarMonth <= calendarKey)
-      .sort(
-        (a, b) =>
-          b.calendarYear * 12 +
-          b.calendarMonth -
-          (a.calendarYear * 12 + a.calendarMonth)
-      )[0] ??
-    months[0];
+    selectCalendarMonth(months);
   if (!selected) return <p className="p-6">{ui("ยังไม่มีข้อมูลปีงบในระบบ")}</p>;
 
   const data = await getYearlyPL(selected.year.yearBE, business.id);
-  // Some older fiscal labels use the fiscal year for Jan–Mar. Display the
-  // calendar year without changing stored labels or financial values.
-  const monthLabel = (m: (typeof months)[number]) =>
-    m.fullLabel.replace(/\b25\d{2}\b/g, String(m.calendarYear + 543));
   const presentedMonths = data?.months.map((row) => {
     const calendar = months.find((m) => m.id === row.fiscalMonthId);
-    return calendar ? { ...row, fullLabel: monthLabel(calendar) } : row;
+    return calendar ? { ...row, fullLabel: calendarMonthLabel(calendar) } : row;
   });
   const month = presentedMonths?.find((m) => m.fiscalMonthId === selected.id);
   if (!data || !month)
@@ -85,7 +60,7 @@ export default async function DashboardPage({
           <MonthPicker
             months={months.map((m) => ({
               id: m.id,
-              label: displayMonth(monthLabel(m), uiLocale),
+              label: calendarMonthLabel(m, uiLocale),
             }))}
             currentId={selected.id}
           />
