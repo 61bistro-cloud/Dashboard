@@ -132,6 +132,7 @@ for (const locale of ["th", "en"] as const) {
           fiscalYear: {
             findMany: async () => [{ id: 1, yearBE: 2569, label: "2569" }],
           },
+          fiscalMonth: { findMany: async () => h.state.fiscalMonth },
         },
       },
       "@/lib/pl-calc": h.pl,

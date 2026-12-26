@@ -1,6 +1,6 @@
 {
   "name": "61bistro-account",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -32,7 +32,8 @@
     "test:interface": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/pl-interface.test.mts",
     "test:revenue": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/revenue-ledger.test.mts tests/revenue-schema.test.mts",
     "test:inbox": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/inbox-pipeline.test.mts tests/inbox-security.test.mts tests/inbox-storage.test.mts tests/inbox-schema.test.mts tests/inbox-page.test.mts",
-    "test:calendar": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/calendar.test.mts tests/calendar-pages.test.mts"
+    "test:calendar": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/calendar.test.mts tests/calendar-pages.test.mts",
+    "test:reports": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/report-period.test.mts tests/calendar-report.test.mts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

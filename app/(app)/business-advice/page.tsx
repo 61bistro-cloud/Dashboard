@@ -1,4 +1,4 @@
-import { calendarMonthLabel } from "@/lib/calendar";
+import { calendarMonthLabel, selectCalendarMonth } from "@/lib/calendar";
 import { getRevenueDays } from "@/lib/revenue-data";
 import { redirect, notFound } from "next/navigation";
 import { Lightbulb } from "lucide-react";
@@ -30,14 +30,9 @@ export default async function BusinessAdvice({
     include: { year: true },
   });
   const sp = await searchParams;
-  const today = monthTiming(2000, 1, 31).today;
   const month = sp.month
     ? months.find((m) => String(m.id) === sp.month)
-    : (months.find(
-        (m) =>
-          `${m.calendarYear}-${String(m.calendarMonth).padStart(2, "0")}` ===
-          today.slice(0, 7)
-      ) ?? months[0]);
+    : selectCalendarMonth(months);
   if (!month) notFound();
   const selected = months.find((m) => m.id === month.id)!;
   const timing = monthTiming(
