@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { calendarMonthLabel } from "@/lib/calendar";
 
 export type MatchField = "PAYMENT" | "TABLE" | "CHANNEL";
 
@@ -230,7 +231,7 @@ export async function getReconMonth(
   }));
 
   return {
-    month: { id: month.id, fullLabel: month.fullLabel },
+    month: { id: month.id, fullLabel: calendarMonthLabel(month) },
     items: itemMonths,
     unmatchedPos,
     expenseByDay,

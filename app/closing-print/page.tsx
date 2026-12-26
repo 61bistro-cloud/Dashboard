@@ -1,3 +1,4 @@
+import { BUSINESS_TIME_ZONE } from "@/lib/calendar";
 import { displayMonth, dateLocale } from "@/lib/i18n/core";
 
 import { getUi } from "@/lib/i18n/server";
@@ -87,7 +88,10 @@ export default async function ClosingPrintPage({
               {displayMonth(view.month.fullLabel, uiLocale)}
             </div>
             <div className="text-neutral-500">
-              {ui("ออกเมื่อ")} {now.toLocaleDateString(dateLocale(uiLocale))}
+              {ui("ออกเมื่อ")}{" "}
+              {now.toLocaleDateString(dateLocale(uiLocale), {
+                timeZone: BUSINESS_TIME_ZONE,
+              })}
             </div>
             <div
               className={
@@ -105,7 +109,9 @@ export default async function ClosingPrintPage({
         {isClosed && view.closing && (
           <div className="mt-2 text-xs text-neutral-500">
             {ui("ปิดงบโดย")} {view.closing.closedByName ?? "—"} {ui("เมื่อ")}{" "}
-            {view.closing.closedAt.toLocaleString(dateLocale(uiLocale))}
+            {view.closing.closedAt.toLocaleString(dateLocale(uiLocale), {
+              timeZone: BUSINESS_TIME_ZONE,
+            })}
           </div>
         )}
 
@@ -194,7 +200,9 @@ export default async function ClosingPrintPage({
 
         <div className="mt-8 text-center text-[10px] text-neutral-400">
           {ui("เอกสารนี้สร้างจากระบบบัญชี 61 Bistro —")}{" "}
-          {now.toLocaleString(dateLocale(uiLocale))}
+          {now.toLocaleString(dateLocale(uiLocale), {
+            timeZone: BUSINESS_TIME_ZONE,
+          })}
         </div>
       </div>
     </div>

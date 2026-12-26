@@ -1,3 +1,8 @@
+import {
+  BUSINESS_TIME_ZONE,
+  calendarMonthLabel,
+  calendarMonthBounds,
+} from "@/lib/calendar";
 import { getRevenueRules, revenueRevision } from "@/lib/revenue-data";
 import {
   revenueSource,
@@ -106,12 +111,9 @@ export default async function PosSalesPage({
       ) ?? sel;
   }
   const selectedMonthId = sel?.id ?? 0;
-  const monthStart = sel
-    ? `${sel.calendarYear}-${String(sel.calendarMonth).padStart(2, "0")}-01`
-    : undefined;
-  const monthEnd = sel
-    ? `${sel.calendarYear}-${String(sel.calendarMonth).padStart(2, "0")}-${String(sel.daysInMonth).padStart(2, "0")}`
-    : undefined;
+  const bounds = sel ? calendarMonthBounds(sel) : undefined;
+  const monthStart = bounds?.start;
+  const monthEnd = bounds?.end;
 
   const selectedMonth = allMonths.find((m) => m.id === selectedMonthId);
   const selectedSource = selectedMonth
@@ -122,7 +124,7 @@ export default async function PosSalesPage({
       key={`${business.id}:${selectedMonthId}:${revenueRevision(revenueRules)}`}
       businessId={business.id}
       monthId={selectedMonthId}
-      monthLabel={displayMonth(selectedMonth.fullLabel, uiLocale)}
+      monthLabel={calendarMonthLabel(selectedMonth, uiLocale)}
       source={selectedSource}
       revision={revenueRevision(revenueRules)}
       canChange={session.user.role === "OWNER"}
@@ -238,10 +240,7 @@ export default async function PosSalesPage({
             <MonthPicker
               months={allMonths.map((m) => ({
                 id: m.id,
-                label: displayMonth(
-                  `${displayMonth(m.label, uiLocale)} ${m.year.yearBE}`,
-                  uiLocale
-                ),
+                label: calendarMonthLabel(m, uiLocale, "short"),
               }))}
               currentId={selectedMonthId}
             />
@@ -318,7 +317,9 @@ export default async function PosSalesPage({
                 {recentBatches.map((b) => (
                   <tr key={b.id}>
                     <td className="px-4 py-2 text-muted whitespace-nowrap">
-                      {b.createdAt.toLocaleString(dateLocale(uiLocale))}
+                      {b.createdAt.toLocaleString(dateLocale(uiLocale), {
+                        timeZone: BUSINESS_TIME_ZONE,
+                      })}
                     </td>
                     <td className="px-4 py-2 truncate max-w-xs">
                       {b.fileName}
@@ -469,12 +470,15 @@ export default async function PosSalesPage({
               </thead>
               <tbody className="divide-y divide-hairline-soft">
                 {bills.map((b) => {
+                  // Legacy FoodStory paidAt encodes Thai wall time in UTC fields.
+                  // Apply no additional offset; createdAt above is a real instant.
                   const dateStr = b.paidAt.toLocaleDateString(
                     dateLocale(uiLocale),
                     {
                       day: "2-digit",
                       month: "2-digit",
                       year: "2-digit",
+                      timeZone: "UTC",
                     }
                   );
                   const timeStr = b.paidAt.toLocaleTimeString(
@@ -482,6 +486,7 @@ export default async function PosSalesPage({
                     {
                       hour: "2-digit",
                       minute: "2-digit",
+                      timeZone: "UTC",
                     }
                   );
                   return (

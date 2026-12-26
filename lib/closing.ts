@@ -6,6 +6,7 @@ import {
   groupBucket,
 } from "@/lib/cost-plan";
 import { prisma } from "@/lib/prisma";
+import { calendarMonthLabel } from "@/lib/calendar";
 import { getYearlyPL, getDataQuality, type MonthlyTotals } from "@/lib/pl-calc";
 import { getReconciliation, type ReconRow } from "@/lib/bank-calc";
 import { PAYROLL_EXTRA_LABELS } from "@/lib/fiscal";
@@ -358,7 +359,7 @@ export async function getClosingView(
     month: {
       id: month.id,
       label: month.label,
-      fullLabel: month.fullLabel,
+      fullLabel: calendarMonthLabel(month),
       daysInMonth: month.daysInMonth,
       yearBE: month.year.yearBE,
     },

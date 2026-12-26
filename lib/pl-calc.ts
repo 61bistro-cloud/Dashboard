@@ -7,6 +7,7 @@ import {
   groupBucket,
 } from "@/lib/cost-plan";
 import { prisma } from "@/lib/prisma";
+import { calendarMonthLabel } from "@/lib/calendar";
 import { resolveCostAmounts } from "@/lib/statement-costs";
 
 // ─────────────── Types ───────────────
@@ -236,7 +237,7 @@ export async function getYearlyPL(
       ),
       monthIndex: m.monthIndex,
       label: m.label,
-      fullLabel: m.fullLabel,
+      fullLabel: calendarMonthLabel(m),
       daysInMonth: m.daysInMonth,
 
       posBillCount: pos.count,
@@ -422,7 +423,7 @@ export async function getDailyPL(
     month: {
       id: month.id,
       label: month.label,
-      fullLabel: month.fullLabel,
+      fullLabel: calendarMonthLabel(month),
       daysInMonth: days,
       calendarYear: month.calendarYear,
       calendarMonth: month.calendarMonth,

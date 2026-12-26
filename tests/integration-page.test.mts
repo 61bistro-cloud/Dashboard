@@ -118,7 +118,20 @@ async function render(
         },
         fiscalMonth: {
           findMany: async () => [
-            { id: 7, label: "ต.ค.", year: { yearBE: 2569 } },
+            {
+              id: 7,
+              label: "ต.ค.",
+              calendarYear: 2026,
+              calendarMonth: 10,
+              year: { yearBE: 2569 },
+            },
+            {
+              id: 10,
+              label: "ม.ค.",
+              calendarYear: 2027,
+              calendarMonth: 1,
+              year: { yearBE: 2569 },
+            },
           ],
         },
         driveFile: {
@@ -176,6 +189,7 @@ test("customer setup shows contextual closed help and never renders operator con
   assert.ok(!r.html.includes("<details open"));
   assert.equal(r.aiTests.length, 0);
   assert.equal(r.panels[0].available, false);
+  assert.equal(r.panels[0].months[1].label, "ม.ค. 2570");
   assert.deepEqual(
     r.calls.map((c) => c.where.id ?? c.where.businessId),
     [7, 7]
@@ -209,6 +223,7 @@ test("English guidance and month labels stay localized for an unconnected custom
   assert.equal(r.panels[0].connected, false);
   assert.equal(r.panels[0].structureReady, false);
   assert.match(r.panels[0].months[0].label, /2026/);
+  assert.equal(r.panels[0].months[1].label, "Jan 2027");
   assert.ok(!r.html.includes("ตั้งค่าสำหรับผู้ดูแลระบบ"));
 });
 

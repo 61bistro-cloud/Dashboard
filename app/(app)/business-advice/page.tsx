@@ -1,3 +1,4 @@
+import { calendarMonthLabel } from "@/lib/calendar";
 import { getRevenueDays } from "@/lib/revenue-data";
 import { redirect, notFound } from "next/navigation";
 import { Lightbulb } from "lucide-react";
@@ -9,7 +10,6 @@ import { getManualCostData } from "@/lib/manual-cost-data";
 import { COST_GROUPS } from "@/lib/cost-plan";
 import { monthTiming, type AdviceCost } from "@/lib/business-advice";
 import { getUi } from "@/lib/i18n/server";
-import { displayMonth } from "@/lib/i18n/core";
 import { PageHeader } from "@/components/page-header";
 import { MonthPicker } from "../cost-setup/_components/month-picker";
 import { AdvicePlanner } from "./_components/advice-planner";
@@ -74,7 +74,7 @@ export default async function BusinessAdvice({
       const cal = months.find((f) => f.id === m.fiscalMonthId)!;
       return {
         id: m.fiscalMonthId,
-        label: displayMonth(cal.fullLabel, uiLocale),
+        label: calendarMonthLabel(cal, uiLocale),
         revenue: m.netRevenue,
         cost: m.totalCost,
         profit: m.netProfit,
@@ -94,7 +94,7 @@ export default async function BusinessAdvice({
           <MonthPicker
             months={months.map((m) => ({
               id: m.id,
-              label: displayMonth(m.fullLabel, uiLocale),
+              label: calendarMonthLabel(m, uiLocale),
             }))}
             currentId={selected.id}
           />
@@ -103,7 +103,7 @@ export default async function BusinessAdvice({
       <AdvicePlanner
         key={`${business.id}:${selected.id}`}
         monthId={selected.id}
-        monthLabel={displayMonth(selected.fullLabel, uiLocale)}
+        monthLabel={calendarMonthLabel(selected, uiLocale)}
         yearLabel={
           uiLocale === "th"
             ? String(selected.year.yearBE)

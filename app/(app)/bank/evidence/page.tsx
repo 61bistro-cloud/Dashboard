@@ -1,5 +1,5 @@
+import { calendarMonthLabel } from "@/lib/calendar";
 import { readDocumentReview } from "@/lib/document-review";
-import { displayMonth } from "@/lib/i18n/core";
 
 import { getUi } from "@/lib/i18n/server";
 import { readAutoEvidenceStatus } from "@/lib/evidence-auto";
@@ -89,15 +89,12 @@ export default async function EvidencePage({
       <PageHeader
         icon={Paperclip}
         title={ui("จับคู่หลักฐานกับ Statement")}
-        description={`${business.name} — ${displayMonth(month.fullLabel, uiLocale)}`}
+        description={`${business.name} — ${calendarMonthLabel(month, uiLocale)}`}
         action={
           <MonthPicker
             months={months.map((m) => ({
               id: m.id,
-              label: displayMonth(
-                `${displayMonth(m.label, uiLocale)} ${m.year.yearBE}`,
-                uiLocale
-              ),
+              label: calendarMonthLabel(m, uiLocale, "short"),
             }))}
             currentId={month.id}
           />

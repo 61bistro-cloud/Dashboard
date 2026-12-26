@@ -1,3 +1,4 @@
+import { calendarMonthLabel, calendarMonthBounds } from "@/lib/calendar";
 import { getRevenueBreakdown } from "@/lib/revenue-data";
 import { redirect } from "next/navigation";
 import { Settings } from "lucide-react";
@@ -6,7 +7,6 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentBusiness } from "@/lib/business";
 import { getCurrentFiscalMonth } from "@/lib/fiscal-server";
 import { getUi } from "@/lib/i18n/server";
-import { displayMonth } from "@/lib/i18n/core";
 import { getManualCostData } from "@/lib/manual-cost-data";
 import { getDetailedStatementExpenses } from "@/lib/statement-cost-details";
 import { PageHeader } from "@/components/page-header";
@@ -49,8 +49,7 @@ export default async function CostSetupPage({
         <p>{ui("ไม่พบข้อมูลปีงบ")}</p>
       </div>
     );
-  const start = `${month.calendarYear}-${String(month.calendarMonth).padStart(2, "0")}-01`;
-  const end = `${month.calendarYear}-${String(month.calendarMonth).padStart(2, "0")}-${String(month.daysInMonth).padStart(2, "0")}`;
+  const { start, end } = calendarMonthBounds(month);
   const [manual, bank, pos] = await Promise.all([
     getManualCostData(business.id, month.id),
     getDetailedStatementExpenses(month.id, business.id),
@@ -73,7 +72,7 @@ export default async function CostSetupPage({
           <MonthPicker
             months={months.map((m) => ({
               id: m.id,
-              label: displayMonth(`${m.label} ${m.year.yearBE}`, uiLocale),
+              label: calendarMonthLabel(m, uiLocale, "short"),
             }))}
             currentId={month.id}
           />
@@ -81,7 +80,7 @@ export default async function CostSetupPage({
       />
       <div className="rounded-input border border-hairline bg-canvas p-4 text-sm">
         <span className="text-muted">{ui("เดือนที่กำลังดู:")}</span>{" "}
-        <strong>{displayMonth(month.fullLabel, uiLocale)}</strong>{" "}
+        <strong>{calendarMonthLabel(month, uiLocale)}</strong>{" "}
         <span className="text-muted">
           {ui("• จำนวนวัน")} {month.daysInMonth} {ui("วัน")}
         </span>

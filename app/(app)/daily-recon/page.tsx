@@ -1,3 +1,4 @@
+import { calendarMonthLabel } from "@/lib/calendar";
 import { displayMonth } from "@/lib/i18n/core";
 
 import { getUi } from "@/lib/i18n/server";
@@ -116,10 +117,7 @@ export default async function DailyReconPage({
           <MonthPicker
             months={allMonths.map((m) => ({
               id: m.id,
-              label: displayMonth(
-                `${displayMonth(m.label, uiLocale)} ${m.year.yearBE}`,
-                uiLocale
-              ),
+              label: calendarMonthLabel(m, uiLocale, "short"),
             }))}
             currentId={sel.id}
           />

@@ -3,6 +3,7 @@ import * as XLSX from "xlsx";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getCurrentBusiness } from "@/lib/business";
+import { bangkokCalendarDate } from "@/lib/calendar";
 
 export async function GET(req: Request) {
   const session = await auth();
@@ -106,8 +107,8 @@ export async function GET(req: Request) {
 
   const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
 
-  const now = new Date();
-  const fname = `61bistro-pos-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${bills.length}bills.xlsx`;
+  const now = bangkokCalendarDate();
+  const fname = `61bistro-pos-${now.calendarYear}${String(now.calendarMonth).padStart(2, "0")}${String(now.day).padStart(2, "0")}-${bills.length}bills.xlsx`;
 
   return new NextResponse(buf, {
     status: 200,

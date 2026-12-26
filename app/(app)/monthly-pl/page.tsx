@@ -1,4 +1,5 @@
 import { displayMonth } from "@/lib/i18n/core";
+import { fiscalPeriodLabel } from "@/lib/calendar";
 
 import { useUi } from "@/lib/i18n/use-ui";
 import { getUi } from "@/lib/i18n/server";
@@ -85,7 +86,7 @@ export default async function MonthlyPLPage({
       <PageHeader
         icon={TrendingUp}
         title={ui("Monthly P&L")}
-        description={`${ui("pl.fiscalYear {v0}", { v0: uiLocale === "en" ? currentYear.yearBE - 543 : currentYear.yearBE })} · ${ui("pl.monthlyHelp")}`}
+        description={`${ui("pl.fiscalYear {v0}", { v0: uiLocale === "en" ? currentYear.yearBE - 543 : currentYear.yearBE })} (${fiscalPeriodLabel(currentYear.yearBE, uiLocale)}) · ${ui("pl.monthlyHelp")}`}
         action={
           years.length > 1 ? (
             <form>
@@ -155,15 +156,7 @@ export default async function MonthlyPLPage({
 
       {/* Main P&L matrix */}
       <div className="overflow-hidden rounded-card border border-hairline md:hidden print:hidden">
-        <MobilePLReports
-          rows={months.map((m) => ({
-            ...m,
-            fullLabel: m.fullLabel.replace(
-              /\b25\d{2}\b/g,
-              String(currentYear.yearBE + (m.monthIndex >= 10 ? 1 : 0))
-            ),
-          }))}
-        />
+        <MobilePLReports rows={months} />
       </div>
       <div className="hidden md:block print:block">
         <PLMatrix months={months} total={total} />
@@ -360,7 +353,7 @@ function PLMatrix({
                   key={m.fiscalMonthId}
                   className="px-2 py-2 font-medium whitespace-nowrap min-w-[80px]"
                 >
-                  {displayMonth(m.label, uiLocale)}
+                  {displayMonth(m.fullLabel, uiLocale)}
                 </th>
               ))}
               <th className="px-3 py-2 font-semibold bg-surface min-w-[100px]">

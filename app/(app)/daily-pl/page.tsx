@@ -1,4 +1,4 @@
-import { displayMonth } from "@/lib/i18n/core";
+import { calendarMonthLabel } from "@/lib/calendar";
 
 import { getUi } from "@/lib/i18n/server";
 import { CostSourceNotice } from "@/components/cost-source-notice";
@@ -94,10 +94,7 @@ export default async function DailyPLPage({
           <MonthPicker
             months={allMonths.map((m) => ({
               id: m.id,
-              label: displayMonth(
-                `${displayMonth(m.label, uiLocale)} ${m.year.yearBE}`,
-                uiLocale
-              ),
+              label: calendarMonthLabel(m, uiLocale, "short"),
             }))}
             currentId={currentMonth.id}
           />
@@ -168,7 +165,7 @@ export default async function DailyPLPage({
       <section className="rounded-card border border-hairline bg-canvas overflow-hidden">
         <header className="border-b border-hairline-soft px-5 py-3">
           <h2 className="text-sm font-semibold">
-            {ui("รายวัน —")} {displayMonth(month.fullLabel, uiLocale)}
+            {ui("รายวัน —")} {calendarMonthLabel(month, uiLocale)}
           </h2>
           <p className="text-xs text-muted mt-0.5">
             {ui("ต้นทุนต่อวัน: COGS")} {fmtTHB(totals.cogs / month.daysInMonth)}{" "}
