@@ -24,6 +24,7 @@ export function PLOverview({
   total,
   yearBE,
   yearLabel,
+  calendarYear,
   canManageCosts,
 }: {
   month: MonthlyTotals;
@@ -31,6 +32,7 @@ export function PLOverview({
   total: MonthlyTotals;
   yearBE: number;
   yearLabel: string;
+  calendarYear: number;
   canManageCosts: boolean;
 }) {
   const { ui, uiLocale } = useUi();
@@ -257,13 +259,22 @@ export function PLOverview({
             <p className="mt-3 text-xs text-muted">{ui("pl.yearIncomplete")}</p>
           )}
         {canManageCosts && (
-          <Link
-            href={`/monthly-pl?year=${yearBE}`}
-            className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4"
-          >
-            {ui("pl.fullReport")}
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="mt-3 flex flex-wrap gap-x-5">
+            <Link
+              href={`/monthly-pl?year=${yearBE}`}
+              className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4"
+            >
+              {ui("pl.fullReport")}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href={`/monthly-pl?period=calendar&year=${calendarYear}`}
+              className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4"
+            >
+              {ui("pl.calendarReport")}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         )}
       </section>
 

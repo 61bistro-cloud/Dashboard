@@ -71,6 +71,7 @@ export default async function DashboardPage({
         months={presentedMonths!}
         total={data.total}
         yearBE={data.year.yearBE}
+        calendarYear={selected.calendarYear}
         yearLabel={ui("pl.fiscalYear {v0}", {
           v0: uiLocale === "en" ? data.year.yearBE - 543 : data.year.yearBE,
         })}

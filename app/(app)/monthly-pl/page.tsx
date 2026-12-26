@@ -1,5 +1,7 @@
 import { displayMonth } from "@/lib/i18n/core";
-import { fiscalPeriodLabel } from "@/lib/calendar";
+import { calendarMonthLabel, fiscalPeriodLabel } from "@/lib/calendar";
+import { selectReportPeriod } from "@/lib/report-period";
+import Link from "next/link";
 
 import { useUi } from "@/lib/i18n/use-ui";
 import { getUi } from "@/lib/i18n/server";
@@ -12,6 +14,7 @@ import { fmtTHB } from "@/lib/fiscal";
 import { getCurrentBusiness } from "@/lib/business";
 import {
   getYearlyPL,
+  getCalendarYearPL,
   type MonthlyTotals,
   kpiStatusLowerBetter,
   kpiStatusHigherBetter,
@@ -24,7 +27,7 @@ import { InlineHelp } from "@/components/inline-help";
 import { StatusDot } from "@/lib/icons";
 import type { LucideIcon } from "lucide-react";
 
-type SearchParams = Promise<{ year?: string }>;
+type SearchParams = Promise<{ year?: string; period?: string }>;
 
 export default async function MonthlyPLPage({
   searchParams,
@@ -51,9 +54,13 @@ export default async function MonthlyPLPage({
   }
 
   const sp = await searchParams;
-  const years = await prisma.fiscalYear.findMany({
-    orderBy: { yearBE: "desc" },
-  });
+  const [years, calendar] = await Promise.all([
+    prisma.fiscalYear.findMany({ orderBy: { yearBE: "desc" } }),
+    prisma.fiscalMonth.findMany({
+      select: { calendarYear: true, calendarMonth: true },
+      orderBy: [{ calendarYear: "desc" }, { calendarMonth: "asc" }],
+    }),
+  ]);
   if (years.length === 0) {
     return (
       <div className="p-8">
@@ -63,13 +70,21 @@ export default async function MonthlyPLPage({
     );
   }
 
-  const requestedYearBE = sp.year ? Number(sp.year) : null;
-  const currentYear =
-    (requestedYearBE
-      ? years.find((y) => y.yearBE === requestedYearBE)
-      : null) ?? years[0];
-
-  const data = await getYearlyPL(currentYear.yearBE, business.id);
+  const selection = selectReportPeriod(
+    sp,
+    years.map((y) => y.yearBE),
+    calendar
+  );
+  const calendarMode = selection.period === "calendar";
+  const calendarReport =
+    calendarMode && selection.year !== null
+      ? await getCalendarYearPL(selection.year, business.id)
+      : null;
+  const data = calendarMode
+    ? calendarReport
+    : selection.year !== null
+      ? await getYearlyPL(selection.year, business.id)
+      : null;
   if (!data) {
     return (
       <div className="p-8">
@@ -80,40 +95,114 @@ export default async function MonthlyPLPage({
   }
 
   const { months, total } = data;
+  const selectedYear = selection.year!;
+  const yearTitle = ui(
+    calendarMode ? "pl.calendarYear {v0}" : "pl.fiscalYear {v0}",
+    {
+      v0: calendarMode
+        ? selectedYear + (uiLocale === "th" ? 543 : 0)
+        : selectedYear - (uiLocale === "en" ? 543 : 0),
+    }
+  );
+  const periodCaption = calendarMode
+    ? `${calendarMonthLabel({ calendarYear: selectedYear, calendarMonth: 1 }, uiLocale, "short")} – ${calendarMonthLabel({ calendarYear: selectedYear, calendarMonth: 12 }, uiLocale, "short")}`
+    : fiscalPeriodLabel(selectedYear, uiLocale);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
+    <div
+      className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6"
+      data-period={selection.period}
+    >
       <PageHeader
         icon={TrendingUp}
         title={ui("Monthly P&L")}
-        description={`${ui("pl.fiscalYear {v0}", { v0: uiLocale === "en" ? currentYear.yearBE - 543 : currentYear.yearBE })} (${fiscalPeriodLabel(currentYear.yearBE, uiLocale)}) · ${ui("pl.monthlyHelp")}`}
+        description={`${yearTitle} (${periodCaption}) · ${ui("pl.monthlyHelp")}`}
         action={
-          years.length > 1 ? (
-            <form>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <nav
+              aria-label={ui("pl.reportPeriod")}
+              className="flex flex-wrap gap-1 rounded-input border border-hairline p-1 text-xs"
+            >
+              {(["calendar", "fiscal"] as const).map((period) => (
+                <Link
+                  key={period}
+                  href={`/monthly-pl?period=${period}&year=${period === selection.period ? selectedYear : period === "calendar" ? selectedYear - 543 : selectedYear + 543}`}
+                  aria-current={
+                    period === selection.period ? "page" : undefined
+                  }
+                  className={`inline-flex min-h-11 items-center rounded-input px-3 ${period === selection.period ? "bg-surface font-semibold" : "text-muted"}`}
+                >
+                  {ui(
+                    period === "calendar"
+                      ? "pl.calendarPeriod"
+                      : "pl.fiscalPeriod"
+                  )}
+                </Link>
+              ))}
+            </nav>
+            <form className="flex min-w-0 items-center gap-2">
+              <input type="hidden" name="period" value={selection.period} />
               <select
-                aria-label={ui("เลือกปีงบ")}
+                aria-label={ui(
+                  calendarMode ? "pl.selectCalendarYear" : "เลือกปีงบ"
+                )}
                 name="year"
-                defaultValue={currentYear.yearBE}
-                className="rounded-input border border-hairline bg-canvas px-3 py-2 text-sm"
+                defaultValue={selectedYear}
+                className="min-h-11 min-w-0 rounded-input border border-hairline bg-canvas px-3 py-2 text-sm"
               >
-                {years.map((y) => (
-                  <option key={y.yearBE} value={y.yearBE}>
-                    {ui("pl.fiscalYear {v0}", {
-                      v0: uiLocale === "en" ? y.yearBE - 543 : y.yearBE,
-                    })}
+                {selection.options.map((year) => (
+                  <option key={year} value={year}>
+                    {ui(
+                      calendarMode
+                        ? "pl.calendarYear {v0}"
+                        : "pl.fiscalYear {v0}",
+                      {
+                        v0: calendarMode
+                          ? year + (uiLocale === "th" ? 543 : 0)
+                          : year - (uiLocale === "en" ? 543 : 0),
+                      }
+                    )}
                   </option>
                 ))}
               </select>
               <button
-                className="ml-2 min-h-11 rounded-input border border-hairline px-4 text-sm"
+                className="min-h-11 rounded-input border border-hairline px-4 text-sm"
                 type="submit"
               >
                 {ui("ดู")}
               </button>
             </form>
-          ) : undefined
+          </div>
         }
       />
+
+      {calendarReport && calendarReport.missingMonths.length > 0 && (
+        <div
+          role="status"
+          className="rounded-card border border-hairline bg-surface p-4 text-sm"
+        >
+          <p>
+            {ui("pl.calendarCoverage {v0}", {
+              v0: calendarReport.months.length,
+            })}
+          </p>
+          <details className="mt-2 text-xs text-muted">
+            <summary className="cursor-pointer py-2">
+              {ui("pl.unconfiguredMonths")}
+            </summary>
+            <p className="mt-1 leading-6">
+              {calendarReport.missingMonths
+                .map((calendarMonth) =>
+                  calendarMonthLabel(
+                    { calendarYear: selectedYear, calendarMonth },
+                    uiLocale
+                  )
+                )
+                .join(" · ")}
+            </p>
+          </details>
+        </div>
+      )}
 
       <CostSourceNotice
         source={data.total.costSource}
@@ -338,7 +427,7 @@ function PLMatrix({
       <header className="border-b border-hairline-soft px-5 py-3">
         <h2 className="text-sm font-semibold">{ui("งบกำไรขาดทุนรายเดือน")}</h2>
         <p className="text-xs text-muted mt-0.5">
-          {ui("เปรียบเทียบ 12 เดือน • รวมทั้งปี • % รายรับ")}
+          {ui("pl.monthlyHelp")}
         </p>
       </header>
       <div className="overflow-x-auto">
@@ -357,7 +446,7 @@ function PLMatrix({
                 </th>
               ))}
               <th className="px-3 py-2 font-semibold bg-surface min-w-[100px]">
-                {ui("รวมทั้งปี")}
+                {ui(months.length < 12 ? "รวม" : "รวมทั้งปี")}
               </th>
               <th className="px-3 py-2 font-semibold bg-surface min-w-[80px]">
                 %

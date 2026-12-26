@@ -6360,5 +6360,37 @@
   "inbox.errPaused": {
     "th": "ช่องทางนี้หยุดรับเอกสารชั่วคราว งานเดิมยังอยู่ในคิว",
     "en": "This intake channel is paused. Existing jobs remain queued."
+  },
+  "pl.calendarYear {v0}": {
+    "th": "ปีปฏิทิน {v0}",
+    "en": "Calendar year {v0}"
+  },
+  "pl.reportPeriod": {
+    "th": "ช่วงรายงาน",
+    "en": "Report period"
+  },
+  "pl.calendarPeriod": {
+    "th": "ม.ค.–ธ.ค.",
+    "en": "Jan–Dec"
+  },
+  "pl.fiscalPeriod": {
+    "th": "เม.ย.–มี.ค.",
+    "en": "Apr–Mar"
+  },
+  "pl.selectCalendarYear": {
+    "th": "เลือกปีปฏิทิน",
+    "en": "Select calendar year"
+  },
+  "pl.calendarCoverage {v0}": {
+    "th": "ตั้งช่วงข้อมูลไว้ {v0} จาก 12 เดือน ยอดรวมยังไม่ครอบคลุมทั้งปี",
+    "en": "Periods are configured for {v0} of 12 months. The total does not cover the full year."
+  },
+  "pl.unconfiguredMonths": {
+    "th": "ดูเดือนที่ยังไม่ได้ตั้งช่วงข้อมูล",
+    "en": "View unconfigured months"
+  },
+  "pl.calendarReport": {
+    "th": "รายงาน ม.ค.–ธ.ค.",
+    "en": "Jan–Dec report"
   }
 }

@@ -73,6 +73,60 @@ function pct(numerator: number, denominator: number): number | null {
   return numerator / denominator;
 }
 
+/** Sum the same monthly accounting values for either report period. */
+export function sumPLMonths(
+  months: readonly MonthlyTotals[],
+  label: string
+): MonthlyTotals {
+  const sum = (fn: (m: MonthlyTotals) => number) =>
+    months.reduce((s, m) => s + fn(m), 0);
+
+  const totalRevenue = sum((m) => m.netRevenue);
+  const totalFood = sum((m) => m.food);
+  const totalBev = sum((m) => m.bev);
+  const totalPack = sum((m) => m.pack);
+  const totalLaborBase = sum((m) => m.laborBase);
+  const totalLaborExtra = sum((m) => m.laborExtra);
+  const totalLabor = totalLaborBase + totalLaborExtra;
+  const totalFixed = sum((m) => m.fixed);
+  const totalCogs = totalFood + totalBev + totalPack;
+  const totalCost = totalCogs + totalLabor + totalFixed;
+  const totalProfit = totalRevenue - totalCost;
+
+  return {
+    fiscalMonthId: 0,
+    monthIndex: 0,
+    label: "รวมทั้งปี",
+    fullLabel: label,
+    daysInMonth: months.reduce((s, m) => s + m.daysInMonth, 0),
+    posBillCount: sum((m) => m.posBillCount),
+    posNetSum: sum((m) => m.posNetSum),
+    override: sum((m) => m.override),
+    netRevenue: totalRevenue,
+    costSource: months.every((m) => m.costSource === "manual")
+      ? "manual"
+      : months.every((m) => m.costSource === "statement")
+        ? "statement"
+        : "mixed",
+    pendingStatementCost: sum((m) => m.pendingStatementCost),
+    food: totalFood,
+    bev: totalBev,
+    pack: totalPack,
+    cogs: totalCogs,
+    laborBase: totalLaborBase,
+    laborExtra: totalLaborExtra,
+    labor: totalLabor,
+    fixed: totalFixed,
+    totalCost,
+    netProfit: totalProfit,
+    marginPct: pct(totalProfit, totalRevenue),
+    foodPct: pct(totalCogs, totalRevenue),
+    laborPct: pct(totalLabor, totalRevenue),
+    primePct: pct(totalCogs + totalLabor, totalRevenue),
+    fixedPct: pct(totalFixed, totalRevenue),
+  };
+}
+
 // ─────────────── Yearly P&L (12 months matrix) ───────────────
 
 export async function getYearlyPL(
@@ -269,59 +323,55 @@ export async function getYearlyPL(
     };
   });
 
-  // Year-to-date summed total
-  const sum = (fn: (m: MonthlyTotals) => number) =>
-    months.reduce((s, m) => s + fn(m), 0);
-
-  const totalRevenue = sum((m) => m.netRevenue);
-  const totalFood = sum((m) => m.food);
-  const totalBev = sum((m) => m.bev);
-  const totalPack = sum((m) => m.pack);
-  const totalLaborBase = sum((m) => m.laborBase);
-  const totalLaborExtra = sum((m) => m.laborExtra);
-  const totalLabor = totalLaborBase + totalLaborExtra;
-  const totalFixed = sum((m) => m.fixed);
-  const totalCogs = totalFood + totalBev + totalPack;
-  const totalCost = totalCogs + totalLabor + totalFixed;
-  const totalProfit = totalRevenue - totalCost;
-
-  const total: MonthlyTotals = {
-    fiscalMonthId: 0,
-    monthIndex: 0,
-    label: "รวมทั้งปี",
-    fullLabel: `รวมทั้งปี ${year.yearBE}`,
-    daysInMonth: months.reduce((s, m) => s + m.daysInMonth, 0),
-    posBillCount: sum((m) => m.posBillCount),
-    posNetSum: sum((m) => m.posNetSum),
-    override: sum((m) => m.override),
-    netRevenue: totalRevenue,
-    costSource: months.every((m) => m.costSource === "manual")
-      ? "manual"
-      : months.every((m) => m.costSource === "statement")
-        ? "statement"
-        : "mixed",
-    pendingStatementCost: sum((m) => m.pendingStatementCost),
-    food: totalFood,
-    bev: totalBev,
-    pack: totalPack,
-    cogs: totalCogs,
-    laborBase: totalLaborBase,
-    laborExtra: totalLaborExtra,
-    labor: totalLabor,
-    fixed: totalFixed,
-    totalCost,
-    netProfit: totalProfit,
-    marginPct: pct(totalProfit, totalRevenue),
-    foodPct: pct(totalCogs, totalRevenue),
-    laborPct: pct(totalLabor, totalRevenue),
-    primePct: pct(totalCogs + totalLabor, totalRevenue),
-    fixedPct: pct(totalFixed, totalRevenue),
-  };
+  const total = sumPLMonths(months, `รวมทั้งปี ${year.yearBE}`);
 
   return {
     year: { id: year.id, yearBE: year.yearBE, label: year.label },
     months,
     total,
+  };
+}
+
+/** Calendar-year view reuses fiscal calculations; it never creates missing periods. */
+export async function getCalendarYearPL(
+  calendarYear: number,
+  businessId: number
+) {
+  if (
+    !Number.isInteger(calendarYear) ||
+    calendarYear < 1900 ||
+    calendarYear > 9999
+  )
+    return null;
+  const calendar = await prisma.fiscalMonth.findMany({
+    where: { calendarYear },
+    include: { year: { select: { yearBE: true } } },
+    orderBy: { calendarMonth: "asc" },
+  });
+  if (
+    !calendar.length ||
+    new Set(calendar.map((m) => m.calendarMonth)).size !== calendar.length
+  )
+    return null;
+  const fiscalYears = [...new Set(calendar.map((m) => m.year.yearBE))];
+  const reports = await Promise.all(
+    fiscalYears.map((year) => getYearlyPL(year, businessId))
+  );
+  if (reports.some((r) => r === null)) return null;
+  const byId = new Map(
+    reports.flatMap((r) => r!.months).map((m) => [m.fiscalMonthId, m])
+  );
+  const months = calendar.map((m) => byId.get(m.id));
+  if (months.some((m) => !m)) return null;
+  const rows = months as MonthlyTotals[];
+  const missingMonths = Array.from({ length: 12 }, (_, i) => i + 1).filter(
+    (m) => !calendar.some((row) => row.calendarMonth === m)
+  );
+  return {
+    calendarYear,
+    months: rows,
+    total: sumPLMonths(rows, `รวมทั้งปี ${calendarYear + 543}`),
+    missingMonths,
   };
 }
 
