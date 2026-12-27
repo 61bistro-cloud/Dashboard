@@ -46,6 +46,7 @@ import { TransactionTable } from "./_components/transaction-table";
 import { AddTransactionForm } from "./_components/add-transaction-form";
 import { OpeningBalanceForm } from "./_components/opening-balance-form";
 import { StatementUpload } from "./_components/statement-upload";
+import { getStatementOrigins } from "@/lib/statement-import-data";
 import { PageHeader } from "@/components/page-header";
 import { BankLogo } from "@/components/bank-logo";
 import { StatusDot } from "@/lib/icons";
@@ -136,9 +137,7 @@ export default async function BankPage({
     return (
       <div className="p-8">
         <PageHeader icon={Landmark} title={ui("Bank & Reconciliation")} />
-        <p className="mt-4 text-red-600">
-          {ui("ไม่พบข้อมูลปีงบ กรุณา seed ก่อน")}
-        </p>
+        <p className="mt-4 text-red-600">{ui("statement.noPeriod")}</p>
       </div>
     );
   }
@@ -213,14 +212,15 @@ export default async function BankPage({
       }),
     ]);
 
+  const statementOrigins = supportsStatement(currentAccount)
+    ? await getStatementOrigins(business.id, currentMonth.id, currentAccount.id)
+    : { available: false as const, reason: "channel" };
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
       <PageHeader
         icon={Landmark}
         title={ui("Bank & Reconciliation")}
-        description={ui(
-          "สมุดเดินบัญชี 3 บัญชี + จับคู่ POS ↔ Statement ต่อช่องทาง"
-        )}
+        description={ui("statement.bankDescription")}
         action={
           <MonthPicker
             months={allMonths.map((m) => ({
@@ -564,6 +564,16 @@ export default async function BankPage({
           </p>
         </div>
 
+        {supportsStatement(currentAccount) && statementOrigins.available && (
+          <Link
+            href={`/bank/imports?month=${currentMonth.id}&accountId=${currentAccount.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mx-5 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+          >
+            {ui("statement.history")}
+          </Link>
+        )}
         {supportsStatement(currentAccount) ? (
           <StatementUpload
             key={`${business.id}-${currentMonth.id}-${currentAccount.id}`}
@@ -596,6 +606,7 @@ export default async function BankPage({
         />
 
         <TransactionTable
+          sourceTracking={statementOrigins.available}
           showSalesReceipts={showSalesReceipts}
           canCreateManual={manualRevenue}
           salesMonths={allMonths.map((m) => ({
@@ -614,6 +625,9 @@ export default async function BankPage({
           rows={selectedData.rows.map((row) => ({
             ...row,
             date: row.date.toISOString(),
+            origin: statementOrigins.available
+              ? statementOrigins.origins[row.id]
+              : undefined,
             evidence: linkedEvidence.filter(
               (file) => file.refId === String(row.id)
             ),
