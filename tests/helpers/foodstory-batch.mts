@@ -136,6 +136,17 @@ export async function foodstoryBatchFixture() {
     payment,
     csv,
     bundle,
+    posting: (date: string) => {
+      base.postingDate = date;
+      for (const name of [
+        "invoice",
+        "invoice-item",
+        "invoice-item-option",
+        "payment-method",
+      ])
+        for (const row of tables[name])
+          row.posting_date = date + "T03:00:00+07:00";
+    },
     parse: (options = {}) => core.parseFoodstoryBatch(bundle(options)),
   };
 }

@@ -1,4 +1,5 @@
-import { calendarMonthLabel } from "@/lib/calendar";
+import { calendarMonthLabel, calendarMonthBounds } from "@/lib/calendar";
+import { FoodstoryCoverageNotice } from "@/components/foodstory-coverage-notice";
 
 import { getUi } from "@/lib/i18n/server";
 import { CostSourceNotice } from "@/components/cost-source-notice";
@@ -101,6 +102,11 @@ export default async function DailyPLPage({
         }
       />
 
+      <FoodstoryCoverageNotice
+        businessId={business.id}
+        from={calendarMonthBounds(month).start}
+        to={calendarMonthBounds(month).end}
+      />
       <CostSourceNotice
         source={totals.costSource}
         pending={totals.pendingStatementCost}

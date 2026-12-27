@@ -1,15 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import vm from "node:vm";
-import ts from "typescript";
 import { readFileSync } from "node:fs";
 import { parseFoodstoryBuffer } from "../lib/foodstory-parser.ts";
 import { fixture } from "./fixtures/foodstory/helpers.mts";
+import { loadModules } from "./helpers/modules.mts";
+import * as crypto from "node:crypto";
+import * as stream from "node:stream";
+import ExcelJS from "exceljs";
+import { z } from "zod";
 async function harness(role = "OWNER", realParser = false) {
   let state = {
     bills: [
-      { businessId: 1, id: "bill1", netAmount: 10, importBatchId: 1 },
-      { businessId: 2, id: "bill1", netAmount: 999, importBatchId: 2 },
+      {
+        businessId: 1,
+        id: "bill1",
+        netAmount: 10,
+        importBatchId: 1,
+        businessDate: "2026-10-01",
+      },
+      {
+        businessId: 2,
+        id: "bill1",
+        netAmount: 999,
+        importBatchId: 2,
+        businessDate: "2026-10-01",
+      },
     ],
     batches: [
       { id: 1, businessId: 1 },
@@ -20,6 +35,22 @@ async function harness(role = "OWNER", realParser = false) {
     parseCalls = 0;
   const invalidated: string[] = [];
   const tx: any = {
+    $queryRaw: async (_q: any, bid: number) => {
+      assert.equal(bid, 1);
+      return [{ id: 1 }];
+    },
+    user: {
+      findUnique: async () => ({
+        id: "user1",
+        role,
+        email: "test@example.com",
+      }),
+    },
+    business: { findFirst: async () => ({ id: 1 }) },
+    fiscalMonth: { findFirst: async () => ({ id: 1 }) },
+    monthlyClosing: { findUnique: async () => null },
+    foodstoryConnection: { findMany: async () => [] },
+    foodstoryInvoiceLink: { findMany: async () => [] },
     posBill: {
       findMany: async ({ where }: any) =>
         state.bills.filter(
@@ -62,13 +93,20 @@ async function harness(role = "OWNER", realParser = false) {
     },
   };
   const dependencies: any = {
+    "node:crypto": crypto,
+    "node:stream": stream,
+    exceljs: { default: ExcelJS },
+    zod: { z },
     "@/auth": {
       auth: async () =>
         role === "NONE" ? null : { user: { id: "user1", role } },
     },
     "@/lib/business": { requireBusiness: async () => ({ id: 1 }) },
     "@/lib/prisma": { prisma },
-    "@/lib/revenue-data": { getRevenueRules: async () => [] },
+    "@/lib/revenue-data": {
+      getRevenueRules: async () => [],
+      revenueRevision: () => "test",
+    },
     "@/lib/revenue": { revenueSource: () => "POS" },
     "@/lib/foodstory-parser": {
       parseFoodstoryBuffer: (buffer: ArrayBuffer) => {
@@ -87,42 +125,21 @@ async function harness(role = "OWNER", realParser = false) {
     },
     "next/cache": { revalidatePath: (p: string) => invalidated.push(p) },
   };
-  const context = vm.createContext({
-    console,
-    File,
-    FormData,
+  const revenue = await import("../lib/revenue.ts");
+  const service = await loadModules("lib/revenue-service.ts", {
+    ...dependencies,
+    "./revenue": revenue,
+    "./revenue-data": dependencies["@/lib/revenue-data"],
+  });
+  dependencies["@/lib/revenue-service"] = service;
+  const m = await loadModules("app/(app)/pos-sales/actions.ts", dependencies, {
     process: { env: {} },
   });
-  const code = ts.transpileModule(
-    readFileSync(
-      new URL("../app/(app)/pos-sales/actions.ts", import.meta.url),
-      "utf8"
-    ),
-    {
-      compilerOptions: {
-        module: ts.ModuleKind.ESNext,
-        target: ts.ScriptTarget.ES2022,
-      },
-    }
-  ).outputText;
-  const m = new vm.SourceTextModule(code, { context });
-  await m.link(async (name: string) => {
-    const exports = dependencies[name];
-    assert.ok(exports, name);
-    return new vm.SyntheticModule(
-      Object.keys(exports),
-      function () {
-        for (const k of Object.keys(exports)) this.setExport(k, exports[k]);
-      },
-      { context }
-    );
-  });
-  await m.evaluate();
   const run = (businessId = 1, content: Buffer | string = "fixture") => {
     const fd = new FormData();
     fd.set("businessId", String(businessId));
     fd.set("file", new File([content], "sales.xlsx"));
-    return (m.namespace as any).importPosBills(fd);
+    return m.importPosBills(fd);
   };
   return {
     run,

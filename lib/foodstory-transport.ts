@@ -464,6 +464,8 @@ export async function withFoodstoryReadSource<T>(
     return failure("Disabled");
   const parsed = foodstoryProfileSchema.safeParse(profile);
   if (!parsed.success) return failure("Scope");
+  if (mode === "SYNC" && !parsed.data.activationApproved)
+    return failure("Disabled");
   const source = await openSource(parsed.data, env);
   try {
     return await operation(source);

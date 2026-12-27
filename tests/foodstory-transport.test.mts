@@ -17,6 +17,17 @@ test("disabled sync does not open a network client or resolve credentials; an ex
   );
   assert.equal(h.state.destroyed, 1);
 });
+test("global sync cannot open an unverified profile; its owner-authorized read-only probe stays available", async () => {
+  const h = await foodstoryTransportFixture();
+  h.profile.activationApproved = false;
+  await assert.rejects(
+    () => h.run(async () => 1),
+    /foodstory.errTransportDisabled/
+  );
+  assert.equal(h.state.configs.length, 0);
+  assert.equal(await h.run(async () => 42, { mode: "PROBE" }), 42);
+  assert.equal(h.state.destroyed, 1);
+});
 test("S3 uses the selected account credentials, fixed regional endpoint and only scoped list/get commands", async () => {
   const h = await foodstoryTransportFixture();
   await h.run(async (client: any) => {

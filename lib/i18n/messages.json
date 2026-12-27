@@ -7080,5 +7080,597 @@
   "finance.salesUnavailable": {
     "th": "ยังคำนวณเป้าจากยอดขายไม่ได้ กรุณาตรวจข้อมูลยอดขายก่อน",
     "en": "Targets cannot be calculated from the recorded sales. Please review sales data."
+  },
+  "foodstory.backSales": {
+    "th": "กลับไปยอดขาย",
+    "en": "Back to sales"
+  },
+  "foodstory.title": {
+    "th": "เชื่อมยอดขาย FoodStory",
+    "en": "Connect FoodStory sales"
+  },
+  "foodstory.subtitle": {
+    "th": "รับรายงานยอดขายจาก FoodStory เพื่อคำนวณกำไรขาดทุน",
+    "en": "Receive FoodStory sales reports for your profit and loss tracking"
+  },
+  "foodstory.needsCheck": {
+    "th": "รอตรวจยอด",
+    "en": "Amount needs review"
+  },
+  "foodstory.notYet": {
+    "th": "ยังไม่มี",
+    "en": "Not yet"
+  },
+  "foodstory.saved": {
+    "th": "บันทึกเรียบร้อย",
+    "en": "Saved"
+  },
+  "foodstory.resolveOverlap": {
+    "th": "รายการนี้ตรงกับบิลเดิมหรือไม่",
+    "en": "Does this match an existing bill?"
+  },
+  "foodstory.chooseResolution": {
+    "th": "เลือกรายการที่ตรงกัน",
+    "en": "Choose a matching bill"
+  },
+  "foodstory.claimBill": {
+    "th": "ผูกกับบิลเดิม",
+    "en": "Link existing bill"
+  },
+  "foodstory.separateBill": {
+    "th": "เป็นคนละบิลกับรายการเดิมทั้งหมด",
+    "en": "This is separate from all existing bills"
+  },
+  "foodstory.moreCandidates": {
+    "th": "มีบิลเดิมมากกว่า 20 รายการ ค้นหาเลขบิลที่ต้องการด้านล่างได้",
+    "en": "There are more than 20 existing bills. Find a specific receipt below."
+  },
+  "foodstory.acceptSource": {
+    "th": "ยืนยันให้ใช้ยอดจากรายงาน FoodStory ฉบับนี้",
+    "en": "Confirm using the amounts from this FoodStory report"
+  },
+  "foodstory.refundNet": {
+    "th": "ยอดขายสุทธิหลังคืนเงิน (บาท)",
+    "en": "Net sales after refund (THB)"
+  },
+  "foodstory.refundHint": {
+    "th": "ตรวจยอดคืนเงินก่อนกรอก ใช้เครื่องหมายลบเมื่อเป็นยอดขายติดลบ",
+    "en": "Check the refund first. Use a minus sign for negative net sales."
+  },
+  "foodstory.unavailableHint": {
+    "th": "ข้อมูลยอดขายเดิมยังดูได้ที่หน้ายอดขาย ส่วนการเชื่อมต่อยังไม่พร้อมใช้งาน",
+    "en": "Existing sales remain on the sales page. The connection is not available yet."
+  },
+  "foodstory.offNotice": {
+    "th": "ยังไม่เปิดนำเข้าอัตโนมัติ เมื่อตั้งค่าการเชื่อมต่อแล้วสามารถตรวจตัวอย่างก่อนได้",
+    "en": "Automatic import is off. Once a connection is prepared, you can check a sample first."
+  },
+  "foodstory.howTitle": {
+    "th": "เริ่มใช้อย่างไร",
+    "en": "How to get started"
+  },
+  "foodstory.howSetup": {
+    "th": "ให้ทีมงานเตรียมบัญชี FoodStory และสาขาให้ตรงกับร้านนี้",
+    "en": "Ask the team to prepare the FoodStory account and branch for this business."
+  },
+  "foodstory.howProbe": {
+    "th": "ตรวจตัวอย่างและผูกกับบิลที่เคยนำเข้า เพื่อไม่ให้ยอดซ้ำ",
+    "en": "Check a sample and link any previously imported bills to prevent duplicate sales."
+  },
+  "foodstory.howActivate": {
+    "th": "ยืนยันบัญชีและเปิดนำเข้า ระบบจะรับรายงานวันถัดไปให้",
+    "en": "Confirm ownership and activate the connection to receive next-day reports."
+  },
+  "foodstory.dayHint": {
+    "th": "ระบบใช้เวลาปิดบิลและตัดวันขายเวลา 04:00 น. รายงานที่ยังไม่มาไม่นับเป็นยอดขายศูนย์",
+    "en": "Sales use the bill closing time with a 04:00 business-day cutoff. A missing report is not zero sales."
+  },
+  "foodstory.backfillHint": {
+    "th": "หากยกเลิกบิลหลัง FoodStory ส่งรายงานแล้ว ต้องขอรายงานย้อนหลังจาก FoodStory ก่อนตรวจใหม่",
+    "en": "If a bill is voided after export, request a backfill from FoodStory before checking again."
+  },
+  "foodstory.prepareTitle": {
+    "th": "เตรียมการเชื่อมต่อ",
+    "en": "Prepare a connection"
+  },
+  "foodstory.branch": {
+    "th": "สาขา FoodStory",
+    "en": "FoodStory branch"
+  },
+  "foodstory.startDate": {
+    "th": "เริ่มบันทึกตั้งแต่",
+    "en": "Start recording from"
+  },
+  "foodstory.moreOptions": {
+    "th": "ตัวเลือกเพิ่มเติม",
+    "en": "More options"
+  },
+  "foodstory.formatVersion": {
+    "th": "รูปแบบไฟล์ที่ FoodStory จัดส่ง",
+    "en": "File format supplied by FoodStory"
+  },
+  "foodstory.startHint": {
+    "th": "ใช้วันที่เริ่มต้นที่ถูกต้อง รายการก่อนวันนี้จะไม่ถูกนำเข้าจากการเชื่อมต่อนี้",
+    "en": "Choose the correct start date. This connection will skip earlier bills."
+  },
+  "foodstory.prepare": {
+    "th": "เตรียมการเชื่อมต่อ",
+    "en": "Prepare connection"
+  },
+  "foodstory.noConnection": {
+    "th": "ยังไม่มีการเชื่อมต่อ FoodStory",
+    "en": "No FoodStory connection yet"
+  },
+  "foodstory.noConnectionHint": {
+    "th": "ติดต่อทีมงานเพื่อเตรียมการเชื่อมต่อสำหรับร้านนี้ ระหว่างนี้นำเข้า Excel ได้ตามเดิม",
+    "en": "Contact the team to prepare this business’s connection. You can continue importing Excel files in the meantime."
+  },
+  "foodstory.pause": {
+    "th": "พักการเชื่อมต่อ",
+    "en": "Pause connection"
+  },
+  "foodstory.recordedThrough": {
+    "th": "รายงานล่าสุดที่บันทึก",
+    "en": "Latest recorded report"
+  },
+  "foodstory.lastReceived": {
+    "th": "รับรายงานล่าสุด",
+    "en": "Last report received"
+  },
+  "foodstory.previewTitle": {
+    "th": "ตรวจรายการก่อนบันทึก",
+    "en": "Review sales"
+  },
+  "foodstory.bills": {
+    "th": "บิล",
+    "en": "bills"
+  },
+  "foodstory.close": {
+    "th": "ปิดรายละเอียด",
+    "en": "Close details"
+  },
+  "foodstory.emptyComplete": {
+    "th": "ได้รับไฟล์รายงานครบแล้ว และไม่มีบิลในรายงานนี้",
+    "en": "All required report files were received. This report contains no bills."
+  },
+  "foodstory.previewPages": {
+    "th": "หน้ารายการตรวจสอบ",
+    "en": "Review pages"
+  },
+  "foodstory.previous": {
+    "th": "ก่อนหน้า",
+    "en": "Previous"
+  },
+  "foodstory.next": {
+    "th": "ถัดไป",
+    "en": "Next"
+  },
+  "foodstory.reviewHint": {
+    "th": "บันทึกผลตรวจได้ก่อน โดยยังไม่ลงยอดขายจริง",
+    "en": "Save your review first without posting sales."
+  },
+  "foodstory.saveChecks": {
+    "th": "บันทึกผลตรวจ",
+    "en": "Save review"
+  },
+  "foodstory.confirmSalesLabel": {
+    "th": "ตรวจรายการแล้ว และยืนยันบันทึกยอดขายโดยไม่บวกบิลเดิมซ้ำ",
+    "en": "I reviewed these sales and confirm recording them without duplicating existing bills."
+  },
+  "foodstory.confirmOwnership": {
+    "th": "ตรวจแล้วว่าบัญชี FoodStory และสาขานี้เป็นของธุรกิจที่กำลังใช้งาน",
+    "en": "I verified that this FoodStory account and branch belong to the current business."
+  },
+  "foodstory.activate": {
+    "th": "เปิดการเชื่อมต่อ",
+    "en": "Activate connection"
+  },
+  "foodstory.confirmSales": {
+    "th": "ยืนยันบันทึกยอดขาย",
+    "en": "Confirm sales"
+  },
+  "foodstory.historyTitle": {
+    "th": "ประวัติล่าสุด",
+    "en": "Recent history"
+  },
+  "foodstory.added": {
+    "th": "เพิ่ม",
+    "en": "Added"
+  },
+  "foodstory.updated": {
+    "th": "แก้ไข",
+    "en": "Updated"
+  },
+  "foodstory.details": {
+    "th": "รายละเอียด",
+    "en": "Details"
+  },
+  "foodstory.reportDate": {
+    "th": "วันที่รายงานจาก FoodStory",
+    "en": "FoodStory report date"
+  },
+  "foodstory.backfillOptions": {
+    "th": "รายงานย้อนหลัง / วันที่ส่งไฟล์",
+    "en": "Backfill / file delivery date"
+  },
+  "foodstory.postingDate": {
+    "th": "วันที่ FoodStory ส่งไฟล์",
+    "en": "FoodStory file delivery date"
+  },
+  "foodstory.busy": {
+    "th": "กำลังตรวจรายงาน",
+    "en": "Checking report"
+  },
+  "foodstory.retry": {
+    "th": "ตรวจและนำเข้ารายงาน",
+    "en": "Check and import report"
+  },
+  "foodstory.probe": {
+    "th": "ตรวจตัวอย่างก่อน",
+    "en": "Check a sample"
+  },
+  "foodstory.saveFirst": {
+    "th": "มีผลตรวจที่ยังไม่บันทึก กรุณาบันทึกก่อนเปลี่ยนหน้าหรือเปิดการเชื่อมต่อ",
+    "en": "Save your review changes before changing pages or activating the connection."
+  },
+  "foodstory.status.PENDING": {
+    "th": "ยังไม่เปิดใช้งาน",
+    "en": "Not active"
+  },
+  "foodstory.status.ACTIVE": {
+    "th": "เปิดใช้งาน",
+    "en": "Active"
+  },
+  "foodstory.status.PAUSED": {
+    "th": "พักการเชื่อมต่อ",
+    "en": "Paused"
+  },
+  "foodstory.runStatus.FETCHING": {
+    "th": "กำลังรับรายงาน",
+    "en": "Receiving report"
+  },
+  "foodstory.runStatus.PREVIEW": {
+    "th": "ตัวอย่าง · ยังไม่บันทึกยอดขาย",
+    "en": "Sample · sales not posted"
+  },
+  "foodstory.runStatus.REVIEW": {
+    "th": "รอตรวจรายการ",
+    "en": "Needs review"
+  },
+  "foodstory.runStatus.COMMITTED": {
+    "th": "บันทึกแล้ว",
+    "en": "Recorded"
+  },
+  "foodstory.runStatus.MISSING": {
+    "th": "รอไฟล์รายงาน",
+    "en": "Waiting for report files"
+  },
+  "foodstory.runStatus.FAILED": {
+    "th": "รับรายงานไม่สำเร็จ",
+    "en": "Report could not be received"
+  },
+  "foodstory.runStatus.CANCELLED": {
+    "th": "ยกเลิกแล้ว",
+    "en": "Cancelled"
+  },
+  "foodstory.operation.INSERT": {
+    "th": "เพิ่มบิล",
+    "en": "Add bill"
+  },
+  "foodstory.operation.CLAIM": {
+    "th": "ผูกกับบิลเดิม · ไม่บวกยอดซ้ำ",
+    "en": "Link existing bill · no duplicate sales"
+  },
+  "foodstory.operation.UPDATE": {
+    "th": "ปรับบิลตามรายงาน",
+    "en": "Update bill from report"
+  },
+  "foodstory.operation.UNCHANGED": {
+    "th": "ยอดเดิม · ไม่บวกยอดซ้ำ",
+    "en": "Unchanged · no duplicate sales"
+  },
+  "foodstory.operation.SKIP": {
+    "th": "ไม่นำเข้ารายการนี้",
+    "en": "Skip this bill"
+  },
+  "foodstory.operation.REVIEW": {
+    "th": "ต้องตรวจสอบ",
+    "en": "Review required"
+  },
+  "foodstory.reason.BEFORE_START": {
+    "th": "ก่อนวันเริ่มบันทึก",
+    "en": "Before the recording start date"
+  },
+  "foodstory.reason.OWNER_DELETED": {
+    "th": "เจ้าของลบไว้แล้ว",
+    "en": "Previously deleted by the owner"
+  },
+  "foodstory.reason.MISSING_SALE": {
+    "th": "ไม่พบบิลเดิมที่ผูกไว้",
+    "en": "The linked sale is missing"
+  },
+  "foodstory.reason.MANUAL_CHANGE": {
+    "th": "ยอดในบิลถูกแก้ไขไว้",
+    "en": "The existing bill was edited"
+  },
+  "foodstory.reason.OLDER_SOURCE": {
+    "th": "รายงานเก่ากว่าฉบับที่บันทึกไว้",
+    "en": "This export is older than the recorded version"
+  },
+  "foodstory.reason.REFUND": {
+    "th": "ตรวจยอดคืนเงิน",
+    "en": "Check refund amounts"
+  },
+  "foodstory.reason.LEGACY_CHANGED": {
+    "th": "บิลเดิมเปลี่ยนแล้ว กรุณาเลือกใหม่",
+    "en": "The existing bill changed. Select it again."
+  },
+  "foodstory.reason.LEGACY_AMOUNT": {
+    "th": "วันที่ เวลา หรือยอดไม่ตรงกับบิลเดิม",
+    "en": "The date, time or amounts differ from the existing bill"
+  },
+  "foodstory.reason.LEGACY_OVERLAP": {
+    "th": "มีบิลเดิมในวันเดียวกัน",
+    "en": "Existing bills overlap this day"
+  },
+  "foodstory.reason.IDENTITY_COLLISION": {
+    "th": "เลขอ้างอิงซ้ำ กรุณาให้ทีมงานตรวจสอบ",
+    "en": "Duplicate source identity. Contact the team."
+  },
+  "foodstory.errAccess": {
+    "th": "ไม่มีสิทธิ์จัดการการเชื่อมต่อนี้",
+    "en": "You do not have permission to manage this connection."
+  },
+  "foodstory.errBusy": {
+    "th": "กำลังตรวจรายงานอยู่ กรุณารอแล้วลองใหม่",
+    "en": "A report is already being checked. Please try again shortly."
+  },
+  "foodstory.errConfiguration": {
+    "th": "การเชื่อมต่อยังตั้งค่าไม่ครบ กรุณาติดต่อทีมงาน",
+    "en": "Connection setup is incomplete. Please contact the team."
+  },
+  "foodstory.errConfigurationChanged": {
+    "th": "การเชื่อมต่อเปลี่ยนไป กรุณาตรวจการตั้งค่ากับทีมงานอีกครั้ง",
+    "en": "The connection configuration changed. Please check it with the team."
+  },
+  "foodstory.errConnection": {
+    "th": "ไม่พบการเชื่อมต่อในธุรกิจนี้",
+    "en": "This connection was not found in the current business."
+  },
+  "foodstory.errDisabled": {
+    "th": "ยังไม่เปิดนำเข้าอัตโนมัติสำหรับการเชื่อมต่อนี้",
+    "en": "Automatic import is not enabled for this connection."
+  },
+  "foodstory.errExists": {
+    "th": "สาขานี้มีการเชื่อมต่ออยู่แล้ว",
+    "en": "This branch already has a connection."
+  },
+  "foodstory.errFuture": {
+    "th": "ยังรับรายงานของวันที่ในอนาคตไม่ได้",
+    "en": "Reports cannot be received for a future date."
+  },
+  "foodstory.errInput": {
+    "th": "กรุณาตรวจข้อมูลที่กรอก",
+    "en": "Please check the entered details."
+  },
+  "foodstory.errLimit": {
+    "th": "รายงานเกินขอบเขตที่รองรับ กรุณาให้ทีมงานตรวจสอบ",
+    "en": "This report exceeds the supported limits. Contact the team."
+  },
+  "foodstory.errPayload": {
+    "th": "ข้อมูลรายงานตรวจสอบไม่ผ่าน ยังไม่มีการบันทึกยอดขาย",
+    "en": "The report failed validation. No sales were posted."
+  },
+  "foodstory.errRequest": {
+    "th": "คำขอนี้เปลี่ยนไป กรุณารีเฟรชและลองใหม่",
+    "en": "This request changed. Refresh and try again."
+  },
+  "foodstory.errReview": {
+    "th": "มีรายการรอตรวจ กรุณาตรวจตัวอย่างก่อนยืนยัน",
+    "en": "Some bills need review. Check the sample before confirming."
+  },
+  "foodstory.errScope": {
+    "th": "บัญชีหรือสาขาในรายงานไม่ตรงกับธุรกิจนี้",
+    "en": "The report account or branch does not match this business."
+  },
+  "foodstory.errSource": {
+    "th": "ช่วงนี้ตั้งค่าให้กรอกยอดขายเอง กรุณาตรวจแหล่งรายได้",
+    "en": "This period uses manual sales. Check its revenue source setting."
+  },
+  "foodstory.errStale": {
+    "th": "ข้อมูลเปลี่ยนไปแล้ว กรุณารีเฟรชและตรวจใหม่",
+    "en": "The data changed. Refresh and review it again."
+  },
+  "foodstory.errVerify": {
+    "th": "กรุณาตรวจตัวอย่างใหม่และยืนยันบัญชีก่อนเปิดการเชื่อมต่อ",
+    "en": "Check a fresh sample and verify ownership before activation."
+  },
+  "foodstory.errClosed": {
+    "th": "เดือนนี้ปิดบัญชีแล้ว รายการรอตรวจและยังไม่แก้ยอดเดิม",
+    "en": "This month is closed. The report needs review and existing sales remain unchanged."
+  },
+  "foodstory.errMonth": {
+    "th": "ยังไม่มีเดือนบัญชีของรายการนี้ กรุณาติดต่อทีมงาน",
+    "en": "The accounting month is not configured. Please contact the team."
+  },
+  "foodstory.errExpired": {
+    "th": "การตรวจหมดเวลาแล้ว กรุณาลองใหม่",
+    "en": "The check expired. Please try again."
+  },
+  "foodstory.errPaused": {
+    "th": "การเชื่อมต่อถูกพักไว้",
+    "en": "This connection is paused."
+  },
+  "foodstory.errMissing": {
+    "th": "ยังได้รับไฟล์รายงานไม่ครบ กรุณาตรวจวันรายงานหรือลองใหม่ภายหลัง",
+    "en": "The required report files have not all arrived. Check the date or try again later."
+  },
+  "foodstory.errMissingCatalog": {
+    "th": "ยังไม่ได้รับข้อมูลสาขาจาก FoodStory",
+    "en": "FoodStory branch information has not arrived yet."
+  },
+  "foodstory.errRefund": {
+    "th": "กรุณาตรวจและยืนยันยอดขายหลังคืนเงิน",
+    "en": "Review and confirm net sales after the refund."
+  },
+  "foodstory.errTransportAuth": {
+    "th": "เชื่อมต่อไม่ผ่าน การเชื่อมต่อถูกพักไว้ กรุณาติดต่อทีมงาน",
+    "en": "Access was denied. The connection is paused. Please contact the team."
+  },
+  "foodstory.errTransportHostKey": {
+    "th": "ยืนยันแหล่งรายงานไม่ผ่าน กรุณาให้ทีมงานตรวจสอบ",
+    "en": "The report source could not be verified. Please contact the team."
+  },
+  "foodstory.errTransportChanged": {
+    "th": "ไฟล์เปลี่ยนระหว่างตรวจ กรุณาลองใหม่",
+    "en": "The file changed during the check. Please try again."
+  },
+  "foodstory.errTransportDisabled": {
+    "th": "ยังไม่เปิดนำเข้าอัตโนมัติ",
+    "en": "Automatic import is off."
+  },
+  "foodstory.errTransportMissing": {
+    "th": "ยังไม่พบไฟล์รายงานของวันที่เลือก",
+    "en": "The selected report file is not available yet."
+  },
+  "foodstory.errTransportTimeout": {
+    "th": "รับรายงานนานเกินไป กรุณาลองใหม่",
+    "en": "Receiving the report timed out. Please try again."
+  },
+  "foodstory.errTransportUnavailable": {
+    "th": "ติดต่อ FoodStory ไม่สำเร็จ กรุณาลองใหม่ภายหลัง",
+    "en": "The FoodStory source could not be reached. Please try again later."
+  },
+  "foodstory.errDate": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errCsv": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errCurrency": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errDuplicate": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errDuplicateFile": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errEncoding": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errHeader": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errIdentity": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errMissingFile": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errMoney": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errQuantity": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errReference": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errSize": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errStatus": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errTotals": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errTransportScope": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.errTransportSize": {
+    "th": "รูปแบบหรือข้อมูลในรายงานไม่ผ่านการตรวจ กรุณาให้ทีมงานตรวจสอบไฟล์",
+    "en": "The report format or contents failed validation. Please ask the team to check the file."
+  },
+  "foodstory.deleteHint": {
+    "th": "หากมีบิลจากการเชื่อมต่ออัตโนมัติ ระบบจะพักการเชื่อมต่อนั้นและจำรายการที่ลบไว้",
+    "en": "If this includes automatic bills, the connection will pause and remember the deletions."
+  },
+  "foodstory.errTrackedSale": {
+    "th": "บิลนี้ผูกกับ FoodStory แล้วและข้อมูลไม่ตรงกัน กรุณาตรวจที่หน้าเชื่อมยอดขาย",
+    "en": "This bill is linked to FoodStory and its details differ. Review it on the connection page."
+  },
+  "foodstory.errAutomaticOverlap": {
+    "th": "ช่วงนี้มีรายงาน FoodStory อยู่แล้ว กรุณาตรวจที่หน้าเชื่อมยอดขายเพื่อไม่ให้ยอดซ้ำ",
+    "en": "FoodStory reports cover this period. Review them on the connection page to prevent duplicate sales."
+  },
+  "foodstory.errCandidate": {
+    "th": "ไม่พบเลขบิลนี้ในรายการที่ซ้ำกันของธุรกิจนี้",
+    "en": "This receipt number was not found among the overlapping bills in this business."
+  },
+  "foodstory.searchBill": {
+    "th": "ค้นหาเลขบิลเดิม",
+    "en": "Find existing receipt number"
+  },
+  "foodstory.search": {
+    "th": "ค้นหา",
+    "en": "Find"
+  },
+  "foodstory.errSourceRemoved": {
+    "th": "รายงานฉบับใหม่ขาดบิลที่เคยบันทึกไว้ กรุณาตรวจรายงานกับ FoodStory ยอดเดิมยังอยู่ครบ",
+    "en": "The new report omits previously recorded bills. Check the report with FoodStory. Existing sales remain unchanged."
+  },
+  "foodstory.sourceUnavailable": {
+    "th": "ยังตรวจรายละเอียดจาก FoodStory ไม่ได้ ยอดขายที่บันทึกไว้ยังแสดงตามเดิม",
+    "en": "FoodStory source details are unavailable. Recorded sales amounts remain visible."
+  },
+  "foodstory.recordedSale": {
+    "th": "รายการขาย FoodStory",
+    "en": "FoodStory sale"
+  },
+  "foodstory.coveragePartial": {
+    "th": "รายงาน FoodStory ยังมาไม่ครบหรือมีรายการรอตรวจ ตัวเลขนี้เป็นข้อมูลที่บันทึกแล้ว และยังไม่สรุปส่วนต่างจากเป้าขาย",
+    "en": "FoodStory reports are incomplete or need review. These are recorded figures; gaps against sales targets are not yet final."
+  },
+  "foodstory.checkReports": {
+    "th": "ตรวจรายงานยอดขาย",
+    "en": "Review sales reports"
+  },
+  "foodstory.reason.SOURCE_VERSION": {
+    "th": "รายงานเปลี่ยนแต่เวลาอ้างอิงเดิม ต้องยืนยันฉบับที่ถูกต้อง",
+    "en": "The report changed with the same source timestamp. Verify the correct version."
+  },
+  "foodstory.recordedAmount {v0}": {
+    "th": "ยอดที่บันทึกไว้ {v0}",
+    "en": "Previously recorded: {v0}"
+  },
+  "foodstory.oneBill": {
+    "th": "1 บิล",
+    "en": "1 bill"
+  },
+  "foodstory.billCount {v0}": {
+    "th": "{v0} บิล",
+    "en": "{v0} bills"
+  },
+  "foodstory.errApproval": {
+    "th": "ทีมงานยังไม่ยืนยันบัญชีและไฟล์ตัวอย่างของการเชื่อมต่อนี้ ตรวจตัวอย่างก่อนได้แต่ยังไม่บันทึกยอดขาย",
+    "en": "The team has not verified this connection’s account and sample reports yet. You can check a sample, but sales cannot be posted."
   }
 }

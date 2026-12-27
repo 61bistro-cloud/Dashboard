@@ -7,10 +7,12 @@ import { Trash2, AlertCircle, Lock } from "lucide-react";
 import { deletePosBatch } from "../actions";
 
 export function DeleteBatchButton({
+  businessId,
   batchId,
   fileName,
   rowCount,
 }: {
+  businessId: number;
   batchId: number;
   fileName: string;
   rowCount: number;
@@ -45,7 +47,12 @@ export function DeleteBatchButton({
     e.preventDefault();
     setError(null);
     start(async () => {
-      const r = await deletePosBatch({ id: batchId, password });
+      const r = await deletePosBatch({
+        id: batchId,
+        businessId,
+        expectedCount: rowCount,
+        password,
+      });
       if (r.ok) {
         close();
       } else {
@@ -99,6 +106,9 @@ export function DeleteBatchButton({
                 {ui(
                   "⚠️ การลบนี้ไม่สามารถย้อนกลับได้ — Dashboard / Daily P&L / Bank reconciliation จะอัปเดตทันที"
                 )}
+              </p>
+              <p className="text-xs text-muted mt-1.5">
+                {ui("foodstory.deleteHint")}
               </p>
             </div>
           </div>

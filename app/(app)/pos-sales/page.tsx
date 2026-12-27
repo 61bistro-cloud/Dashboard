@@ -35,6 +35,8 @@ import { UploadForm } from "./_components/upload-form";
 import { DeleteBatchButton } from "./_components/delete-batch-button";
 import { PageHeader } from "@/components/page-header";
 import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { getFoodstoryPosLabels } from "@/lib/foodstory-labels";
 
 type SearchParams = Promise<{
   month?: string;
@@ -197,7 +199,10 @@ export default async function PosSalesPage({
       where: { businessId: business.id },
       orderBy: { createdAt: "desc" },
       take: 5,
-      include: { uploadedBy: { select: { name: true, email: true } } },
+      include: {
+        uploadedBy: { select: { name: true, email: true } },
+        _count: { select: { bills: { where: { businessId: business.id } } } },
+      },
     }),
     prisma.posBill.findMany({
       where,
@@ -226,6 +231,11 @@ export default async function PosSalesPage({
     session.user.role === "OWNER" || session.user.role === "ACCOUNTANT";
 
   const totalPages = Math.max(1, Math.ceil(totalBills / PAGE_SIZE));
+  const sourceLabels = await getFoodstoryPosLabels(
+    prisma,
+    business.id,
+    bills.map((b) => b.id)
+  );
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
@@ -249,6 +259,12 @@ export default async function PosSalesPage({
       />
 
       {sourcePicker}
+      {!sourceLabels.available &&
+        bills.some((b) => b.id.startsWith("foodstory:")) && (
+          <p role="alert" className="rounded-xl bg-amber-500/10 p-3 text-sm">
+            {ui("foodstory.sourceUnavailable")}
+          </p>
+        )}
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Stat
@@ -281,6 +297,14 @@ export default async function PosSalesPage({
 
       {/* Upload */}
       {canImport && <UploadForm businessId={business.id} />}
+      {canImport && (
+        <Link
+          href="/pos-sales/foodstory"
+          className="inline-flex min-h-11 items-center rounded-xl border border-hairline px-4 py-2 text-sm"
+        >
+          {ui("foodstory.title")}
+        </Link>
+      )}
 
       {/* Recent imports */}
       {recentBatches.length > 0 && (
@@ -342,9 +366,10 @@ export default async function PosSalesPage({
                     {canDelete && (
                       <td className="px-4 py-2 text-center">
                         <DeleteBatchButton
+                          businessId={business.id}
                           batchId={b.id}
                           fileName={b.fileName}
-                          rowCount={b.rowsInserted + b.rowsUpdated}
+                          rowCount={b._count.bills}
                         />
                       </td>
                     )}
@@ -496,7 +521,10 @@ export default async function PosSalesPage({
                       </Td>
                       <Td muted>{timeStr}</Td>
                       <Td sticky2 mono>
-                        {b.id}
+                        {sourceLabels.byBill.get(b.id) ??
+                          (b.id.startsWith("foodstory:")
+                            ? ui("foodstory.recordedSale")
+                            : b.id)}
                       </Td>
                       <Td muted>{b.posId ?? "-"}</Td>
                       <Td muted>{b.invoiceNo ?? "-"}</Td>

@@ -38,6 +38,7 @@ test(
       const profile = {
         id: "11111111-1111-4111-8111-111111111111",
         ...h.scope,
+        activationApproved: true,
         transport: {
           kind: "SFTP",
           host: "127.0.0.1",

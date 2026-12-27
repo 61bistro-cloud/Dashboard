@@ -18,6 +18,22 @@ const profile = (n = 1): any => ({
     secretAccessKeyRef: `FOODSTORY_${n}_SECRET_KEY`,
   },
 });
+test("operator approval defaults off per profile and is independent from the immutable account/branch binding", async () => {
+  const h = await fixture(),
+    p = profile(),
+    profiles = h.source.readFoodstoryProfiles({
+      FOODSTORY_CONNECTIONS_JSON: JSON.stringify([p]),
+      FOODSTORY_SYNC_ENABLED: "1",
+    });
+  assert.equal(profiles[0].activationApproved, false);
+  assert.equal(
+    h.source.foodstoryProfileFingerprint(profiles[0]),
+    h.source.foodstoryProfileFingerprint({
+      ...profiles[0],
+      activationApproved: true,
+    })
+  );
+});
 async function fixture() {
   const h = await foodstoryBatchFixture();
   const source = await loadModules("lib/foodstory-source.ts", {

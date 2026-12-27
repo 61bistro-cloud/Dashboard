@@ -35,6 +35,36 @@ test("CSV parsing supports UTF-8 Thai, BOM, shifted normalized headers and quote
   input.files[0] = file;
   assert.deepEqual((await h.core.parseFoodstoryBatch(input)).bills, a.bills);
 });
+test("100 percent discounted CK-to-U11-like movement contributes no external sales, without guessing a transfer marker", async () => {
+  const h = await foodstoryBatchFixture();
+  h.invoice.item_discount_price = "100.25";
+  h.invoice.total_price = h.invoice.net_price = h.invoice.tax_price = "0.00";
+  h.item.discount_price = "100.25";
+  h.item.net_price = "0.00";
+  h.payment.price = "0.00";
+  const zero = await h.parse();
+  assert.equal(zero.totalRevenueSatang, "0");
+  assert.equal(zero.bills[0].decision, "REVENUE");
+  assert.equal(zero.bills[0].revenueSatang, "0");
+  assert.equal("table_name" in h.invoice, false);
+  h.invoice.revenue_type = "REVENUE_TYPE_NONE";
+  const marked = await h.parse();
+  assert.equal(marked.totalRevenueSatang, "0");
+  assert.equal(marked.bills[0].decision, "NON_REVENUE");
+});
+test("New Year sales use the actual closing timestamp and 04:00 cutoff, independently of folder and invoice creation dates", async () => {
+  const h = await foodstoryBatchFixture();
+  for (const row of [h.invoice, h.item, h.option, h.payment]) {
+    row.issue_date = "2027-01-01T02:30:00+07:00";
+    row.posting_date = "2027-01-02T03:00:00+07:00";
+    row.opening_date = "2026-12-31T21:00:00+07:00";
+  }
+  h.headers.invoice.push("opening_date");
+  const bill = (await h.parse()).bills[0];
+  assert.equal(bill.issued.businessDate, "2026-12-31");
+  assert.equal(bill.issued.paymentDate, "2027-01-01");
+  assert.equal(bill.issued.instant, "2026-12-31T19:30:00.000Z");
+});
 test("tenant, source account and verified branch each participate in invoice identity", async () => {
   const h = await foodstoryBatchFixture(),
     id = h.invoice.invoice_id,

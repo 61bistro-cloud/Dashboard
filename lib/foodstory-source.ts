@@ -76,6 +76,8 @@ export const foodstoryProfileSchema = z
     sourceAccountId: id,
     branchRef: z.string().regex(/^FS[A-Za-z0-9]{1,80}$/),
     prefix,
+    // Operator verification is per account/branch; one verified profile cannot enable another.
+    activationApproved: z.boolean().default(false),
     transport: z.discriminatedUnion("kind", [s3, sftp]),
   })
   .strict();
@@ -157,7 +159,8 @@ export function foodstoryProfileForBusiness(
 export function foodstoryProfileFingerprint(profile: FoodstoryProfile) {
   const parsed = foodstoryProfileSchema.safeParse(profile);
   if (!parsed.success) return invalid();
-  return createHash("sha256").update(JSON.stringify(parsed.data)).digest("hex");
+  const { activationApproved: _approval, ...binding } = parsed.data;
+  return createHash("sha256").update(JSON.stringify(binding)).digest("hex");
 }
 /** Server transport setup only. Call after enabled/active-connection and fresh permission checks. Never serialize this result. */
 export function resolveFoodstorySecrets(

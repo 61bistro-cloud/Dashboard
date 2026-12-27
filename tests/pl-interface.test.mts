@@ -103,6 +103,9 @@ async function dashboard({
       "@/components/financial-overview": {
         FinancialOverviewPanels: () => null,
       },
+      "@/components/foodstory-coverage-notice": {
+        FoodstoryCoverageNotice: () => null,
+      },
       "@/auth": {
         auth: async () => (role === "NONE" ? null : { user: { role } }),
       },

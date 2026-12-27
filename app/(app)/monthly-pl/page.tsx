@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useUi } from "@/lib/i18n/use-ui";
 import { getUi } from "@/lib/i18n/server";
 import { CostSourceNotice } from "@/components/cost-source-notice";
+import { FoodstoryCoverageNotice } from "@/components/foodstory-coverage-notice";
 import { redirect } from "next/navigation";
 import { TrendingUp, ChefHat, Users, Zap, Home, Percent } from "lucide-react";
 import { auth } from "@/auth";
@@ -204,6 +205,15 @@ export default async function MonthlyPLPage({
         </div>
       )}
 
+      <FoodstoryCoverageNotice
+        businessId={business.id}
+        from={
+          calendarMode ? `${selectedYear}-01-01` : `${selectedYear - 543}-04-01`
+        }
+        to={
+          calendarMode ? `${selectedYear}-12-31` : `${selectedYear - 542}-03-31`
+        }
+      />
       <CostSourceNotice
         source={data.total.costSource}
         pending={data.total.pendingStatementCost}
@@ -426,9 +436,7 @@ function PLMatrix({
     <section className="rounded-card border border-hairline bg-canvas overflow-hidden">
       <header className="border-b border-hairline-soft px-5 py-3">
         <h2 className="text-sm font-semibold">{ui("งบกำไรขาดทุนรายเดือน")}</h2>
-        <p className="text-xs text-muted mt-0.5">
-          {ui("pl.monthlyHelp")}
-        </p>
+        <p className="text-xs text-muted mt-0.5">{ui("pl.monthlyHelp")}</p>
       </header>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">

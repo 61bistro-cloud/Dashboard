@@ -34,6 +34,7 @@ export async function foodstoryTransportFixture(kind: "S3" | "SFTP" = "S3") {
   const profile: any = {
     id: "11111111-1111-4111-8111-111111111111",
     ...h.scope,
+    activationApproved: true,
     transport:
       kind === "S3"
         ? {

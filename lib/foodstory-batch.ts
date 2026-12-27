@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import ExcelJS from "exceljs";
+import { accountingDigest } from "@/lib/accounting-wire";
 
 // Official Wongnai POS Batch File v2.1. This module reads supplied bytes only.
 // It does not select credentials, fetch files, authorize a branch or write sales.
@@ -108,14 +109,12 @@ function checkedScope(scope: FoodstoryScope) {
 }
 export function foodstoryInvoiceKey(scope: FoodstoryScope, invoiceId: string) {
   checkedScope(scope);
-  return sha(
-    JSON.stringify([
-      scope.businessId,
-      scope.sourceAccountId,
-      scope.branchRef,
-      identity(invoiceId),
-    ])
-  );
+  return accountingDigest([
+    scope.businessId,
+    scope.sourceAccountId,
+    scope.branchRef,
+    identity(invoiceId),
+  ]);
 }
 export function foodstoryRevenueKey(
   bundle: Omit<FoodstoryBundle, "files">,
@@ -352,14 +351,10 @@ export async function parseFoodstoryBatch(input: FoodstoryBundle) {
     tables[name] = await read(
       foodstoryRevenueKey(input, name),
       name,
-      columns[name]
+      input.version === 2 && name === "payment-method"
+        ? [...columns[name], "payment_code"]
+        : columns[name]
     );
-  if (
-    input.version === 2 &&
-    tables["payment-method"].length &&
-    !("payment_code" in tables["payment-method"][0])
-  )
-    return fail("errHeader", "payment-method");
   const branches = unique(
     await read(
       foodstoryCatalogKey(input.scope, "branch"),
@@ -568,12 +563,14 @@ export async function parseFoodstoryBatch(input: FoodstoryBundle) {
         (!lines.length || !payments.length)
       )
         return fail("errReference", "invoice", index + 2);
-      const hasRefund = payments.some(
-        (p) =>
-          p.type === "REFUND" ||
-          p.status === "PAYMENT_STATUS_REFUNDED" ||
-          BigInt(p.priceSatang) < 0n
-      );
+      const hasRefund =
+        BigInt(monetary.net_price) < 0n ||
+        payments.some(
+          (p) =>
+            p.type === "REFUND" ||
+            p.status === "PAYMENT_STATUS_REFUNDED" ||
+            BigInt(p.priceSatang) < 0n
+        );
       const decision =
         status === "PAYMENT_STATUS_VOIDED"
           ? ("VOID" as const)
@@ -607,7 +604,7 @@ export async function parseFoodstoryBatch(input: FoodstoryBundle) {
         ...canonical,
         externalKey: foodstoryInvoiceKey(input.scope, row.invoice_id),
         postedAt: issued.posted.instant,
-        payloadHash: sha(JSON.stringify(canonical)),
+        payloadHash: accountingDigest(canonical),
       };
     })
     .sort((a, b) => compare(a.externalKey, b.externalKey));
