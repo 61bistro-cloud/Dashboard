@@ -25,6 +25,7 @@ export async function FinancialOverviewPanels({
   const data = await getFinancialOverview(businessId, month);
   if (!data.available) return null;
   const target = data.targets;
+  const salesComplete = data.salesCoverage?.complete !== false;
   const money = (value: bigint | null) =>
     value === null ? "—" : formatFinancialMoney(value, uiLocale);
   return (
@@ -66,6 +67,18 @@ export async function FinancialOverviewPanels({
                     {money(target.actual)}
                   </span>
                 </div>
+                {!salesComplete && (
+                  <p
+                    role="status"
+                    className="text-xs text-amber-600 dark:text-amber-400"
+                  >
+                    {ui(
+                      data.salesCoverage?.available
+                        ? "foodstory.coveragePartial"
+                        : "foodstory.sourceUnavailable"
+                    )}
+                  </p>
+                )}
                 {target.todayTarget !== null && (
                   <>
                     <div className="flex flex-wrap justify-between gap-2">
@@ -78,25 +91,27 @@ export async function FinancialOverviewPanels({
                         {money(target.actualToday)}
                       </span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-2">
-                      <span className="text-muted">
-                        {ui(
-                          target.todayGap! >= 0n
-                            ? "finance.gapAbove"
-                            : "finance.gapBelow"
-                        )}
-                      </span>
-                      <span className="font-medium tabular-nums">
-                        {money(
-                          target.todayGap! < 0n
-                            ? -target.todayGap!
-                            : target.todayGap!
-                        )}
-                      </span>
-                    </div>
+                    {salesComplete && (
+                      <div className="flex flex-wrap justify-between gap-2">
+                        <span className="text-muted">
+                          {ui(
+                            target.todayGap! >= 0n
+                              ? "finance.gapAbove"
+                              : "finance.gapBelow"
+                          )}
+                        </span>
+                        <span className="font-medium tabular-nums">
+                          {money(
+                            target.todayGap! < 0n
+                              ? -target.todayGap!
+                              : target.todayGap!
+                          )}
+                        </span>
+                      </div>
+                    )}
                   </>
                 )}
-                {target.remainingDailyTarget !== null && (
+                {salesComplete && target.remainingDailyTarget !== null && (
                   <p className="text-xs text-muted">
                     {ui("finance.remainingTarget {v0} {v1}", {
                       v0: money(target.remainingDailyTarget),

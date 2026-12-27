@@ -75,10 +75,10 @@ export async function loadModules(
       },
     });
     cache.set(name, m);
-    await m.link(load);
     return m;
   }
   const m = await load(entry);
+  await m.link(load);
   await m.evaluate();
   return m.namespace as any;
 }

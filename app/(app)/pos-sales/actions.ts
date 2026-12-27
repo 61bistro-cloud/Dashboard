@@ -8,6 +8,14 @@ import { prisma } from "@/lib/prisma";
 import { parseFoodstoryBuffer, type ParsedBill } from "@/lib/foodstory-parser";
 import { revalidatePath } from "next/cache";
 import { requireBusiness } from "@/lib/business";
+import {
+  lockPosActor,
+  filterConnectedPosRows,
+  assertPosPeriods,
+  suppressDeletedFoodstoryBills,
+} from "@/lib/pos-import-guard";
+import { assertRevenueOpen } from "@/lib/revenue-service";
+import { REVENUE_VIEWS } from "@/lib/revenue-action-server";
 
 export type ImportResult = {
   ok: boolean;
@@ -74,17 +82,25 @@ export async function importPosBills(
   let batch: { id: number };
   let inserted = 0;
   let updated = 0;
+  let skipped = 0;
   try {
     const saved = await prisma.$transaction(
       async (tx) => {
+        await lockPosActor(tx, biz.id, session.user.id);
+        const filtered = await filterConnectedPosRows(
+          tx,
+          biz.id,
+          parseResult.rows
+        );
+        await assertPosPeriods(tx, biz.id, filtered.rows);
         const revenueRules = await getRevenueRules(biz.id, tx);
         if (
-          parseResult.rows.some(
+          filtered.rows.some(
             (row) => revenueSource(revenueRules, row.businessDate) !== "POS"
           )
         )
           throw Error("REVENUE_SOURCE_MANUAL");
-        const ids = parseResult.rows.map((r) => r.id);
+        const ids = filtered.rows.map((r) => r.id);
         const existing = new Set(
           (
             await tx.posBill.findMany({
@@ -99,6 +115,7 @@ export async function importPosBills(
             fileName: file.name,
             rowsTotal: parseResult.totalDataRows,
             rowsErrored: parseResult.errors.length,
+            rowsSkipped: filtered.skipped,
             errorSample:
               parseResult.errors
                 .slice(0, 5)
@@ -108,31 +125,39 @@ export async function importPosBills(
           },
         });
         // Chunk inside ONE transaction: a failed later chunk cannot leave a partial import.
-        for (let i = 0; i < parseResult.rows.length; i += 100) {
+        for (let i = 0; i < filtered.rows.length; i += 100) {
           await Promise.all(
-            parseResult.rows
+            filtered.rows
               .slice(i, i + 100)
               .map((r) => upsertOp(r, batch.id, biz.id, tx))
           );
         }
-        const updated = parseResult.rows.filter((r) =>
-          existing.has(r.id)
-        ).length;
-        const inserted = parseResult.rows.length - updated;
+        const updated = filtered.rows.filter((r) => existing.has(r.id)).length;
+        const inserted = filtered.rows.length - updated;
         await tx.posImportBatch.update({
           where: { id: batch.id },
           data: { rowsInserted: inserted, rowsUpdated: updated },
         });
-        return { batch, inserted, updated };
+        return { batch, inserted, updated, skipped: filtered.skipped };
       },
       { isolationLevel: "Serializable", timeout: 60_000 }
     );
-    ({ batch, inserted, updated } = saved);
+    ({ batch, inserted, updated, skipped } = saved);
   } catch (error) {
     return baseError(
       (error as Error).message === "REVENUE_SOURCE_MANUAL"
         ? "เดือนในไฟล์ตั้งค่าให้บันทึกยอดขายเอง กรุณาตรวจแหล่งรายได้ก่อนนำเข้า POS"
-        : "นำเข้าไม่สำเร็จ ไม่มีการบันทึกข้อมูลบางส่วน กรุณาลองใหม่"
+        : [
+              "foodstory.errTrackedSale",
+              "foodstory.errAutomaticOverlap",
+              "foodstory.errLimit",
+              "foodstory.errPayload",
+              "revenue.errClosed",
+              "revenue.errMonth",
+              "revenue.errAccess",
+            ].includes((error as Error).message)
+          ? (error as Error).message
+          : "นำเข้าไม่สำเร็จ ไม่มีการบันทึกข้อมูลบางส่วน กรุณาลองใหม่"
     );
   }
 
@@ -148,6 +173,7 @@ export async function importPosBills(
     "/closing-print",
   ])
     revalidatePath(path);
+  for (const path of REVENUE_VIEWS) revalidatePath(path);
 
   return {
     ok: true,
@@ -155,7 +181,7 @@ export async function importPosBills(
     totalRows: parseResult.totalDataRows,
     inserted,
     updated,
-    skipped: 0,
+    skipped,
     errored: parseResult.errors.length,
     errors: parseResult.errors.slice(0, 10).map((e) => e.message),
     batchId: batch.id,
@@ -239,12 +265,17 @@ const DELETE_PASSWORD = process.env.DELETE_PASSWORD || "Owner123";
 
 export async function deletePosBatch(input: {
   id: number;
+  businessId: number;
+  expectedCount: number;
   password: string;
 }): Promise<DeleteBatchResult> {
   const session = await auth();
   if (!session) {
     return { ok: false, message: "ต้อง login ก่อน" };
   }
+
+  if (!input || typeof input !== "object")
+    return { ok: false, message: "revenue.errInput" };
   if (session.user.role !== "OWNER" && session.user.role !== "ACCOUNTANT") {
     return { ok: false, message: "ไม่มีสิทธิ์ลบ" };
   }
@@ -259,21 +290,68 @@ export async function deletePosBatch(input: {
     return { ok: false, message: (e as Error).message };
   }
 
-  // Batch must belong to the current business
-  const batch = await prisma.posImportBatch.findFirst({
-    where: { id: input.id, businessId: biz.id },
-  });
-  if (!batch) {
-    return { ok: false, message: "ไม่พบ batch นี้ในธุรกิจปัจจุบัน" };
-  }
+  if (
+    input.businessId !== biz.id ||
+    !Number.isInteger(input.id) ||
+    input.id < 1 ||
+    !Number.isInteger(input.expectedCount) ||
+    input.expectedCount < 0
+  )
+    return { ok: false, message: "revenue.errBusiness" };
 
-  // Delete all bills linked to this batch, then the batch itself
-  const result = await prisma.$transaction([
-    prisma.posBill.deleteMany({
-      where: { importBatchId: input.id, businessId: biz.id },
-    }),
-    prisma.posImportBatch.delete({ where: { id: input.id } }),
-  ]);
+  let deletedBills = 0;
+  try {
+    deletedBills = await prisma.$transaction(
+      async (tx) => {
+        await lockPosActor(tx, biz.id, session.user.id);
+        const batch = await tx.posImportBatch.findFirst({
+          where: { id: input.id, businessId: biz.id },
+        });
+        if (!batch) throw Error("revenue.errBusiness");
+        const foreign = await tx.posBill.findFirst({
+          where: { importBatchId: input.id, businessId: { not: biz.id } },
+          select: { id: true },
+        });
+        if (foreign) throw Error("revenue.errBusiness");
+        const bills = await tx.posBill.findMany({
+          where: { businessId: biz.id, importBatchId: input.id },
+          select: { id: true, businessDate: true },
+          take: 50001,
+        });
+        if (bills.length !== input.expectedCount || bills.length > 50000)
+          throw Error("revenue.errStale");
+        for (const date of new Set(bills.map((b) => b.businessDate)))
+          await assertRevenueOpen(tx, biz.id, date);
+        await suppressDeletedFoodstoryBills(
+          tx,
+          biz.id,
+          bills.map((b) => b.id),
+          session.user.id
+        );
+        const deleted = await tx.posBill.deleteMany({
+          where: { businessId: biz.id, importBatchId: input.id },
+        });
+        if (deleted.count !== bills.length) throw Error("revenue.errStale");
+        await tx.posImportBatch.delete({ where: { id: input.id } });
+        return deleted.count;
+      },
+      { isolationLevel: "Serializable", timeout: 60000 }
+    );
+  } catch (error) {
+    const message = (error as Error).message;
+    return {
+      ok: false,
+      message: [
+        "revenue.errBusiness",
+        "revenue.errStale",
+        "revenue.errAccess",
+        "revenue.errMonth",
+        "revenue.errClosed",
+      ].includes(message)
+        ? message
+        : "revenue.errSave",
+    };
+  }
 
   for (const path of [
     "/pos-sales",
@@ -287,6 +365,7 @@ export async function deletePosBatch(input: {
     "/closing-print",
   ])
     revalidatePath(path);
+  for (const path of REVENUE_VIEWS) revalidatePath(path);
 
-  return { ok: true, deletedBills: result[0].count };
+  return { ok: true, deletedBills };
 }

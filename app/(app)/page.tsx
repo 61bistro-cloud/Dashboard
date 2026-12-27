@@ -6,10 +6,15 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentBusiness } from "@/lib/business";
 import { getYearlyPL } from "@/lib/pl-calc";
 import { getUi } from "@/lib/i18n/server";
-import { calendarMonthLabel, selectCalendarMonth } from "@/lib/calendar";
+import {
+  calendarMonthLabel,
+  selectCalendarMonth,
+  calendarMonthBounds,
+} from "@/lib/calendar";
 import { PageHeader } from "@/components/page-header";
 import { PLOverview } from "@/components/pl-overview";
 import { FinancialOverviewPanels } from "@/components/financial-overview";
+import { FoodstoryCoverageNotice } from "@/components/foodstory-coverage-notice";
 import { MonthPicker } from "./cost-setup/_components/month-picker";
 
 export default async function DashboardPage({
@@ -67,6 +72,11 @@ export default async function DashboardPage({
             currentId={selected.id}
           />
         }
+      />
+      <FoodstoryCoverageNotice
+        businessId={business.id}
+        from={calendarMonthBounds(selected).start}
+        to={calendarMonthBounds(selected).end}
       />
       <PLOverview
         month={month}

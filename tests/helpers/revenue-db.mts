@@ -52,6 +52,9 @@ export async function revenueHarness() {
     payrollExtra: [],
     fixedCost: [],
     fixedCostCategory: [],
+    foodstoryConnection: [],
+    foodstorySyncRun: [],
+    foodstoryInvoiceLink: [],
   };
   let actor = "alice",
     sessionRole = "OWNER",
@@ -344,6 +347,11 @@ export async function revenueHarness() {
     deletion,
     pl,
     invalidated,
+    moduleDeps: {
+      ...shared,
+      "@/lib/revenue-data": data,
+      "@/lib/revenue-service": service,
+    },
     writes: () => writes,
     actor: (id: string, role = "OWNER") => {
       actor = id;

@@ -205,6 +205,21 @@ test("overview panels show BEP/target and missing cash as unavailable, with no u
     assert.doesNotMatch(invalid.html, /1,612\.91/);
   }
 });
+test("pending automatic reports keep recorded sales and planned daily targets but hide misleading actual gaps", async () => {
+  const { html, h } = await widget("en", (h) => {
+    h.state.overview.salesCoverage = {
+      available: true,
+      connected: true,
+      complete: false,
+    };
+  });
+  const { ui } = await h.deps["@/lib/i18n/server"].getUi();
+  assert.ok(html.includes(ui("foodstory.coveragePartial")));
+  assert.ok(html.includes(ui("finance.dailyBep")));
+  assert.ok(html.includes("100.00"));
+  assert.ok(!html.includes(ui("finance.gapBelow")));
+  assert.ok(!html.includes(ui("finance.gapAbove")));
+});
 test("overview panels enforce tenant and role boundaries before reading sensitive data", async () => {
   for (const edit of [
     (h: any) => (h.state.role = "NONE"),

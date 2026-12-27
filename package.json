@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && node --max-old-space-size=4096 node_modules/next/dist/bin/next build",
     "start": "next start",
     "db:push": "tsx scripts/local-db.ts push",
     "db:seed": "tsx prisma/seed.ts",
@@ -34,13 +34,15 @@
     "test:inbox": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/inbox-pipeline.test.mts tests/inbox-security.test.mts tests/inbox-storage.test.mts tests/inbox-schema.test.mts tests/inbox-page.test.mts",
     "test:calendar": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/calendar.test.mts tests/calendar-pages.test.mts",
     "test:reports": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/report-period.test.mts tests/calendar-report.test.mts",
-    "test:finance": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/financial-interface.test.mts tests/financial-plan-import.test.mts tests/financial-actions.test.mts tests/financial-service.test.mts tests/financial-overview.test.mts tests/financial-data.test.mts tests/financial-version.test.mts tests/financial-health.test.mts tests/financial-schema.test.mts"
+    "test:finance": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/financial-interface.test.mts tests/financial-plan-import.test.mts tests/financial-actions.test.mts tests/financial-service.test.mts tests/financial-overview.test.mts tests/financial-data.test.mts tests/financial-version.test.mts tests/financial-health.test.mts tests/financial-schema.test.mts",
+    "test:foodstory-sync": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/accounting-wire.test.mts tests/foodstory-batch.test.mts tests/foodstory-source.test.mts tests/foodstory-transport.test.mts tests/foodstory-sftp-protocol.test.mts tests/foodstory-ledger.test.mts tests/foodstory-sync-schema.test.mts tests/foodstory-service.test.mts tests/foodstory-actions.test.mts tests/foodstory-fetch.test.mts tests/foodstory-scheduler.test.mts tests/foodstory-coverage.test.mts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.2",
+    "@aws-sdk/client-s3": "3.1197.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -58,6 +60,7 @@
     "react-dom": "^19.2.7",
     "server-only": "^0.0.1",
     "sharp": "^0.34.5",
+    "ssh2-sftp-client": "13.0.1",
     "unpdf": "^1.6.2",
     "xlsx": "^0.18.5",
     "zod": "^4.4.3"

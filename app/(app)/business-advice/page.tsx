@@ -13,6 +13,8 @@ import { getUi } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/page-header";
 import { MonthPicker } from "../cost-setup/_components/month-picker";
 import { AdvicePlanner } from "./_components/advice-planner";
+import { getFoodstoryCoverage } from "@/lib/foodstory-coverage";
+import { salesBusinessDate } from "@/lib/financial-health";
 
 export default async function BusinessAdvice({
   searchParams,
@@ -61,6 +63,15 @@ export default async function BusinessAdvice({
   costs.find((c) => c.key === "labor")!.amount +=
     manual.laborBase + manual.legacyLaborExtra;
   const revenue = bills.rows.reduce((sum, b) => sum + b.net, 0);
+  const sourceEnd =
+    salesBusinessDate("POS", new Date()) < end
+      ? salesBusinessDate("POS", new Date())
+      : end;
+  const sourceComplete =
+    sourceEnd < start
+      ? true
+      : (await getFoodstoryCoverage(prisma, business.id, start, sourceEnd))
+          .complete;
   const billCount = bills.rows.every((b) => b.source === "POS")
     ? bills.rows.reduce((sum, b) => sum + b.count, 0)
     : 0;
@@ -105,6 +116,7 @@ export default async function BusinessAdvice({
             : String(selected.year.yearBE - 543)
         }
         revenue={revenue}
+        sourceComplete={sourceComplete}
         billCount={billCount}
         salesDays={bills.rows.filter((b) => b.count > 0).length}
         costs={costs}

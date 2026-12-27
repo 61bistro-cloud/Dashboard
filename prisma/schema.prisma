@@ -37,32 +37,174 @@ model Business {
   lineChannelSecret String?
   lineChannelToken  String?
 
-  users               UserBusiness[]
-  employees           Employee[]
-  suppliers           Supplier[]
-  fixedCostCategories FixedCostCategory[]
-  bankAccounts        BankAccount[]
-  txCategories        TransactionCategory[]
-  payrolls            EmployeePayroll[]
-  payrollExtras       PayrollExtra[]
-  purchases           SupplierPurchase[]
-  fixedCosts          FixedCost[]
-  revenueOverrides    MonthlyRevenueOverride[]
-  posBills            PosBill[]
-  posBatches          PosImportBatch[]
-  accountOpenings     AccountOpening[]
-  bankTransactions    BankTransaction[]
-  closings            MonthlyClosing[]
-  driveFiles          DriveFile[]
-  reconItems          ReconItem[]
-  reconEntries        ReconEntry[]
-  revenueSourceRules  RevenueSourceRule[]
-  manualSales         ManualSale[]
-  revenueReceipts     RevenueReceipt[]
-  lineInboxConnection LineInboxConnection?
-  financialPlans      FinancialPlanVersion[]
-  cashReviews         CashPositionReview[]
-  financialAudit      FinancialAudit[]
+  users                UserBusiness[]
+  employees            Employee[]
+  suppliers            Supplier[]
+  fixedCostCategories  FixedCostCategory[]
+  bankAccounts         BankAccount[]
+  txCategories         TransactionCategory[]
+  payrolls             EmployeePayroll[]
+  payrollExtras        PayrollExtra[]
+  purchases            SupplierPurchase[]
+  fixedCosts           FixedCost[]
+  revenueOverrides     MonthlyRevenueOverride[]
+  posBills             PosBill[]
+  posBatches           PosImportBatch[]
+  accountOpenings      AccountOpening[]
+  bankTransactions     BankTransaction[]
+  closings             MonthlyClosing[]
+  driveFiles           DriveFile[]
+  reconItems           ReconItem[]
+  reconEntries         ReconEntry[]
+  revenueSourceRules   RevenueSourceRule[]
+  manualSales          ManualSale[]
+  revenueReceipts      RevenueReceipt[]
+  lineInboxConnection  LineInboxConnection?
+  financialPlans       FinancialPlanVersion[]
+  cashReviews          CashPositionReview[]
+  financialAudit       FinancialAudit[]
+  foodstoryConnections FoodstoryConnection[]
+  foodstoryRuns        FoodstorySyncRun[]
+  foodstoryInvoices    FoodstoryInvoiceLink[]
+  foodstoryAudit       FoodstoryAudit[]
+}
+
+// Proposed source journal. Credentials remain in the server registry, never these tables.
+model FoodstoryConnection {
+  businessId         Int
+  id                 String                 @default(uuid())
+  profileId          String
+  sourceAccountId    String
+  branchRef          String
+  status             String                 @default("PENDING")
+  version            Int                    @default(1)
+  effectiveFrom      String
+  profileFingerprint String
+  config             Json
+  verifiedRunId      String?
+  verifiedAt         DateTime?
+  activatedAt        DateTime?
+  activatedById      String?
+  leaseToken         String?
+  leaseStartedAt     DateTime?
+  leaseUntil         DateTime?
+  lastReceivedAt     DateTime?
+  lastBookedAt       DateTime?
+  lastReportDate     String?
+  lastErrorCode      String?
+  requestKey         String
+  payloadHash        String
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  createdById        String
+  business           Business               @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  runs               FoodstorySyncRun[]     @relation("FoodstoryConnectionRuns")
+  invoices           FoodstoryInvoiceLink[]
+  audit              FoodstoryAudit[]
+  verifiedRun        FoodstorySyncRun?      @relation("FoodstoryVerifiedRun", fields: [businessId, id, verifiedRunId], references: [businessId, connectionId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([businessId, id])
+  @@unique([businessId, profileId])
+  @@unique([sourceAccountId, branchRef])
+  @@unique([businessId, requestKey])
+  @@unique([businessId, id, sourceAccountId, branchRef])
+  @@index([businessId, status])
+}
+
+model FoodstorySyncRun {
+  businessId         Int
+  id                 String                 @default(uuid())
+  connectionId       String
+  kind               String
+  status             String                 @default("FETCHING")
+  version            Int                    @default(1)
+  profileFingerprint String
+  postingDate        String
+  reportDate         String?
+  sourceFingerprint  String?
+  payloadHash        String?
+  payload            Json?
+  outcome            Json?
+  outcomeHash        String?
+  decisions          Json?
+  rowsTotal          Int                    @default(0)
+  rowsInserted       Int                    @default(0)
+  rowsUpdated        Int                    @default(0)
+  rowsUnchanged      Int                    @default(0)
+  rowsSkipped        Int                    @default(0)
+  rowsReview         Int                    @default(0)
+  requestKey         String
+  leaseToken         String?
+  errorCode          String?
+  createdAt          DateTime               @default(now())
+  finishedAt         DateTime?
+  createdById        String
+  business           Business               @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  connection         FoodstoryConnection    @relation("FoodstoryConnectionRuns", fields: [businessId, connectionId], references: [businessId, id], onDelete: Restrict, onUpdate: Restrict)
+  verifiedFor        FoodstoryConnection[]  @relation("FoodstoryVerifiedRun")
+  invoices           FoodstoryInvoiceLink[]
+  audit              FoodstoryAudit[]
+
+  @@id([businessId, id])
+  @@unique([businessId, requestKey])
+  @@unique([businessId, connectionId, id])
+  @@index([businessId, connectionId, createdAt])
+  @@index([businessId, status])
+}
+
+model FoodstoryInvoiceLink {
+  businessId        Int
+  id                String              @default(uuid())
+  connectionId      String
+  sourceAccountId   String
+  branchRef         String
+  invoiceId         String
+  externalKey       String
+  receiptNumber     String
+  posBillId         String?
+  state             String              @default("TRACKED")
+  version           Int                 @default(1)
+  sourcePayloadHash String
+  sourceData        Json
+  projectionHash    String
+  materialized      Json
+  lastRunId         String
+  sourcePostedAt    DateTime
+  manualOverride    Boolean             @default(false)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  business          Business            @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  connection        FoodstoryConnection @relation(fields: [businessId, connectionId, sourceAccountId, branchRef], references: [businessId, id, sourceAccountId, branchRef], onDelete: Restrict, onUpdate: Restrict)
+  lastRun           FoodstorySyncRun    @relation(fields: [businessId, connectionId, lastRunId], references: [businessId, connectionId, id], onDelete: Restrict, onUpdate: Restrict)
+  posBill           PosBill?            @relation(fields: [businessId, posBillId], references: [businessId, id], onDelete: Restrict, onUpdate: Restrict)
+  audit             FoodstoryAudit[]
+
+  @@id([businessId, id])
+  @@unique([businessId, sourceAccountId, branchRef, invoiceId])
+  @@unique([businessId, externalKey])
+  @@unique([businessId, posBillId])
+  @@unique([businessId, connectionId, id])
+  @@index([businessId, connectionId, state])
+}
+
+model FoodstoryAudit {
+  businessId    Int
+  id            String                @default(uuid())
+  connectionId  String
+  runId         String?
+  invoiceLinkId String?
+  action        String
+  details       Json
+  payloadHash   String
+  actorId       String
+  createdAt     DateTime              @default(now())
+  business      Business              @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  connection    FoodstoryConnection   @relation(fields: [businessId, connectionId], references: [businessId, id], onDelete: Restrict, onUpdate: Restrict)
+  run           FoodstorySyncRun?     @relation(fields: [businessId, connectionId, runId], references: [businessId, connectionId, id], onDelete: Restrict, onUpdate: Restrict)
+  invoiceLink   FoodstoryInvoiceLink? @relation(fields: [businessId, connectionId, invoiceLinkId], references: [businessId, connectionId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([businessId, id])
+  @@index([businessId, connectionId, createdAt])
 }
 
 // Append-only planning and cash attestations. These never overwrite P&L source rows.
@@ -539,10 +681,11 @@ model PosBill {
   lineManAdjustAmt  Float?  @default(0)
 
   // audit
-  importedAt    DateTime        @default(now())
+  importedAt    DateTime              @default(now())
   importBatchId Int?
-  importBatch   PosImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
-  business      Business        @relation(fields: [businessId], references: [id])
+  importBatch   PosImportBatch?       @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  business      Business              @relation(fields: [businessId], references: [id])
+  foodstoryLink FoodstoryInvoiceLink?
 
   // Composite PK: receipt id is only unique WITHIN a business — two Foodstory
   // accounts can emit the same receipt number.
