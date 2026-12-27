@@ -13,8 +13,10 @@ import { fmtTHB } from "@/lib/fiscal";
 import type { BankMonthData } from "@/lib/bank-calc";
 import { TxCategorySelect } from "./tx-category-select";
 import { DeleteButton } from "./delete-button";
+import type { StatementOrigin } from "@/lib/statement-import-data";
 
 type Props = {
+  sourceTracking?: boolean;
   showSalesReceipts?: boolean;
   canCreateManual?: boolean;
   salesMonths?: { id: number; calendarYear: number; calendarMonth: number }[];
@@ -30,6 +32,7 @@ type Props = {
     Omit<BankMonthData["rows"][number], "date"> & {
       date: string;
       evidence?: Array<{ id: number; name: string; webViewLink: string }>;
+      origin?: StatementOrigin;
     }
   >;
   categories: Array<{ id: number; name: string; kind: string }>;
@@ -37,6 +40,7 @@ type Props = {
 
 export function TransactionTable({
   businessId,
+  sourceTracking = false,
   showSalesReceipts = false,
   canCreateManual = false,
   salesMonths = [],
@@ -323,7 +327,38 @@ export function TransactionTable({
                       </span>
                     )}
                   </td>
-                  <td className="px-3 py-1.5">{r.description}</td>
+                  <td className="px-3 py-1.5">
+                    {r.description}
+                    {sourceTracking &&
+                      (r.origin?.batchId && r.origin.fileName ? (
+                        <a
+                          href={`/bank/imports?month=${fiscalMonthId}&accountId=${accountId}&batch=${r.origin.batchId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex min-h-11 max-w-60 items-center text-xs text-muted underline underline-offset-4"
+                          title={r.origin.fileName}
+                        >
+                          <span className="truncate">
+                            {ui("statement.sourceFile {v0}", {
+                              v0: r.origin.fileName,
+                            })}
+                            {r.origin.status === "adjusted"
+                              ? ` · ${ui("statement.adjusted")}`
+                              : r.origin.status === "changed"
+                                ? ` · ${ui("statement.changed")}`
+                                : ""}
+                          </span>
+                        </a>
+                      ) : (
+                        <p className="mt-1 text-xs text-muted-soft">
+                          {ui(
+                            r.origin?.status === "invalid"
+                              ? "statement.invalidSource"
+                              : "statement.legacySource"
+                          )}
+                        </p>
+                      ))}
+                  </td>
                   <td className="px-3 py-1.5 text-right tabular-nums text-emerald-700">
                     {r.deposit > 0 ? fmtTHB(r.deposit) : ""}
                   </td>

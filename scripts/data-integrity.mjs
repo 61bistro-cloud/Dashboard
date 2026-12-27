@@ -53,6 +53,7 @@ try {
       "FoodstoryInvoiceLink",
       "FoodstoryAudit",
     ],
+    ["StatementImportBatch", "StatementImportRow"],
     ["FinancialPlanVersion", "CashPositionReview", "FinancialAudit"],
     ["RevenueSourceRule", "ManualSale", "RevenueReceipt"],
     [

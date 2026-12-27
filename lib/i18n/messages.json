@@ -637,7 +637,7 @@
   },
   "ไฟล์ Statement (PDF)": {
     "en": "Statement file (PDF)",
-    "th": "ไฟล์รายการเดินบัญชี (พีดีเอฟ)"
+    "th": "ไฟล์รายการเดินบัญชี (PDF)"
   },
   "รหัสผ่าน PDF": {
     "en": "PDF password",
@@ -7672,5 +7672,221 @@
   "foodstory.errApproval": {
     "th": "ทีมงานยังไม่ยืนยันบัญชีและไฟล์ตัวอย่างของการเชื่อมต่อนี้ ตรวจตัวอย่างก่อนได้แต่ยังไม่บันทึกยอดขาย",
     "en": "The team has not verified this connection’s account and sample reports yet. You can check a sample, but sales cannot be posted."
+  },
+  "statement.errInput": {
+    "th": "กรุณาตรวจข้อมูลที่เลือกแล้วลองอีกครั้ง",
+    "en": "Check the selected data and try again."
+  },
+  "statement.errStored": {
+    "th": "อ่านข้อมูลไฟล์ไม่ได้ กรุณาอ่านไฟล์ใหม่",
+    "en": "The file data could not be read. Read the file again."
+  },
+  "statement.errAccess": {
+    "th": "กรุณาเข้าสู่ระบบและเลือกธุรกิจที่มีสิทธิ์ใช้งาน",
+    "en": "Sign in and select a business you can access."
+  },
+  "statement.errScope": {
+    "th": "กรุณาตรวจบัญชีและหมวดที่เลือก หรืออ่านไฟล์ใหม่",
+    "en": "Check the selected account and categories, or read the file again."
+  },
+  "statement.errMonth": {
+    "th": "วันที่บางรายการไม่อยู่ในเดือนที่เลือก กรุณาตรวจเดือนก่อนนำเข้า",
+    "en": "Some transaction dates are outside the selected month. Check the month before importing."
+  },
+  "statement.errRows": {
+    "th": "ข้อมูลบางรายการไม่ตรงกับไฟล์ กรุณาตรวจหรืออ่านไฟล์ใหม่",
+    "en": "Some transaction data no longer matches the file. Review it or read the file again."
+  },
+  "statement.errExpired": {
+    "th": "กรุณาอ่านไฟล์ใหม่ก่อนนำเข้า ชุดตัวอย่างมีอายุ 24 ชั่วโมง",
+    "en": "Read the file again before importing. A preview is valid for 24 hours."
+  },
+  "statement.errRequest": {
+    "th": "ชุดนี้บันทึกไปแล้ว หากต้องการนำเข้ารายการเพิ่ม กรุณาอ่านไฟล์ใหม่",
+    "en": "This batch was already saved. Read the file again to import additional rows."
+  },
+  "statement.errOpening": {
+    "th": "กรุณาตรวจและยืนยันว่ายอดนี้เป็นยอดยกมาต้นเดือน",
+    "en": "Check and confirm that this is the opening balance at the start of the month."
+  },
+  "statement.errStaleOpening": {
+    "th": "ยอดยกมาเปลี่ยนระหว่างตรวจไฟล์ กรุณาอ่านไฟล์ใหม่",
+    "en": "The opening balance changed during review. Read the file again."
+  },
+  "statement.errLimit": {
+    "th": "รองรับไม่เกิน 10,000 รายการต่อบัญชีต่อเดือน กรุณาตรวจไฟล์หรือติดต่อผู้ดูแล",
+    "en": "Up to 10,000 transactions per account per month are supported. Check the file or contact support."
+  },
+  "statement.errClosed": {
+    "th": "เดือนนี้ปิดงบแล้ว กรุณาเปิดงบก่อนนำเข้า",
+    "en": "This month is closed. Reopen it before importing."
+  },
+  "statement.webSize": {
+    "th": "กรุณาใช้ไฟล์ PDF ไม่เกิน 4 MB สำหรับอัปโหลดผ่านเว็บ",
+    "en": "Use a PDF up to 4 MB for web uploads."
+  },
+  "statement.webSizeHint": {
+    "th": "ไฟล์ PDF ไม่เกิน 4 MB",
+    "en": "PDF files up to 4 MB."
+  },
+  "statement.uploadTitle": {
+    "th": "นำเข้ารายการเดินบัญชี PDF —",
+    "en": "Import a statement PDF —"
+  },
+  "statement.passwordHelp": {
+    "th": "ดูวิธีหารหัสเปิดไฟล์",
+    "en": "Find your PDF password"
+  },
+  "statement.scope {v0} {v1}": {
+    "th": "แสดง {v0} จาก {v1} รายการ เฉพาะเดือนที่เลือก",
+    "en": "Showing {v0} of {v1} rows for the selected month."
+  },
+  "statement.tracked {v0}": {
+    "th": "ไฟล์สำหรับชุดนี้: {v0} · โปรดเก็บ PDF ต้นฉบับไว้",
+    "en": "Source file: {v0} · Keep the original PDF."
+  },
+  "statement.openingConfirm {v0}": {
+    "th": "ฉันตรวจแล้วว่า {v0} บาท คือยอดยกมาต้นเดือนของบัญชีนี้",
+    "en": "I checked that THB {v0} is this account’s opening balance at the start of the month."
+  },
+  "statement.openingHint": {
+    "th": "หากไฟล์เริ่มกลางเดือน ให้เว้นช่องนี้ไว้",
+    "en": "Leave this unchecked if the statement starts partway through the month."
+  },
+  "ไม่มีรายละเอียด": {
+    "th": "ไม่มีรายละเอียด",
+    "en": "No details"
+  },
+  "statement.noPeriod": {
+    "th": "ยังไม่มีเดือนบัญชีพร้อมใช้ กรุณาติดต่อผู้ดูแล",
+    "en": "No accounting periods are available. Contact support."
+  },
+  "statement.bankDescription": {
+    "th": "ตรวจเงินเข้าออก และจับคู่กับยอดขายหรือหลักฐาน",
+    "en": "Review money movements and match sales or evidence."
+  },
+  "statement.sourceFile {v0}": {
+    "th": "ไฟล์: {v0}",
+    "en": "File: {v0}"
+  },
+  "statement.adjusted": {
+    "th": "แก้ไขก่อนนำเข้า",
+    "en": "Edited before import"
+  },
+  "statement.changed": {
+    "th": "รายการเปลี่ยนหลังนำเข้า",
+    "en": "Changed after import"
+  },
+  "statement.invalidSource": {
+    "th": "ยังตรวจประวัติไฟล์นี้ไม่ได้",
+    "en": "This source history cannot be checked yet."
+  },
+  "statement.legacySource": {
+    "th": "รายการเดิมหรือกรอกเอง · ไม่มีประวัติไฟล์",
+    "en": "Earlier or manual entry · no file history"
+  },
+  "statement.history": {
+    "th": "ประวัติไฟล์นำเข้า",
+    "en": "Statement import history"
+  },
+  "statement.selectHistoryScope": {
+    "th": "เลือกเดือนและบัญชีที่ต้องการดูจากหน้าบัญชีและกระทบยอด",
+    "en": "Choose an accounting month and account from Bank & Reconciliation."
+  },
+  "statement.backToBank": {
+    "th": "กลับบัญชีและกระทบยอด",
+    "en": "Back to Bank & Reconciliation"
+  },
+  "statement.savedAt {v0}": {
+    "th": "นำเข้าเมื่อ {v0}",
+    "en": "Imported {v0}"
+  },
+  "statement.previewAt {v0}": {
+    "th": "อ่านไฟล์เมื่อ {v0}",
+    "en": "File read {v0}"
+  },
+  "statement.fileRows": {
+    "th": "รายการในชุดไฟล์",
+    "en": "Rows in file scope"
+  },
+  "statement.inserted": {
+    "th": "เพิ่มรายการใหม่",
+    "en": "New movements"
+  },
+  "statement.skipped": {
+    "th": "ข้ามรายการซ้ำ",
+    "en": "Duplicates skipped"
+  },
+  "statement.excluded": {
+    "th": "ไม่ได้เลือก",
+    "en": "Not selected"
+  },
+  "statement.openingApplied": {
+    "th": "ใช้ยอดยกมาที่ผู้ใช้ยืนยันแล้ว",
+    "en": "Applied the opening balance confirmed by the user."
+  },
+  "statement.deleted {v0}": {
+    "th": "มี {v0} รายการที่ถูกลบภายหลัง ไม่นับเป็นรายการเดินบัญชีปัจจุบัน",
+    "en": "{v0} movements were deleted later and are absent from the current ledger."
+  },
+  "statement.previewExpired": {
+    "th": "ฉบับตัวอย่างหมดอายุแล้ว · ยังไม่ได้เพิ่มรายการเดินบัญชี",
+    "en": "Preview expired · no bank movements were added."
+  },
+  "statement.previewOnly": {
+    "th": "รอยืนยันนำเข้า · ยังไม่ได้เพิ่มรายการเดินบัญชี",
+    "en": "Awaiting import confirmation · no bank movements added."
+  },
+  "statement.fingerprint": {
+    "th": "ดูรหัสตรวจไฟล์",
+    "en": "View file checksum"
+  },
+  "statement.historyAccount": {
+    "th": "บัญชีหรือช่องทาง",
+    "en": "Account or channel"
+  },
+  "statement.inactiveAccount": {
+    "th": "ปิดใช้งาน",
+    "en": "Inactive"
+  },
+  "statement.viewHistory": {
+    "th": "ดูประวัติ",
+    "en": "View history"
+  },
+  "statement.emptyHistory": {
+    "th": "ยังไม่มีประวัติไฟล์ในเดือนและบัญชีนี้ รายการเดิมและยอดที่กรอกเองยังอยู่ในหน้าบัญชีตามปกติ",
+    "en": "No file history for this account and month. Earlier and manual ledger entries remain in Bank & Reconciliation."
+  },
+  "statement.viewImportedRows": {
+    "th": "ดูรายการที่นำเข้า",
+    "en": "View imported movements"
+  },
+  "statement.olderHistory": {
+    "th": "ประวัติเก่ากว่านี้",
+    "en": "Older imports"
+  },
+  "statement.allHistory": {
+    "th": "ประวัติทั้งหมดของเดือนนี้",
+    "en": "All imports for this month"
+  },
+  "statement.sourceRow {v0}": {
+    "th": "ลำดับ {v0} ในชุดนำเข้า",
+    "en": "Import row {v0}"
+  },
+  "statement.openBankRow": {
+    "th": "ดูรายการเดินบัญชีปัจจุบัน",
+    "en": "View current bank movement"
+  },
+  "statement.nextRows": {
+    "th": "รายการถัดไป",
+    "en": "Next movements"
+  },
+  "statement.historyHelp": {
+    "th": "อ่านประวัตินี้อย่างไร",
+    "en": "Understanding import history"
+  },
+  "statement.historyHelpText": {
+    "th": "ประวัตินี้บันทึกชื่อไฟล์และรายการที่นำเข้า ไม่ได้เก็บ PDF ต้นฉบับหรือยืนยันว่ารายการครบทั้งเดือน โปรดเก็บต้นฉบับไว้ รายการที่ไม่ได้เลือกอาจรวมรายการซ้ำในหน้าตัวอย่าง หลักฐานการจ่ายและต้นทุนสำหรับกำไรขาดทุนตรวจแยกกัน",
+    "en": "History records filenames and imported movements. It does not archive the original PDF or prove complete monthly coverage. Keep the original. Unselected rows may include duplicates excluded in the preview. Payment evidence and P&L costs are reviewed separately."
   }
 }

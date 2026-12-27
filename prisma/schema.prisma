@@ -63,6 +63,7 @@ model Business {
   financialPlans       FinancialPlanVersion[]
   cashReviews          CashPositionReview[]
   financialAudit       FinancialAudit[]
+  statementImports     StatementImportBatch[]
   foodstoryConnections FoodstoryConnection[]
   foodstoryRuns        FoodstorySyncRun[]
   foodstoryInvoices    FoodstoryInvoiceLink[]
@@ -478,6 +479,7 @@ model FiscalMonth {
   closings           MonthlyClosing[]
   revenueSourceRules RevenueSourceRule[]
   manualSales        ManualSale[]
+  statementImports   StatementImportBatch[]
 
   @@unique([yearId, monthIndex])
   @@index([calendarYear, calendarMonth])
@@ -733,10 +735,12 @@ model BankAccount {
   sortOrder   Int     @default(0)
   active      Boolean @default(true)
 
-  business     Business          @relation(fields: [businessId], references: [id])
-  openings     AccountOpening[]
-  transactions BankTransaction[]
+  business         Business               @relation(fields: [businessId], references: [id])
+  openings         AccountOpening[]
+  transactions     BankTransaction[]
+  statementImports StatementImportBatch[]
 
+  @@unique([businessId, id])
   @@unique([businessId, code])
   @@index([businessId])
 }
@@ -805,10 +809,69 @@ model BankTransaction {
   category        TransactionCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   createdBy       User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
   revenueReceipts RevenueReceipt[]
+  statementRows   StatementImportRow[]
 
   @@unique([businessId, id])
   @@index([businessId, fiscalMonthId, accountId, date])
   @@index([categoryId])
+}
+
+// File manifests prove which upload produced a row, not complete statement coverage.
+// Original PDF bytes and passwords are not stored by this manifest.
+model StatementImportBatch {
+  businessId         Int
+  id                 String               @default(uuid())
+  accountId          Int
+  fiscalMonthId      Int
+  bank               String
+  fileName           String
+  fileHash           String
+  fileBytes          Int
+  parserVersion      Int
+  manifest           Json
+  manifestHash       String
+  accountFingerprint String
+  openingFingerprint String
+  accountSnapshot    Json
+  status             String               @default("DRAFT")
+  totalRows          Int
+  selectedCount      Int                  @default(0)
+  insertedCount      Int                  @default(0)
+  skippedCount       Int                  @default(0)
+  excludedCount      Int                  @default(0)
+  openingApplied     Boolean              @default(false)
+  commitHash         String?
+  createdAt          DateTime             @default(now())
+  createdById        String
+  committedAt        DateTime?
+  committedById      String?
+  business           Business             @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  account            BankAccount          @relation(fields: [businessId, accountId], references: [businessId, id], onDelete: Cascade)
+  fiscalMonth        FiscalMonth          @relation(fields: [fiscalMonthId], references: [id], onDelete: Cascade)
+  rows               StatementImportRow[]
+
+  @@id([businessId, id])
+  @@index([businessId, fiscalMonthId, accountId, createdAt])
+  @@index([businessId, fileHash])
+}
+
+model StatementImportRow {
+  businessId        Int
+  id                String               @default(uuid())
+  batchId           String
+  bankTransactionId Int
+  sourceIndex       Int
+  sourceKey         String
+  originalRow       Json
+  importedRow       Json
+  adjusted          Boolean
+  batch             StatementImportBatch @relation(fields: [businessId, batchId], references: [businessId, id], onDelete: Cascade)
+  bankTransaction   BankTransaction      @relation(fields: [businessId, bankTransactionId], references: [businessId, id], onDelete: Cascade)
+
+  @@id([businessId, id])
+  @@unique([businessId, sourceKey])
+  @@unique([businessId, bankTransactionId])
+  @@unique([businessId, batchId, sourceIndex])
 }
 
 // Revenue is recognized on saleDate; receipts never add revenue a second time.
