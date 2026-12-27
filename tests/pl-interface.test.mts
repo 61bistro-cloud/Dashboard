@@ -100,6 +100,9 @@ async function dashboard({
     "app/(app)/page.tsx",
     {
       ...(await dependencies(locale)),
+      "@/components/financial-overview": {
+        FinancialOverviewPanels: () => null,
+      },
       "@/auth": {
         auth: async () => (role === "NONE" ? null : { user: { role } }),
       },

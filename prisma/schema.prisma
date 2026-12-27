@@ -60,6 +60,81 @@ model Business {
   manualSales         ManualSale[]
   revenueReceipts     RevenueReceipt[]
   lineInboxConnection LineInboxConnection?
+  financialPlans      FinancialPlanVersion[]
+  cashReviews         CashPositionReview[]
+  financialAudit      FinancialAudit[]
+}
+
+// Append-only planning and cash attestations. These never overwrite P&L source rows.
+model FinancialPlanVersion {
+  businessId              Int
+  id                      String           @default(uuid())
+  version                 Int
+  effectiveFrom           String
+  businessType            String
+  mode                    String
+  fixedSatang             BigInt
+  contributionNumerator   BigInt
+  contributionDenominator BigInt
+  profitGoalSatang        BigInt
+  config                  Json
+  requestKey              String
+  payloadHash             String
+  createdAt               DateTime         @default(now())
+  createdById             String
+  business                Business         @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  audit                   FinancialAudit[]
+
+  @@id([businessId, id])
+  @@unique([businessId, version])
+  @@unique([businessId, requestKey])
+  @@index([businessId, effectiveFrom, version])
+}
+
+model CashPositionReview {
+  businessId          Int
+  id                  String           @default(uuid())
+  version             Int
+  asOfDate            String
+  inputFingerprint    String
+  assetsSatang        BigInt
+  liabilitiesSatang   BigInt
+  taxReserveSatang    BigInt
+  workingBufferSatang BigInt
+  withdrawableSatang  BigInt
+  shortfallSatang     BigInt
+  config              Json
+  accountSnapshot     Json
+  requestKey          String
+  payloadHash         String
+  createdAt           DateTime         @default(now())
+  createdById         String
+  business            Business         @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  audit               FinancialAudit[]
+
+  @@id([businessId, id])
+  @@unique([businessId, version])
+  @@unique([businessId, requestKey])
+  @@index([businessId, asOfDate, version])
+}
+
+model FinancialAudit {
+  businessId    Int
+  id            String                @default(uuid())
+  action        String
+  targetId      String
+  planVersionId String?
+  cashReviewId  String?
+  version       Int
+  payloadHash   String
+  createdAt     DateTime              @default(now())
+  actorId       String
+  business      Business              @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  planVersion   FinancialPlanVersion? @relation(fields: [businessId, planVersionId], references: [businessId, id], onDelete: Restrict)
+  cashReview    CashPositionReview?   @relation(fields: [businessId, cashReviewId], references: [businessId, id], onDelete: Restrict)
+
+  @@id([businessId, id])
+  @@index([businessId, createdAt])
 }
 
 // Explicit business access for shop OWNER, ACCOUNTANT and STAFF. Only system

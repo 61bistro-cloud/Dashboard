@@ -25,6 +25,7 @@ export function PLOverview({
   yearBE,
   yearLabel,
   calendarYear,
+  financialSummary,
   canManageCosts,
 }: {
   month: MonthlyTotals;
@@ -33,6 +34,7 @@ export function PLOverview({
   yearBE: number;
   yearLabel: string;
   calendarYear: number;
+  financialSummary?: React.ReactNode;
   canManageCosts: boolean;
 }) {
   const { ui, uiLocale } = useUi();
@@ -217,6 +219,8 @@ export function PLOverview({
           </Link>
         ))}
       </section>
+
+      {financialSummary}
 
       {month.revenueSource === "MANUAL" && (
         <div className="rounded-input bg-surface px-4 py-3 text-sm">
