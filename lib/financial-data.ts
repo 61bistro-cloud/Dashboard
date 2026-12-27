@@ -235,7 +235,10 @@ export async function getFinancialVersions(
           orderBy: [{ asOfDate: "desc" }, { version: "desc" }],
         }),
         db.cashPositionReview.findMany({
-          where: { businessId },
+          where: {
+            businessId,
+            asOfDate: { gte: bounds.start, lte: bounds.end },
+          },
           orderBy: { version: "desc" },
           take: 20,
         }),

@@ -47,7 +47,7 @@ const snapshot = `SELECT (SELECT json_agg(t) FROM "Business" t) businesses,(SELE
 const plan = (bid = 1, values = "") =>
   `INSERT INTO "FinancialPlanVersion"("businessId",id,version,"effectiveFrom","businessType",mode,"fixedSatang","contributionNumerator","contributionDenominator","profitGoalSatang",config,"requestKey","payloadHash","createdById") VALUES(${bid},'${id}',1,'2027-01-01','RESTAURANT','PERCENT',0,10000,10000,0,'${config}','${id}','${hash}','owner')${values}`;
 const review = (bid = 1) =>
-  `INSERT INTO "CashPositionReview"("businessId",id,version,"asOfDate","inputFingerprint","assetsSatang","liabilitiesSatang","taxReserveSatang","workingBufferSatang","withdrawableSatang","shortfallSatang",config,"accountSnapshot","requestKey","payloadHash","createdById") VALUES(${bid},'${id}',1,'2027-01-01','${hash}',10000,0,0,0,10000,0,'${cashConfig}','[]','${id}','${hash}','owner')`;
+  `INSERT INTO "CashPositionReview"("businessId",id,version,"asOfDate","inputFingerprint","assetsSatang","liabilitiesSatang","taxReserveSatang","workingBufferSatang","withdrawableSatang","shortfallSatang",config,"accountSnapshot","requestKey","payloadHash","createdById","createdAt") VALUES(${bid},'${id}',1,'2027-01-01','${hash}',10000,0,0,0,10000,0,'${cashConfig}','[]','${id}','${hash}','owner','2027-01-02T00:00:00')`;
 const audit = (bid = 1) =>
   `INSERT INTO "FinancialAudit"("businessId",id,action,"targetId","planVersionId",version,"payloadHash","actorId") VALUES(${bid},'${other}','PLAN_CREATE','${id}','${id}',1,'${hash}','owner')`;
 
@@ -97,6 +97,7 @@ test("planning schema validates real dates, money bounds, contribution, confirma
       `UPDATE "FinancialPlanVersion" SET "config"='{}'`,
       `UPDATE "CashPositionReview" SET "withdrawableSatang"=999999`,
       `UPDATE "CashPositionReview" SET "asOfDate"='2027-02-29'`,
+      `UPDATE "CashPositionReview" SET "createdAt"='2026-12-31T00:00:00'`,
       `UPDATE "CashPositionReview" SET "taxReserveSatang"=-1`,
       `UPDATE "CashPositionReview" SET "config"=jsonb_set(config,'{assetsComplete}','false')`,
     ])

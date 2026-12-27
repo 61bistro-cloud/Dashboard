@@ -6,6 +6,7 @@ import {
   cashReviewSchema,
   planContribution,
   calculateFinancialTargets,
+  salesBusinessDate,
   operatingDates,
   calculateUsableCash,
   planWire,
@@ -540,15 +541,56 @@ test("cash validation and save envelopes reject duplicate IDs, hidden fields, in
       .success,
     false
   );
+  const cashEnvelope = {
+    businessId: 1,
+    fiscalMonthId: 10,
+    requestKey: randomUUID(),
+    expectedVersion: 0,
+    asOfDate: "2027-01-01",
+    inputFingerprint: "a".repeat(64),
+    config: cashInput(),
+  };
+  assert.equal(saveCashReviewSchema.safeParse(cashEnvelope).success, true);
   assert.equal(
     saveCashReviewSchema.safeParse({
-      businessId: 1,
-      requestKey: randomUUID(),
-      expectedVersion: 0,
-      asOfDate: "2027-01-01",
+      ...cashEnvelope,
       inputFingerprint: "not-a-fingerprint",
-      config: cashInput(),
     }).success,
     false
   );
+  assert.equal(
+    saveCashReviewSchema.safeParse({
+      ...cashEnvelope,
+      fiscalMonthId: undefined,
+    }).success,
+    false
+  );
+});
+
+test("POS planning keeps the 04:00 business-date boundary while manual dates roll over at Bangkok midnight", () => {
+  const before = new Date("2026-12-31T20:59:59Z"),
+    after = new Date("2026-12-31T21:00:00Z");
+  assert.equal(salesBusinessDate("POS", before), "2026-12-31");
+  assert.equal(salesBusinessDate("POS", after), "2027-01-01");
+  assert.equal(salesBusinessDate("MANUAL", before), "2027-01-01");
+  const plan = financialPlanSchema.parse(planInput());
+  const sales = [{ date: "2027-01-01", netSatang: 10000n }];
+  const first = calculateFinancialTargets(
+    plan,
+    month,
+    sales,
+    before,
+    salesBusinessDate("POS", before)
+  );
+  assert.equal(first.phase, "future");
+  assert.equal(first.actual, 0n);
+  const next = calculateFinancialTargets(
+    plan,
+    month,
+    sales,
+    after,
+    salesBusinessDate("POS", after)
+  );
+  assert.equal(next.phase, "current");
+  assert.equal(next.actual, 10000n);
 });

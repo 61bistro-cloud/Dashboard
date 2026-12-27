@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { ChartNoAxesCombined } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -8,6 +9,7 @@ import { getUi } from "@/lib/i18n/server";
 import { calendarMonthLabel, selectCalendarMonth } from "@/lib/calendar";
 import { PageHeader } from "@/components/page-header";
 import { PLOverview } from "@/components/pl-overview";
+import { FinancialOverviewPanels } from "@/components/financial-overview";
 import { MonthPicker } from "./cost-setup/_components/month-picker";
 
 export default async function DashboardPage({
@@ -72,6 +74,27 @@ export default async function DashboardPage({
         total={data.total}
         yearBE={data.year.yearBE}
         calendarYear={selected.calendarYear}
+        financialSummary={
+          session.user.role === "OWNER" ||
+          session.user.role === "ACCOUNTANT" ? (
+            <Suspense
+              fallback={
+                <div className="rounded-card border border-hairline p-4 text-sm text-muted">
+                  {ui("กำลังคำนวณ...")}
+                </div>
+              }
+            >
+              <FinancialOverviewPanels
+                businessId={business.id}
+                month={{
+                  id: selected.id,
+                  calendarYear: selected.calendarYear,
+                  calendarMonth: selected.calendarMonth,
+                }}
+              />
+            </Suspense>
+          ) : undefined
+        }
         yearLabel={ui("pl.fiscalYear {v0}", {
           v0: uiLocale === "en" ? data.year.yearBE - 543 : data.year.yearBE,
         })}

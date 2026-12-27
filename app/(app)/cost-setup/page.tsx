@@ -1,6 +1,7 @@
 import { calendarMonthLabel, calendarMonthBounds } from "@/lib/calendar";
 import { getRevenueBreakdown } from "@/lib/revenue-data";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { Settings } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -85,6 +86,12 @@ export default async function CostSetupPage({
           {ui("• จำนวนวัน")} {month.daysInMonth} {ui("วัน")}
         </span>
       </div>
+      <Link
+        href={`/financial-plan?month=${month.id}`}
+        className="inline-flex min-h-11 items-center rounded-input border border-hairline px-4 py-2 text-sm"
+      >
+        {ui("finance.planLink")}
+      </Link>
       <CostPlanner
         key={`${business.id}:${month.id}`}
         businessId={business.id}

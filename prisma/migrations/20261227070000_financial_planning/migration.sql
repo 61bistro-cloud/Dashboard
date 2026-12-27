@@ -118,6 +118,7 @@ ALTER TABLE "CashPositionReview" ADD CONSTRAINT "CashPositionReview_values_check
   AND length("createdById") BETWEEN 1 AND 200
   AND "asOfDate" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
   AND "asOfDate" >= '1900-01-01' AND "asOfDate"::date::text = "asOfDate"
+  AND "asOfDate"::date <= ("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Bangkok')::date
   AND "assetsSatang" BETWEEN -6000000000000 AND 6000000000000
   AND "liabilitiesSatang" BETWEEN 0 AND 6000000000000
   AND "taxReserveSatang" BETWEEN 0 AND 9999999999

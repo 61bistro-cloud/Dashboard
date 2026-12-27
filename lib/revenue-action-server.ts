@@ -17,6 +17,8 @@ export const REVENUE_VIEWS = [
   "/closing",
   "/closing-print",
   "/business-advice",
+  "/financial-plan",
+  "/cash-review",
 ];
 export function checkRevenuePassword(password: string) {
   const expected =
@@ -34,7 +36,8 @@ export async function revenueAction<S extends z.ZodType<any>, R>(
     data: z.output<S>,
     actor: string
   ) => Promise<R>,
-  write = true
+  write = true,
+  reportedErrors: readonly string[] = []
 ) {
   try {
     const session = await auth();
@@ -80,14 +83,19 @@ export async function revenueAction<S extends z.ZodType<any>, R>(
     if (write) for (const view of REVENUE_VIEWS) revalidatePath(view);
     return { ok: true as const, value };
   } catch (error) {
-    const e = error as { message?: string; code?: string };
+    const e = (error && typeof error === "object" ? error : {}) as {
+      message?: string;
+      code?: string;
+    };
+    const safeCode = typeof e.message === "string" ? e.message : "";
     const message =
       e.code === "P2034" || e.code === "P2002"
         ? "revenue.errStale"
         : e.code === "P2021"
           ? "revenue.errUnavailable"
-          : e.message?.startsWith("revenue.err")
-            ? e.message
+          : safeCode.startsWith("revenue.err") ||
+              reportedErrors.includes(safeCode)
+            ? safeCode
             : "revenue.errSave";
     return { ok: false as const, message };
   }

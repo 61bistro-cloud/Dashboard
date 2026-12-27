@@ -100,6 +100,7 @@ test("cash history verifies the original account-role snapshot, reserves, source
     id: crypto.randomUUID(),
     version: 1,
     asOfDate: "2027-01-01",
+    createdAt: new Date("2027-01-02T00:00:00Z"),
     inputFingerprint: hash,
     assetsSatang: a.assets,
     liabilitiesSatang: a.liabilities,
@@ -127,4 +128,45 @@ test("cash history verifies the original account-role snapshot, reserves, source
       /finance.errStored|finance.errAccounts/
     );
   assert.equal(row.withdrawableSatang, 80000n);
+});
+
+test("cash availability withholds amounts for an older day, changed inputs, missing review, future period or corrupt projection", async () => {
+  const m = await version(),
+    review = cash(),
+    snapshot = [{ accountId: 10, role: "asset" as const }];
+  const a = finance.calculateReviewedCash(review, snapshot),
+    hash = "a".repeat(64);
+  const row: any = {
+    businessId: 1,
+    id: crypto.randomUUID(),
+    version: 1,
+    asOfDate: "2027-01-01",
+    createdAt: new Date("2027-01-01T10:00:00Z"),
+    inputFingerprint: hash,
+    assetsSatang: a.assets,
+    liabilitiesSatang: a.liabilities,
+    taxReserveSatang: a.taxReserve,
+    workingBufferSatang: a.workingBuffer,
+    withdrawableSatang: a.withdrawable,
+    shortfallSatang: a.shortfall,
+    config: finance.toFinancialWire(review),
+    accountSnapshot: snapshot,
+    payloadHash: m.cashPayloadHash(1, "2027-01-01", hash, review, snapshot),
+  };
+  for (const [record, date, current, reason] of [
+    [row, "2027-01-02", hash, "date"],
+    [row, "2027-01-01", "b".repeat(64), "changed"],
+    [row, "2027-01-01", null, "inputs"],
+    [null, "2027-01-01", hash, "missing"],
+    [row, null, hash, "future"],
+    [{ ...row, withdrawableSatang: 1n }, "2027-01-01", hash, "stored"],
+  ] as const) {
+    const status = m.cashReviewAvailability(record, date, current);
+    assert.equal(status.status, "unavailable");
+    assert.equal(status.reason, reason);
+    assert.ok(!("amount" in status));
+  }
+  const ready = m.cashReviewAvailability(row, "2027-01-01", hash);
+  assert.equal(ready.status, "ready");
+  assert.equal(ready.amount.withdrawable, 80000n);
 });

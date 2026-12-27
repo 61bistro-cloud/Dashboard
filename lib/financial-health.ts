@@ -9,6 +9,27 @@ import { dateInput, moneyInput, satang } from "@/lib/revenue";
 import { accountKind } from "@/lib/bank-account-options";
 
 export const MAX_PLAN_SATANG = 9_999_999_999n;
+export const FINANCIAL_ERROR_CODES = [
+  "finance.errInput",
+  "finance.errAmount",
+  "finance.errRate",
+  "finance.errMenuPrice",
+  "finance.errDuplicate",
+  "finance.errMode",
+  "finance.errLimit",
+  "finance.errMonth",
+  "finance.errDate",
+  "finance.errStored",
+  "finance.errUnknownAccount",
+  "finance.errAccounts",
+  "finance.errDebt",
+  "finance.errAccess",
+  "finance.errOwner",
+  "finance.errRequest",
+  "finance.errStale",
+  "finance.errHistorical",
+  "finance.errClosed",
+] as const;
 export const BUSINESS_TYPES = [
   "RESTAURANT",
   "CAFE",
@@ -129,6 +150,17 @@ export function formatFinancialMoney(value: bigint, locale: "th" | "en") {
   const n = value < 0n ? -value : value;
   return `${value < 0n ? "-" : ""}${(n / 100n).toLocaleString(locale === "th" ? "th-TH" : "en-GB", { numberingSystem: "latn" })}.${String(n % 100n).padStart(2, "0")}`;
 }
+export function financialDateLabel(value: string, locale: "th" | "en") {
+  if (!dateInput.safeParse(value).success) throw Error("finance.errDate");
+  return new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", {
+    timeZone: "Asia/Bangkok",
+    calendar: locale === "th" ? "buddhist" : "gregory",
+    numberingSystem: "latn",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(`${value}T12:00:00Z`));
+}
 export type FinancialWire<T> = T extends bigint
   ? string
   : T extends Date
@@ -209,10 +241,13 @@ export function calculateFinancialTargets(
   plan: FinancialPlan,
   month: CalendarMonth,
   sales: readonly { date: string; netSatang: bigint }[],
-  now = new Date()
+  now = new Date(),
+  businessDate?: string
 ) {
+  if (businessDate !== undefined && !dateInput.safeParse(businessDate).success)
+    throw Error("finance.errDate");
   const bounds = calendarMonthBounds(month),
-    today = todayKey(now);
+    today = businessDate ?? todayKey(now);
   const phase =
     bounds.end < today
       ? ("past" as const)
@@ -291,6 +326,14 @@ export function calculateFinancialTargets(
   };
 }
 
+/** FoodStory sales keep their existing 04:00 cutoff; manual sales use their dated day.
+ * Cash and audit timestamps must continue to use the unshifted Bangkok date. */
+export function salesBusinessDate(source: "POS" | "MANUAL", now = new Date()) {
+  return todayKey(
+    source === "POS" ? new Date(now.getTime() - 4 * 60 * 60 * 1000) : now
+  );
+}
+
 const signedMoneyInput = z
   .union([z.string(), z.number()])
   .transform((v, ctx) => {
@@ -350,6 +393,7 @@ export type CashReviewInput = z.input<typeof cashReviewSchema>;
 export const saveCashReviewSchema = z
   .object({
     businessId: z.number().int().positive(),
+    fiscalMonthId: z.number().int().positive(),
     requestKey: z.string().uuid(),
     expectedVersion: z.number().int().min(0),
     asOfDate: dateInput,

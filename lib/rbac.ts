@@ -106,6 +106,12 @@ export function canAccess(
   systemAdmin = false
 ): boolean {
   if (
+    ["/financial-plan", "/cash-review"].some(
+      (path) => pathname === path || pathname.startsWith(path + "/")
+    )
+  )
+    return role === "OWNER" || role === "ACCOUNTANT";
+  if (
     pathname === "/documents/settings" ||
     pathname.startsWith("/documents/settings/")
   )

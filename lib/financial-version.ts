@@ -13,7 +13,7 @@ import {
   type FinancialPlan,
   type CashReview,
 } from "@/lib/financial-health";
-import { dateInput } from "@/lib/revenue";
+import { dateInput, bankDate } from "@/lib/revenue";
 
 export function financialHash(value: unknown) {
   return createHash("sha256")
@@ -81,6 +81,9 @@ export function decodeCashReview(row: CashPositionReview) {
     !parsed.success ||
     !snapshot.success ||
     !dateInput.safeParse(row.asOfDate).success ||
+    !(row.createdAt instanceof Date) ||
+    !Number.isFinite(row.createdAt.getTime()) ||
+    row.asOfDate > bankDate(row.createdAt) ||
     !/^[a-f0-9]{64}$/.test(row.inputFingerprint)
   )
     throw Error("finance.errStored");
@@ -109,4 +112,40 @@ export function decodeCashReview(row: CashPositionReview) {
   )
     throw Error("finance.errStored");
   return { review, accountSnapshot: snapshot.data, amount };
+}
+
+/** An older review is historical evidence, never today's available cash. */
+export function cashReviewAvailability(
+  row: CashPositionReview | null,
+  requiredAsOfDate: string | null,
+  currentFingerprint: string | null
+) {
+  if (requiredAsOfDate === null)
+    return { status: "unavailable" as const, reason: "future" as const };
+  if (!row)
+    return { status: "unavailable" as const, reason: "missing" as const };
+  let decoded: ReturnType<typeof decodeCashReview>;
+  try {
+    decoded = decodeCashReview(row);
+  } catch {
+    return { status: "unavailable" as const, reason: "stored" as const };
+  }
+  if (row.asOfDate !== requiredAsOfDate)
+    return {
+      status: "unavailable" as const,
+      reason: "date" as const,
+      reviewedDate: row.asOfDate,
+    };
+  if (currentFingerprint === null)
+    return { status: "unavailable" as const, reason: "inputs" as const };
+  if (row.inputFingerprint !== currentFingerprint)
+    return { status: "unavailable" as const, reason: "changed" as const };
+  return {
+    status: "ready" as const,
+    id: row.id,
+    version: row.version,
+    asOfDate: row.asOfDate,
+    reviewedAt: row.createdAt.toISOString(),
+    amount: decoded.amount,
+  };
 }

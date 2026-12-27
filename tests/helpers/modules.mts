@@ -3,6 +3,7 @@ import ts from "typescript";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as jsx from "react/jsx-runtime";
+import * as react from "react";
 export async function loadModules(
   entry: string,
   deps: Record<string, any>,
@@ -20,6 +21,7 @@ export async function loadModules(
     Date,
     TextDecoder,
     TextEncoder,
+    crypto: globalThis.crypto,
     process: { env: {} },
     ...globals,
   });
@@ -31,7 +33,7 @@ export async function loadModules(
         ? jsx
         : name === "server-only"
           ? {}
-          : deps[name];
+          : (deps[name] ?? (name === "react" ? react : undefined));
     if (exports) {
       const m = new vm.SyntheticModule(
         Object.keys(exports),

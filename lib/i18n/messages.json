@@ -6392,5 +6392,693 @@
   "pl.calendarReport": {
     "th": "รายงาน ม.ค.–ธ.ค.",
     "en": "Jan–Dec report"
+  },
+  "finance.planTitle": {
+    "th": "แผนขายและจุดคุ้มทุน",
+    "en": "Sales plan & break-even"
+  },
+  "finance.cashTitle": {
+    "th": "ตรวจเงินสดและเงินกันไว้",
+    "en": "Cash & reserves"
+  },
+  "finance.selectBusiness": {
+    "th": "เลือกร้านก่อนเริ่มใช้งาน",
+    "en": "Select a business to continue."
+  },
+  "finance.notReady": {
+    "th": "ส่วนนี้ยังไม่พร้อมใช้งานสำหรับร้านนี้ กรุณาติดต่อผู้ดูแล",
+    "en": "This feature is not ready for this business. Contact your administrator."
+  },
+  "finance.actualCostsLink": {
+    "th": "เปิดต้นทุนจริง",
+    "en": "Open actual costs"
+  },
+  "finance.bankLink": {
+    "th": "เปิดบัญชีและกระทบยอด",
+    "en": "Open bank & reconciliation"
+  },
+  "finance.fixedStarter": {
+    "th": "ค่าใช้จ่ายคงที่",
+    "en": "Fixed expenses"
+  },
+  "finance.variableStarter": {
+    "th": "ต้นทุนผันแปร",
+    "en": "Variable costs"
+  },
+  "finance.effectiveMonth": {
+    "th": "เดือนที่ใช้แผน",
+    "en": "Effective month"
+  },
+  "finance.businessType": {
+    "th": "ประเภทธุรกิจ",
+    "en": "Business type"
+  },
+  "finance.type.RESTAURANT": {
+    "th": "ร้านอาหาร",
+    "en": "Restaurant"
+  },
+  "finance.type.CAFE": {
+    "th": "คาเฟ่",
+    "en": "Café"
+  },
+  "finance.type.RETAIL": {
+    "th": "ค้าปลีก",
+    "en": "Retail"
+  },
+  "finance.type.SERVICE": {
+    "th": "บริการ",
+    "en": "Services"
+  },
+  "finance.type.OTHER": {
+    "th": "อื่น ๆ",
+    "en": "Other"
+  },
+  "finance.addPresets": {
+    "th": "ใช้รายการเริ่มต้น",
+    "en": "Use starter items"
+  },
+  "finance.planDoesNotPost": {
+    "th": "แผนนี้ใช้ตั้งเป้าขาย ต้นทุนจริงสำหรับกำไรขาดทุนบันทึกในสรุปต้นทุน",
+    "en": "Use this plan for sales targets. Record actual P&L expenses in Cost Setup."
+  },
+  "finance.fixedCosts": {
+    "th": "ต้นทุนคงที่ต่อเดือน",
+    "en": "Monthly fixed costs"
+  },
+  "finance.variableCosts": {
+    "th": "ต้นทุนผันแปร",
+    "en": "Variable costs"
+  },
+  "finance.addItem": {
+    "th": "เพิ่มรายการ",
+    "en": "Add item"
+  },
+  "finance.removeItem": {
+    "th": "นำออกจากร่าง",
+    "en": "Remove from draft"
+  },
+  "finance.itemName": {
+    "th": "ชื่อรายการ",
+    "en": "Item name"
+  },
+  "finance.group": {
+    "th": "หมวด",
+    "en": "Category"
+  },
+  "finance.monthlyAmount": {
+    "th": "ยอดต่อเดือน (บาท)",
+    "en": "Monthly amount (THB)"
+  },
+  "finance.amount": {
+    "th": "จำนวนเงิน (บาท)",
+    "en": "Amount (THB)"
+  },
+  "finance.percent": {
+    "th": "เฉลี่ยต่อยอดขายรวม (%)",
+    "en": "Average share of total sales (%)"
+  },
+  "finance.costMode": {
+    "th": "วิธีวางแผนต้นทุนผันแปร",
+    "en": "Variable cost method"
+  },
+  "finance.percentMode": {
+    "th": "คิดเป็นเปอร์เซ็นต์ของยอดขาย",
+    "en": "Percentage of sales"
+  },
+  "finance.menuMode": {
+    "th": "คิดจากสินค้า / เมนู",
+    "en": "Product / menu costs"
+  },
+  "finance.menuCosts": {
+    "th": "ต้นทุนต่อสินค้า / เมนู",
+    "en": "Product / menu costs"
+  },
+  "finance.addMenu": {
+    "th": "เพิ่มสินค้า / เมนู",
+    "en": "Add product / menu"
+  },
+  "finance.menuName": {
+    "th": "ชื่อสินค้า / เมนู",
+    "en": "Product / menu name"
+  },
+  "finance.netUnitPrice": {
+    "th": "ราคาขายสุทธิต่อหน่วย (บาท)",
+    "en": "Net selling price per unit (THB)"
+  },
+  "finance.unitCost": {
+    "th": "ต้นทุนผันแปรต่อหน่วย (บาท)",
+    "en": "Variable cost per unit (THB)"
+  },
+  "finance.units": {
+    "th": "จำนวนหน่วยขายในแผน",
+    "en": "Planned units sold"
+  },
+  "finance.additionalRates": {
+    "th": "อัตราเพิ่มเติมที่ยังไม่รวมต่อหน่วย",
+    "en": "Additional rates outside unit costs"
+  },
+  "finance.menuHelp": {
+    "th": "ใช้ราคาสุทธิแบบเดียวกับกำไรขาดทุน และนับต้นทุนต่อหน่วยแยกจากอัตราเพิ่มเติมให้ครบ",
+    "en": "Use the same net sales basis as P&L. Keep unit costs and additional rates distinct."
+  },
+  "finance.clearMenus": {
+    "th": "เปลี่ยนเป็นแบบเปอร์เซ็นต์และนำรายการเมนูออกจากร่างนี้หรือไม่?",
+    "en": "Switch to percentages and remove menu items from this draft?"
+  },
+  "finance.leaveDraft": {
+    "th": "ร่างนี้ยังไม่ได้บันทึก ต้องการเปลี่ยนเดือนหรือไม่?",
+    "en": "This draft is unsaved. Change the month?"
+  },
+  "finance.daysAndGoal": {
+    "th": "วันเปิดร้านและเป้ากำไร",
+    "en": "Operating days & profit goal"
+  },
+  "finance.openWeekdays": {
+    "th": "วันเปิดร้านประจำสัปดาห์",
+    "en": "Regular operating days"
+  },
+  "finance.exceptions": {
+    "th": "วันหยุดและวันเปิดพิเศษ",
+    "en": "Closures & extra openings"
+  },
+  "finance.closedDates": {
+    "th": "วันหยุดพิเศษ",
+    "en": "Extra closures"
+  },
+  "finance.extraOpenDates": {
+    "th": "วันเปิดพิเศษ",
+    "en": "Extra openings"
+  },
+  "finance.dateLinesHelp": {
+    "th": "ใส่วันที่ ค.ศ. รูปแบบ YYYY-MM-DD บรรทัดละวัน",
+    "en": "Enter Gregorian dates as YYYY-MM-DD, one date per line."
+  },
+  "finance.profitGoal": {
+    "th": "เป้ากำไรต่อเดือน (บาท)",
+    "en": "Monthly profit goal (THB)"
+  },
+  "finance.preview": {
+    "th": "ประมาณการจากร่าง",
+    "en": "Draft estimate"
+  },
+  "finance.monthlyBep": {
+    "th": "ยอดคุ้มทุนต่อเดือน (บาท)",
+    "en": "Monthly break-even sales (THB)"
+  },
+  "finance.dailyBep": {
+    "th": "ยอดคุ้มทุนต่อวันเปิดร้าน (บาท)",
+    "en": "Break-even per operating day (THB)"
+  },
+  "finance.monthlyTarget": {
+    "th": "เป้ายอดขายต่อเดือน (บาท)",
+    "en": "Monthly sales target (THB)"
+  },
+  "finance.dailyTarget": {
+    "th": "เป้ายอดขายต่อวันเปิดร้าน (บาท)",
+    "en": "Sales target per operating day (THB)"
+  },
+  "finance.completeInputs": {
+    "th": "กรอกตัวเลขและวันเปิดร้านให้ครบเพื่อดูประมาณการ",
+    "en": "Complete amounts and operating days to see the estimate."
+  },
+  "finance.openDayCount {v0}": {
+    "th": "แผนนี้มีวันเปิดร้าน {v0} วัน",
+    "en": "This plan has {v0} operating days."
+  },
+  "finance.noOpenDays": {
+    "th": "เดือนนี้ไม่มีวันเปิดร้านตามแผน กรุณาตรวจวันหยุด",
+    "en": "No operating days are planned for this month. Check the calendar."
+  },
+  "finance.nonPositiveContribution": {
+    "th": "ต้นทุนผันแปรเท่ากับหรือสูงกว่ายอดขาย จึงยังหาเป้าคุ้มทุนไม่ได้",
+    "en": "Variable costs meet or exceed sales, so a break-even target is unavailable."
+  },
+  "finance.confirmHistorical": {
+    "th": "ยืนยันใช้แผนตั้งแต่ต้นเดือนที่เลือก และเก็บเวอร์ชันเดิมไว้",
+    "en": "Apply this plan from the selected month start and retain previous versions."
+  },
+  "finance.ownerHistoricalOnly": {
+    "th": "การใช้แผนกับเดือนที่เริ่มแล้ว ต้องให้เจ้าของร้านยืนยัน",
+    "en": "An owner must confirm a plan for a month that has already started."
+  },
+  "finance.confirmCosts": {
+    "th": "ตรวจต้นทุน สัดส่วน วันเปิดร้าน และเป้ากำไรครบแล้ว",
+    "en": "I have checked costs, proportions, operating days and the profit goal."
+  },
+  "finance.savePlan": {
+    "th": "บันทึกแผนเป็นเวอร์ชันใหม่",
+    "en": "Save a new plan version"
+  },
+  "finance.savedPlan": {
+    "th": "บันทึกแผนแล้ว",
+    "en": "Plan saved."
+  },
+  "finance.planHelpTitle": {
+    "th": "ตั้งแผนอย่างไร",
+    "en": "How to plan"
+  },
+  "finance.planHelp": {
+    "th": "กรอกต้นทุนคงที่เป็นยอดต่อเดือน และต้นทุนผันแปรเป็นอัตราเฉลี่ยของยอดขายสุทธิทั้งร้าน เช่น GP 30% ของยอดเดลิเวอรีที่มีสัดส่วน 20% เท่ากับ 6% ของยอดขายรวม เป้านี้เป็นประมาณการจากตัวเลขที่คุณยืนยัน",
+    "en": "Enter monthly fixed costs and variable rates averaged across total net sales. For example, a 30% delivery fee on a 20% delivery sales share equals 6% of total sales. Targets are estimates based on the figures you confirm."
+  },
+  "finance.usingVersion {v0}": {
+    "th": "ใช้แผนเวอร์ชัน {v0} เป็นจุดเริ่มต้น",
+    "en": "Starting from plan version {v0}"
+  },
+  "finance.version {v0}": {
+    "th": "เวอร์ชัน {v0}",
+    "en": "Version {v0}"
+  },
+  "finance.planHistory": {
+    "th": "เวอร์ชันแผนล่าสุด",
+    "en": "Recent plan versions"
+  },
+  "finance.cashHistory": {
+    "th": "ประวัติตรวจเงินสดของเดือนนี้",
+    "en": "Cash review history for this month"
+  },
+  "finance.noHistory": {
+    "th": "ยังไม่มีประวัติ",
+    "en": "No history yet."
+  },
+  "finance.recordedAt {v0}": {
+    "th": "บันทึกเมื่อ {v0}",
+    "en": "Recorded {v0}"
+  },
+  "finance.menuHistory {v0} {v1} {v2}": {
+    "th": "ราคาสุทธิ {v0} · ต้นทุน {v1} · จำนวน {v2}",
+    "en": "Net price {v0} · cost {v1} · units {v2}"
+  },
+  "finance.presetRent": {
+    "th": "ค่าเช่า",
+    "en": "Rent"
+  },
+  "finance.presetLabor": {
+    "th": "เงินเดือนประจำ",
+    "en": "Regular payroll"
+  },
+  "finance.presetUtilities": {
+    "th": "น้ำ ไฟ และสาธารณูปโภค",
+    "en": "Utilities"
+  },
+  "finance.presetSoftware": {
+    "th": "ซอฟต์แวร์และระบบ",
+    "en": "Software & systems"
+  },
+  "finance.presetBeverages": {
+    "th": "วัตถุดิบเครื่องดื่ม",
+    "en": "Beverage ingredients"
+  },
+  "finance.presetGoods": {
+    "th": "ต้นทุนสินค้า",
+    "en": "Cost of goods"
+  },
+  "finance.presetMaterials": {
+    "th": "วัตถุดิบและวัสดุ",
+    "en": "Materials & supplies"
+  },
+  "finance.presetFees": {
+    "th": "ค่าธรรมเนียมเฉลี่ย",
+    "en": "Average payment/platform fees"
+  },
+  "finance.reviewMonth": {
+    "th": "เดือนที่ตรวจยอด",
+    "en": "Review month"
+  },
+  "finance.cashAsOf {v0}": {
+    "th": "ตรวจยอด ณ วันที่ {v0}",
+    "en": "Review balances as of {v0}"
+  },
+  "finance.cashBasis": {
+    "th": "ใช้ยอดคงเหลือจริงตามวันที่ตรวจ และกันเงินสำหรับภาระที่ต้องจ่าย",
+    "en": "Use actual balances for the review date and reserve funds for obligations."
+  },
+  "finance.verifiedBalances": {
+    "th": "ยอดเงินและหนี้บัตรที่ตรวจแล้ว",
+    "en": "Checked balances & card debt"
+  },
+  "finance.bankBalance": {
+    "th": "ยอดเงินฝากคงเหลือ (บาท)",
+    "en": "Bank balance (THB)"
+  },
+  "finance.cardDebt": {
+    "th": "ยอดหนี้บัตรค้างชำระ (บาท)",
+    "en": "Outstanding card debt (THB)"
+  },
+  "finance.sourceDate {v0}": {
+    "th": "ยอดล่าสุดในรายการเดินบัญชี: {v0}",
+    "en": "Latest recorded statement balance: {v0}"
+  },
+  "finance.noStatementBalance": {
+    "th": "ยังไม่มียอดคงเหลือจากสเตทเมนท์ให้เทียบ",
+    "en": "No statement balance is available to compare."
+  },
+  "finance.useStatementBalance": {
+    "th": "ใช้ยอดนี้เป็นร่าง",
+    "en": "Use this balance in the draft"
+  },
+  "finance.physicalCash": {
+    "th": "เงินสดหน้าร้านรวมทุกจุด (บาท)",
+    "en": "Total physical cash (THB)"
+  },
+  "finance.cashOnlyHelp": {
+    "th": "หากใช้เงินสดอย่างเดียว ให้ใส่ยอดที่นับได้จริง รวมทั้งกรณียอดเป็นศูนย์",
+    "en": "For a cash-only business, enter the amount actually counted, including an explicit zero."
+  },
+  "finance.obligations": {
+    "th": "ภาระค้างจ่ายที่ต้องกันเงิน",
+    "en": "Funds for outstanding obligations"
+  },
+  "finance.obligationsHelp": {
+    "th": "รวมยอดที่ต้องกันสำหรับผู้จำหน่าย พนักงาน ค่าเช่า หรือเงินกู้ โดยแยกจากหนี้บัตรด้านบน",
+    "en": "Include reserves for suppliers, staff, rent or loans, separately from card debt above."
+  },
+  "finance.obligation.SUPPLIER": {
+    "th": "ผู้จำหน่าย",
+    "en": "Suppliers"
+  },
+  "finance.obligation.WAGES": {
+    "th": "พนักงาน",
+    "en": "Staff"
+  },
+  "finance.obligation.RENT": {
+    "th": "ค่าเช่า",
+    "en": "Rent"
+  },
+  "finance.obligation.LOAN": {
+    "th": "เงินกู้",
+    "en": "Loans"
+  },
+  "finance.obligation.OTHER": {
+    "th": "อื่น ๆ",
+    "en": "Other"
+  },
+  "finance.taxReserve": {
+    "th": "เงินกันภาษี (บาท)",
+    "en": "Tax reserve (THB)"
+  },
+  "finance.workingBuffer": {
+    "th": "เงินหมุนเวียนที่กันไว้ (บาท)",
+    "en": "Working-capital buffer (THB)"
+  },
+  "finance.cashPreview": {
+    "th": "เงินเหลือหลังกันยอด — ร่างก่อนยืนยัน",
+    "en": "Surplus after reserves — draft"
+  },
+  "finance.assetsTotal": {
+    "th": "เงินฝากและเงินสดรวม",
+    "en": "Bank & physical cash"
+  },
+  "finance.liabilitiesTotal": {
+    "th": "หนี้และภาระที่กันไว้",
+    "en": "Debt & reserved obligations"
+  },
+  "finance.ownerSurplus": {
+    "th": "เงินเหลือหลังกันยอด",
+    "en": "Surplus after reserves"
+  },
+  "finance.shortfall {v0}": {
+    "th": "ยังขาดเงินจากยอดที่กันไว้ {v0} บาท",
+    "en": "Reserved funds exceed balances by THB {v0}."
+  },
+  "finance.confirmAssets": {
+    "th": "ตรวจยอดเงินฝาก หนี้บัตร และเงินสดครบทุกบัญชีของร้านแล้ว",
+    "en": "I checked all business bank balances, card debt and physical cash."
+  },
+  "finance.confirmLiabilities": {
+    "th": "ตรวจภาระค้างจ่าย ภาษี และเงินหมุนเวียนที่ต้องกันไว้ครบแล้ว",
+    "en": "I checked outstanding obligations, tax and the working-capital buffer."
+  },
+  "finance.confirmCoverage": {
+    "th": "ตรวจรายการธนาคารและยอดเงินสดครบถึงวันที่แสดงแล้ว",
+    "en": "I checked bank records and counted cash through the displayed date."
+  },
+  "finance.saveCash": {
+    "th": "ยืนยันและบันทึกการตรวจ",
+    "en": "Confirm & save review"
+  },
+  "finance.savedCash": {
+    "th": "บันทึกการตรวจเงินสดแล้ว",
+    "en": "Cash review saved."
+  },
+  "finance.cashHelpTitle": {
+    "th": "ยอดนี้คำนวณอย่างไร",
+    "en": "How this balance is calculated"
+  },
+  "finance.cashHelp": {
+    "th": "ใช้เงินฝากและเงินสดที่เจ้าของตรวจยืนยัน หักหนี้ ภาระค้างจ่าย ภาษี และเงินหมุนเวียนที่กันไว้ ยอดขายและกำไรแสดงแยกตามวันที่ขาย จึงต้องตรวจเงินสดอีกครั้งเมื่อรายการต้นทางเปลี่ยน",
+    "en": "Use owner-confirmed bank and cash balances, less debts, obligations, tax and working-capital reserves. Sales and profit follow sale dates, so cash needs another review when source records change."
+  },
+  "finance.previousCash {v0}": {
+    "th": "ยอดที่นำมาเริ่มร่างมาจากการตรวจวันที่ {v0}",
+    "en": "Draft starts from the review dated {v0}."
+  },
+  "finance.cashFuture": {
+    "th": "ตรวจเงินสดได้ถึงวันที่ปัจจุบัน กรุณาเลือกเดือนที่ผ่านมา หรือเดือนนี้",
+    "en": "Cash reviews are available through today. Choose a past or current month."
+  },
+  "finance.cashInputsError": {
+    "th": "ยังตรวจยอดเงินสดไม่ได้ กรุณาตรวจรายการต้นทางหรือติดต่อผู้ดูแล",
+    "en": "Cash inputs could not be verified. Check source records or contact your administrator."
+  },
+  "finance.cashOwnerOnly": {
+    "th": "ให้เจ้าของร้านยืนยันการตรวจยอดเงินสด",
+    "en": "An owner must confirm the cash review."
+  },
+  "finance.errInput": {
+    "th": "กรุณาตรวจข้อมูลที่กรอก",
+    "en": "Check the entered values."
+  },
+  "finance.errAmount": {
+    "th": "กรอกจำนวนเงินไม่เกินสองทศนิยม",
+    "en": "Enter an amount with up to two decimal places."
+  },
+  "finance.errRate": {
+    "th": "ตรวจอัตราต้นทุนให้รวมไม่เกิน 100%",
+    "en": "Check that the combined cost rates do not exceed 100%."
+  },
+  "finance.errMenuPrice": {
+    "th": "ราคาขายต่อหน่วยต้องมากกว่าศูนย์",
+    "en": "Net unit price must be greater than zero."
+  },
+  "finance.errDuplicate": {
+    "th": "มีรายการหรือวันที่ซ้ำ กรุณาตรวจร่างอีกครั้ง",
+    "en": "Some items or dates are duplicated. Check the draft."
+  },
+  "finance.errMode": {
+    "th": "ตรวจวิธีคำนวณและรายการเมนู",
+    "en": "Check the cost method and menu items."
+  },
+  "finance.errLimit": {
+    "th": "ชุดข้อมูลนี้เกินขีดจำกัดการตรวจ กรุณาติดต่อผู้ดูแล",
+    "en": "This data set exceeds the review limit. Contact your administrator."
+  },
+  "finance.errMonth": {
+    "th": "ไม่พบช่วงเดือนที่ตรงกับวันที่ กรุณาเลือกเดือนใหม่",
+    "en": "The date does not match a configured month. Select the month again."
+  },
+  "finance.errDate": {
+    "th": "ตรวจวันที่ให้ถูกต้อง และใช้วันที่ตรวจเงินสดไม่เกินวันนี้",
+    "en": "Check the date. A cash review cannot be in the future."
+  },
+  "finance.errStored": {
+    "th": "ข้อมูลชุดเดิมไม่ผ่านการตรวจสอบ กรุณาตรวจประวัติหรือติดต่อผู้ดูแล",
+    "en": "The stored record could not be verified. Check its history or contact your administrator."
+  },
+  "finance.errUnknownAccount": {
+    "th": "มีบัญชีที่ยังระบุประเภทไม่ได้ กรุณาตรวจในหน้าบัญชีและกระทบยอด",
+    "en": "Some account types are unknown. Check them in Bank & Reconciliation."
+  },
+  "finance.errAccounts": {
+    "th": "บัญชีเปลี่ยนไปแล้ว กรุณาตรวจยอดทุกบัญชีอีกครั้ง",
+    "en": "Accounts have changed. Check all balances again."
+  },
+  "finance.errDebt": {
+    "th": "ยอดหนี้บัตรต้องไม่ติดลบ",
+    "en": "Card debt cannot be negative."
+  },
+  "finance.errAccess": {
+    "th": "ไม่มีสิทธิ์ทำรายการนี้",
+    "en": "You do not have permission for this action."
+  },
+  "finance.errOwner": {
+    "th": "การใช้แผนย้อนหลังต้องยืนยันโดยเจ้าของร้าน",
+    "en": "Only an owner can confirm a retrospective plan."
+  },
+  "finance.errRequest": {
+    "th": "คำขอเดิมถูกบันทึกแล้ว เปิดข้อมูลล่าสุดก่อนบันทึกชุดใหม่",
+    "en": "The earlier request was saved. Review the latest data before saving new changes."
+  },
+  "finance.errStale": {
+    "th": "ข้อมูลเปลี่ยนไปแล้ว ตรวจยอดล่าสุดและยืนยันอีกครั้ง",
+    "en": "Data has changed. Check the latest figures and confirm again."
+  },
+  "finance.errHistorical": {
+    "th": "ยืนยันการใช้แผนกับเดือนที่เริ่มแล้ว ก่อนบันทึก",
+    "en": "Confirm the already-started effective month before saving."
+  },
+  "finance.errClosed": {
+    "th": "ช่วงแผนนี้มีเดือนที่ปิดบัญชีแล้ว กรุณาเลือกเดือนที่ยังเปิดอยู่",
+    "en": "This plan affects a closed month. Choose an open period."
+  },
+  "finance.targetsTitle": {
+    "th": "เป้าขายตามแผน",
+    "en": "Planned sales targets"
+  },
+  "finance.planLink": {
+    "th": "ตั้งค่า / แก้ไขแผน",
+    "en": "Set up / edit plan"
+  },
+  "finance.noPlan": {
+    "th": "ยังไม่มีแผนต้นทุนสำหรับเดือนนี้",
+    "en": "No cost plan is available for this month."
+  },
+  "finance.salesRecorded": {
+    "th": "ยอดขายเดือนนี้ที่บันทึก",
+    "en": "Recorded monthly sales"
+  },
+  "finance.daySales {v0}": {
+    "th": "ยอดวันขาย {v0}",
+    "en": "Sales for {v0}"
+  },
+  "finance.gapAbove": {
+    "th": "เกินเป้าวันขาย",
+    "en": "Above the day's target"
+  },
+  "finance.gapBelow": {
+    "th": "เหลือถึงเป้าวันขาย",
+    "en": "Remaining to the day's target"
+  },
+  "finance.remainingTarget {v0} {v1}": {
+    "th": "เป้าเฉลี่ยวันเปิดที่เหลือ {v0} บาท · เหลือ {v1} วัน",
+    "en": "Remaining average target THB {v0} · {v1} operating days left"
+  },
+  "finance.futurePlan": {
+    "th": "เป้าของเดือนที่กำลังจะมาถึง เริ่มนับยอดเมื่อถึงวันขาย",
+    "en": "Upcoming-month targets; actual progress starts with its trading days."
+  },
+  "finance.unplannedSales": {
+    "th": "มีการขายในวันที่ตั้งให้หยุด กรุณาตรวจวันเปิดร้าน",
+    "en": "Sales were recorded on a planned closure. Check operating dates."
+  },
+  "finance.reservesDetails": {
+    "th": "ดูยอดเงินและเงินกันไว้",
+    "en": "View balances & reserves"
+  },
+  "finance.reviewCash": {
+    "th": "ตรวจ / อัปเดตเงินสด",
+    "en": "Review / update cash"
+  },
+  "finance.cashHistoryLink": {
+    "th": "ดูผลตรวจเงินสด",
+    "en": "View cash reviews"
+  },
+  "finance.cashStatus.future": {
+    "th": "ยังไม่ถึงเดือนนี้ จึงยังไม่ประมาณเงินสดล่วงหน้า",
+    "en": "This is a future period; cash balances are not forecast."
+  },
+  "finance.cashStatus.missing": {
+    "th": "ยังไม่มีการยืนยันยอดเงินสดของเดือนนี้",
+    "en": "No confirmed cash review is available for this month."
+  },
+  "finance.cashStatus.date": {
+    "th": "ผลตรวจเดิมยังไม่ถึงวันที่ต้องใช้ กรุณาตรวจยอดใหม่",
+    "en": "The previous review does not cover the required date. Review balances again."
+  },
+  "finance.cashStatus.changed": {
+    "th": "ข้อมูลต้นทางเปลี่ยนหลังตรวจ กรุณายืนยันยอดอีกครั้ง",
+    "en": "Source records changed after the review. Confirm balances again."
+  },
+  "finance.cashStatus.inputs": {
+    "th": "ยังตรวจข้อมูลต้นทางไม่ได้",
+    "en": "Source inputs could not be verified."
+  },
+  "finance.cashStatus.stored": {
+    "th": "ผลตรวจเดิมมีข้อมูลที่ต้องตรวจสอบ",
+    "en": "The stored cash review needs verification."
+  },
+  "กำลังคำนวณ...": {
+    "th": "กำลังคำนวณ...",
+    "en": "Calculating..."
+  },
+  "finance.importTitle": {
+    "th": "นำเข้าแผนต้นทุน",
+    "en": "Import a cost plan"
+  },
+  "finance.importHelp": {
+    "th": "ใช้ไฟล์ CSV หรือ XLSX หนึ่งชีต ขนาดไม่เกิน 2 MB ตามแบบฟอร์ม กรอกยอดหรืออัตราให้ครบ (ใส่ 0 หากไม่มี) อัตราต้องเป็นสัดส่วนต่อยอดขายทั้งร้าน ตรวจรายการก่อนแทนที่ฉบับร่าง แล้วกดบันทึกแผนอีกครั้ง",
+    "en": "Use one CSV or XLSX sheet up to 2 MB with the template columns. Enter every amount or rate explicitly (0 if none). Rates apply to total shop sales. Review the rows before replacing your draft, then save the plan."
+  },
+  "finance.importTemplate": {
+    "th": "ดาวน์โหลดแบบฟอร์ม CSV",
+    "en": "Download CSV template"
+  },
+  "finance.importFile": {
+    "th": "ไฟล์แผนต้นทุน",
+    "en": "Cost plan file"
+  },
+  "finance.importPreview": {
+    "th": "ตรวจไฟล์ก่อนนำเข้า",
+    "en": "Preview file"
+  },
+  "finance.importCount {v0}": {
+    "th": "พบ {v0} รายการ · ยังไม่ได้บันทึก",
+    "en": "{v0} rows found · not saved yet"
+  },
+  "finance.importReplace": {
+    "th": "แทนที่รายการคงที่ เปอร์เซ็นต์ และเมนูในฉบับร่างด้วยรายการจากไฟล์? วันเปิดร้านและเป้ากำไรจะคงเดิม",
+    "en": "Replace fixed, percentage and menu rows in this draft with the imported rows? Operating days and profit goal stay as entered."
+  },
+  "finance.importApply": {
+    "th": "ใช้รายการนี้ในฉบับร่าง",
+    "en": "Use these rows in the draft"
+  },
+  "finance.importSize": {
+    "th": "เลือกไฟล์ขนาดไม่เกิน 2 MB",
+    "en": "Choose a file up to 2 MB."
+  },
+  "finance.importFormat": {
+    "th": "อ่านไฟล์ไม่ได้ กรุณาใช้ CSV หรือ XLSX ตามแบบฟอร์ม",
+    "en": "Could not read the file. Use a CSV or XLSX based on the template."
+  },
+  "finance.importSheets": {
+    "th": "กรุณาใช้ไฟล์ที่มีหนึ่งชีตเท่านั้น",
+    "en": "Use a workbook with exactly one sheet."
+  },
+  "finance.importLimit": {
+    "th": "ไฟล์มีรายการมากเกินไป จำกัดรายการคงที่ 200 เปอร์เซ็นต์ 100 และเมนู 200 รายการ",
+    "en": "Too many rows. Limits: 200 fixed costs, 100 rates and 200 menu items."
+  },
+  "finance.importHeader": {
+    "th": "ไม่พบหัวตารางที่ครบตามแบบฟอร์ม",
+    "en": "The required template column headers were not found."
+  },
+  "finance.importRow": {
+    "th": "ข้อมูลแถวนี้ไม่ครบหรือมีรูปแบบไม่ถูกต้อง ใช้ค่าตัวเลขโดยตรงแทนสูตร และเว้นคอลัมน์ที่ไม่เกี่ยวข้อง",
+    "en": "This row has missing or invalid fields. Use numbers instead of formulas and leave unrelated columns empty."
+  },
+  "finance.importDuplicate": {
+    "th": "พบชื่อรายการซ้ำในประเภทและหมวดเดียวกัน กรุณาตรวจไฟล์",
+    "en": "Duplicate item name in the same type and group. Please check the file."
+  },
+  "finance.importEmpty": {
+    "th": "ไม่พบรายการในไฟล์",
+    "en": "No data rows found."
+  },
+  "finance.importTotals": {
+    "th": "ยอดรวมหรืออัตราเกินขอบเขตที่รองรับ กรุณาตรวจไฟล์",
+    "en": "Combined amounts or rates exceed the supported limits. Please check the file."
+  },
+  "finance.importRowNumber {v0}": {
+    "th": "แถว {v0}",
+    "en": "Row {v0}"
+  },
+  "finance.cashConfirmedAsOf {v0}": {
+    "th": "เจ้าของยืนยัน ณ {v0} · บาท",
+    "en": "Owner-confirmed as of {v0} · THB"
+  },
+  "finance.salesUnavailable": {
+    "th": "ยังคำนวณเป้าจากยอดขายไม่ได้ กรุณาตรวจข้อมูลยอดขายก่อน",
+    "en": "Targets cannot be calculated from the recorded sales. Please review sales data."
   }
 }
