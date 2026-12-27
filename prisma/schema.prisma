@@ -37,37 +37,43 @@ model Business {
   lineChannelSecret String?
   lineChannelToken  String?
 
-  users                UserBusiness[]
-  employees            Employee[]
-  suppliers            Supplier[]
-  fixedCostCategories  FixedCostCategory[]
-  bankAccounts         BankAccount[]
-  txCategories         TransactionCategory[]
-  payrolls             EmployeePayroll[]
-  payrollExtras        PayrollExtra[]
-  purchases            SupplierPurchase[]
-  fixedCosts           FixedCost[]
-  revenueOverrides     MonthlyRevenueOverride[]
-  posBills             PosBill[]
-  posBatches           PosImportBatch[]
-  accountOpenings      AccountOpening[]
-  bankTransactions     BankTransaction[]
-  closings             MonthlyClosing[]
-  driveFiles           DriveFile[]
-  reconItems           ReconItem[]
-  reconEntries         ReconEntry[]
-  revenueSourceRules   RevenueSourceRule[]
-  manualSales          ManualSale[]
-  revenueReceipts      RevenueReceipt[]
-  lineInboxConnection  LineInboxConnection?
-  financialPlans       FinancialPlanVersion[]
-  cashReviews          CashPositionReview[]
-  financialAudit       FinancialAudit[]
-  statementImports     StatementImportBatch[]
-  foodstoryConnections FoodstoryConnection[]
-  foodstoryRuns        FoodstorySyncRun[]
-  foodstoryInvoices    FoodstoryInvoiceLink[]
-  foodstoryAudit       FoodstoryAudit[]
+  users                 UserBusiness[]
+  employees             Employee[]
+  suppliers             Supplier[]
+  fixedCostCategories   FixedCostCategory[]
+  bankAccounts          BankAccount[]
+  txCategories          TransactionCategory[]
+  payrolls              EmployeePayroll[]
+  payrollExtras         PayrollExtra[]
+  purchases             SupplierPurchase[]
+  fixedCosts            FixedCost[]
+  revenueOverrides      MonthlyRevenueOverride[]
+  posBills              PosBill[]
+  posBatches            PosImportBatch[]
+  accountOpenings       AccountOpening[]
+  bankTransactions      BankTransaction[]
+  closings              MonthlyClosing[]
+  driveFiles            DriveFile[]
+  reconItems            ReconItem[]
+  reconEntries          ReconEntry[]
+  revenueSourceRules    RevenueSourceRule[]
+  manualSales           ManualSale[]
+  revenueReceipts       RevenueReceipt[]
+  lineInboxConnection   LineInboxConnection?
+  financialPlans        FinancialPlanVersion[]
+  cashReviews           CashPositionReview[]
+  financialAudit        FinancialAudit[]
+  statementImports      StatementImportBatch[]
+  foodstoryConnections  FoodstoryConnection[]
+  foodstoryRuns         FoodstorySyncRun[]
+  foodstoryInvoices     FoodstoryInvoiceLink[]
+  foodstoryAudit        FoodstoryAudit[]
+  movementReviews       BankMovementReview[]
+  receiptDrafts         ReceiptDraft[]
+  evidenceGroups        EvidenceMatchGroup[]
+  expenseRecognitions   ExpenseRecognition[]
+  costTargetStates      CostTargetState[]
+  accountingReviewAudit AccountingReviewAudit[]
 }
 
 // Proposed source journal. Credentials remain in the server registry, never these tables.
@@ -468,18 +474,20 @@ model FiscalMonth {
   fullLabel     String // "เมษายน 2569"
   daysInMonth   Int
 
-  year               FiscalYear               @relation(fields: [yearId], references: [id], onDelete: Cascade)
-  payrolls           EmployeePayroll[]
-  payrollExtras      PayrollExtra[]
-  purchases          SupplierPurchase[]
-  fixedCosts         FixedCost[]
-  revenueOverrides   MonthlyRevenueOverride[]
-  bankTransactions   BankTransaction[]
-  accountOpenings    AccountOpening[]
-  closings           MonthlyClosing[]
-  revenueSourceRules RevenueSourceRule[]
-  manualSales        ManualSale[]
-  statementImports   StatementImportBatch[]
+  year                FiscalYear               @relation(fields: [yearId], references: [id], onDelete: Cascade)
+  payrolls            EmployeePayroll[]
+  payrollExtras       PayrollExtra[]
+  purchases           SupplierPurchase[]
+  fixedCosts          FixedCost[]
+  revenueOverrides    MonthlyRevenueOverride[]
+  bankTransactions    BankTransaction[]
+  accountOpenings     AccountOpening[]
+  closings            MonthlyClosing[]
+  revenueSourceRules  RevenueSourceRule[]
+  manualSales         ManualSale[]
+  statementImports    StatementImportBatch[]
+  costTargetStates    CostTargetState[]
+  expenseRecognitions ExpenseRecognition[]
 
   @@unique([yearId, monthIndex])
   @@index([calendarYear, calendarMonth])
@@ -803,13 +811,15 @@ model BankTransaction {
   createdAt   DateTime @default(now())
   createdById String?
 
-  business        Business             @relation(fields: [businessId], references: [id])
-  account         BankAccount          @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  fiscalMonth     FiscalMonth          @relation(fields: [fiscalMonthId], references: [id], onDelete: Cascade)
-  category        TransactionCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  createdBy       User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  revenueReceipts RevenueReceipt[]
-  statementRows   StatementImportRow[]
+  business            Business                 @relation(fields: [businessId], references: [id])
+  account             BankAccount              @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  fiscalMonth         FiscalMonth              @relation(fields: [fiscalMonthId], references: [id], onDelete: Cascade)
+  category            TransactionCategory?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdBy           User?                    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  revenueReceipts     RevenueReceipt[]
+  statementRows       StatementImportRow[]
+  movementReview      BankMovementReview?
+  evidenceAllocations EvidenceBankAllocation[]
 
   @@unique([businessId, id])
   @@index([businessId, fiscalMonthId, accountId, date])
@@ -1069,8 +1079,169 @@ model DriveFile {
   note           String?
   createdAt      DateTime @default(now())
 
-  business Business @relation(fields: [businessId], references: [id])
+  business      Business       @relation(fields: [businessId], references: [id])
+  receiptDrafts ReceiptDraft[]
 
+  @@unique([businessId, id])
   @@index([businessId, kind])
   @@index([refType, refId])
+}
+
+// Owner-reviewed accounting metadata. Projections remain in the original cost
+// tables; this journal must never be summed as a second source of actual costs.
+model BankMovementReview {
+  businessId        Int
+  bankTransactionId Int
+  version           Int             @default(1)
+  kind              String
+  remark            String
+  bankHash          String
+  snapshot          Json
+  updatedAt         DateTime        @updatedAt
+  updatedById       String
+  business          Business        @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  bankTransaction   BankTransaction @relation(fields: [businessId, bankTransactionId], references: [businessId, id], onDelete: Cascade)
+
+  @@id([businessId, bankTransactionId])
+}
+
+model ReceiptDraft {
+  businessId   Int
+  id           String                       @default(uuid())
+  fileId       Int?
+  version      Int                          @default(1)
+  status       String                       @default("DRAFT")
+  source       Json
+  sourceHash   String
+  payload      Json
+  payloadHash  String
+  createdAt    DateTime                     @default(now())
+  createdById  String
+  updatedAt    DateTime                     @updatedAt
+  updatedById  String
+  business     Business                     @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  file         DriveFile?                   @relation(fields: [businessId, fileId], references: [businessId, id], onDelete: Restrict)
+  allocations  EvidenceDocumentAllocation[]
+  recognitions ExpenseRecognition[]
+
+  @@id([businessId, id])
+  @@unique([businessId, fileId])
+  @@index([businessId, status, createdAt])
+}
+
+model EvidenceMatchGroup {
+  businessId  Int
+  id          String                       @default(uuid())
+  status      String                       @default("CONFIRMED")
+  version     Int                          @default(1)
+  direction   String
+  snapshot    Json
+  payloadHash String
+  createdAt   DateTime                     @default(now())
+  createdById String
+  voidedAt    DateTime?
+  voidedById  String?
+  business    Business                     @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  banks       EvidenceBankAllocation[]
+  documents   EvidenceDocumentAllocation[]
+
+  @@id([businessId, id])
+  @@index([businessId, status, createdAt])
+}
+
+model EvidenceBankAllocation {
+  businessId        Int
+  groupId           String
+  bankTransactionId Int
+  bankHash          String
+  amountSatang      BigInt
+  group             EvidenceMatchGroup @relation(fields: [businessId, groupId], references: [businessId, id], onDelete: Cascade)
+  bankTransaction   BankTransaction    @relation(fields: [businessId, bankTransactionId], references: [businessId, id], onDelete: Cascade)
+
+  @@id([businessId, groupId, bankTransactionId])
+  @@index([businessId, bankTransactionId])
+}
+
+model EvidenceDocumentAllocation {
+  businessId   Int
+  groupId      String
+  receiptId    String
+  role         String
+  receiptHash  String
+  amountSatang BigInt
+  group        EvidenceMatchGroup @relation(fields: [businessId, groupId], references: [businessId, id], onDelete: Cascade)
+  receipt      ReceiptDraft       @relation(fields: [businessId, receiptId], references: [businessId, id], onDelete: Restrict)
+
+  @@id([businessId, groupId, receiptId])
+  @@index([businessId, receiptId])
+}
+
+// Logical target identity deliberately outlives deletion of a manual cost row.
+// Financial amounts always come from the current scoped legacy row.
+model CostTargetState {
+  businessId      Int
+  key             String
+  source          String
+  sourceId        Int
+  fiscalMonthId   Int
+  version         Int         @default(1)
+  projectionHash  String
+  totalSatang     BigInt
+  allocatedSatang BigInt
+  updatedAt       DateTime    @updatedAt
+  business        Business    @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  fiscalMonth     FiscalMonth @relation(fields: [fiscalMonthId], references: [id], onDelete: Restrict)
+
+  @@id([businessId, key])
+  @@unique([businessId, source, sourceId, fiscalMonthId])
+}
+
+model ExpenseRecognition {
+  businessId      Int
+  id              String       @default(uuid())
+  receiptId       String
+  activeReceiptId String?
+  fiscalMonthId   Int
+  status          String       @default("APPROVED")
+  version         Int          @default(1)
+  mode            String
+  sourceKey       String?
+  contentKey      String?
+  documentKey     String?
+  requestHash     String
+  receiptHash     String
+  amountSatang    BigInt
+  allocations     Json
+  outcome         Json
+  outcomeHash     String
+  createdAt       DateTime     @default(now())
+  createdById     String
+  voidedAt        DateTime?
+  voidedById      String?
+  business        Business     @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  receipt         ReceiptDraft @relation(fields: [businessId, receiptId], references: [businessId, id], onDelete: Restrict)
+  fiscalMonth     FiscalMonth  @relation(fields: [fiscalMonthId], references: [id], onDelete: Restrict)
+
+  @@id([businessId, id])
+  @@unique([businessId, activeReceiptId])
+  @@unique([businessId, sourceKey])
+  @@unique([businessId, contentKey])
+  @@unique([businessId, documentKey])
+  @@index([businessId, fiscalMonthId, status])
+}
+
+model AccountingReviewAudit {
+  businessId  Int
+  id          String   @default(uuid())
+  action      String
+  targetId    String
+  version     Int
+  payload     Json
+  payloadHash String
+  actorId     String
+  createdAt   DateTime @default(now())
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+
+  @@id([businessId, id])
+  @@index([businessId, targetId, createdAt])
 }

@@ -11,6 +11,8 @@ export const REVENUE_VIEWS = [
   "/pos-sales",
   "/pos-sales/foodstory",
   "/bank",
+  "/bank/review",
+  "/bank/evidence",
   "/",
   "/daily-pl",
   "/monthly-pl",

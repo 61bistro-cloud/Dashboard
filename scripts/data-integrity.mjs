@@ -48,6 +48,16 @@ try {
   // This keeps old databases readable without omitting the new ledger from backups.
   const optionalFamilies = [
     [
+      "BankMovementReview",
+      "ReceiptDraft",
+      "EvidenceMatchGroup",
+      "EvidenceBankAllocation",
+      "EvidenceDocumentAllocation",
+      "CostTargetState",
+      "ExpenseRecognition",
+      "AccountingReviewAudit",
+    ],
+    [
       "FoodstoryConnection",
       "FoodstorySyncRun",
       "FoodstoryInvoiceLink",

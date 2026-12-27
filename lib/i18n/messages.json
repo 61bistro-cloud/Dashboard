@@ -7888,5 +7888,861 @@
   "statement.historyHelpText": {
     "th": "ประวัตินี้บันทึกชื่อไฟล์และรายการที่นำเข้า ไม่ได้เก็บ PDF ต้นฉบับหรือยืนยันว่ารายการครบทั้งเดือน โปรดเก็บต้นฉบับไว้ รายการที่ไม่ได้เลือกอาจรวมรายการซ้ำในหน้าตัวอย่าง หลักฐานการจ่ายและต้นทุนสำหรับกำไรขาดทุนตรวจแยกกัน",
     "en": "History records filenames and imported movements. It does not archive the original PDF or prove complete monthly coverage. Keep the original. Unselected rows may include duplicates excluded in the preview. Payment evidence and P&L costs are reviewed separately."
+  },
+  "review.title": {
+    "th": "ตรวจเอกสารและกระทบยอด",
+    "en": "Documents and reconciliation"
+  },
+  "review.subtitle": {
+    "th": "ตรวจหลักฐาน จับคู่เงินเข้าออก แล้วเลือกบันทึกต้นทุน",
+    "en": "Review evidence, match payments and confirm costs"
+  },
+  "review.documents": {
+    "th": "เอกสาร",
+    "en": "Documents"
+  },
+  "review.match": {
+    "th": "จับคู่หลักฐาน",
+    "en": "Match evidence"
+  },
+  "review.movements": {
+    "th": "ประเภทรายการธนาคาร",
+    "en": "Bank movement types"
+  },
+  "review.history": {
+    "th": "ประวัติการจับคู่",
+    "en": "Match history"
+  },
+  "review.guide": {
+    "th": "วิธีใช้งาน",
+    "en": "How it works"
+  },
+  "review.guideOne": {
+    "th": "อ่านเอกสาร แล้วตรวจวันที่ ยอดเงิน และรายละเอียดกับต้นฉบับ",
+    "en": "Read a document and check its date, amount and details against the original"
+  },
+  "review.guideTwo": {
+    "th": "เลือกสลิป ใบเสร็จ และรายการธนาคารที่เกี่ยวข้องเพื่อจับคู่",
+    "en": "Select related slips, invoices and bank movements to match them"
+  },
+  "review.guideThree": {
+    "th": "แนบกับยอดต้นทุนเดิม หรือยืนยันเพิ่มเฉพาะต้นทุนที่ยังไม่ได้กรอก",
+    "en": "Link to existing costs, or explicitly add costs that have not been entered"
+  },
+  "review.unavailable": {
+    "th": "ส่วนตรวจเอกสารยังไม่พร้อมใช้งาน ข้อมูลบัญชีเดิมยังใช้งานได้ตามปกติ",
+    "en": "Document review is not available yet. Your existing accounting data remains available."
+  },
+  "review.original": {
+    "th": "เปิดต้นฉบับ",
+    "en": "Open original"
+  },
+  "review.read": {
+    "th": "อ่านและตรวจ",
+    "en": "Read and review"
+  },
+  "review.readPage": {
+    "th": "อ่านไฟล์ที่ยังไม่ได้ตรวจในหน้านี้",
+    "en": "Read unreviewed files on this page"
+  },
+  "review.reading": {
+    "th": "กำลังอ่านเอกสาร",
+    "en": "Reading documents"
+  },
+  "review.edit": {
+    "th": "ตรวจรายละเอียด",
+    "en": "Review details"
+  },
+  "review.emptyFiles": {
+    "th": "ยังไม่มีหลักฐานในเดือนนี้",
+    "en": "No evidence in this month"
+  },
+  "review.upload": {
+    "th": "เพิ่มหลักฐาน",
+    "en": "Upload evidence"
+  },
+  "review.cached": {
+    "th": "มีข้อความที่อ่านไว้แล้ว",
+    "en": "OCR text available"
+  },
+  "review.noOcr": {
+    "th": "อ่านเมื่อเปิดตรวจ หรือกรอกเองได้",
+    "en": "Read when opened, or enter details manually"
+  },
+  "review.backBank": {
+    "th": "กลับรายการเดินบัญชี",
+    "en": "Back to bank movements"
+  },
+  "review.backReview": {
+    "th": "กลับหน้าตรวจเอกสาร",
+    "en": "Back to document review"
+  },
+  "review.saveDraft": {
+    "th": "บันทึกร่าง",
+    "en": "Save draft"
+  },
+  "review.saveReady": {
+    "th": "ตรวจแล้ว พร้อมใช้งาน",
+    "en": "Reviewed and ready"
+  },
+  "review.saved": {
+    "th": "บันทึกแล้ว",
+    "en": "Saved"
+  },
+  "review.saveFirst": {
+    "th": "บันทึกรายละเอียดก่อนดำเนินการต่อ",
+    "en": "Save your details before continuing"
+  },
+  "review.savedOnly": {
+    "th": "ยังไม่เพิ่มยอดต้นทุน",
+    "en": "No cost amount added"
+  },
+  "review.noExpenseMatch": {
+    "th": "การจับคู่หลักฐานไม่เพิ่มยอดขายหรือต้นทุน",
+    "en": "Matching evidence does not add sales or costs"
+  },
+  "review.selectBank": {
+    "th": "เลือกรายการธนาคาร",
+    "en": "Select bank movements"
+  },
+  "review.selectDocument": {
+    "th": "เลือกเอกสารที่ตรวจแล้ว",
+    "en": "Select reviewed documents"
+  },
+  "review.selected": {
+    "th": "เลือกแล้ว",
+    "en": "Selected"
+  },
+  "review.partial": {
+    "th": "ยอดที่จับคู่ครั้งนี้",
+    "en": "Amount allocated now"
+  },
+  "review.remaining": {
+    "th": "ยังไม่ได้จับคู่",
+    "en": "Remaining to match"
+  },
+  "review.incoming": {
+    "th": "เงินเข้า",
+    "en": "Money in"
+  },
+  "review.outgoing": {
+    "th": "เงินออก",
+    "en": "Money out"
+  },
+  "review.adjustments": {
+    "th": "รายการหักที่ทราบยอด",
+    "en": "Known deductions"
+  },
+  "review.addAdjustment": {
+    "th": "เพิ่มรายการหัก",
+    "en": "Add deduction"
+  },
+  "review.reason": {
+    "th": "รายละเอียด / เหตุผล",
+    "en": "Details / reason"
+  },
+  "review.preview": {
+    "th": "ตรวจยอดก่อนยืนยัน",
+    "en": "Preview amounts"
+  },
+  "review.confirmMatch": {
+    "th": "ยืนยันการจับคู่",
+    "en": "Confirm match"
+  },
+  "review.confirmExpense": {
+    "th": "ยืนยันบันทึกต้นทุน",
+    "en": "Confirm cost recognition"
+  },
+  "review.cancelMatch": {
+    "th": "ยกเลิกการจับคู่",
+    "en": "Cancel match"
+  },
+  "review.cancelReason": {
+    "th": "ระบุเหตุผลก่อนยกเลิก",
+    "en": "Enter a reason to cancel"
+  },
+  "review.cancel": {
+    "th": "ยกเลิก",
+    "en": "Cancel"
+  },
+  "review.cancelled": {
+    "th": "ยกเลิกแล้ว",
+    "en": "Cancelled"
+  },
+  "review.cashTotal": {
+    "th": "ยอดธนาคาร",
+    "en": "Bank total"
+  },
+  "review.invoiceTotal": {
+    "th": "ยอดใบเสร็จที่จับคู่",
+    "en": "Allocated invoice total"
+  },
+  "review.proofTotal": {
+    "th": "ยอดสลิปที่จับคู่",
+    "en": "Allocated payment proof"
+  },
+  "review.matchingHelp": {
+    "th": "หนึ่งสลิปจับคู่ได้หลายบิล และหนึ่งบิลแบ่งจ่ายได้หลายครั้ง",
+    "en": "One slip can cover several invoices; one invoice can have several payments"
+  },
+  "review.recentGroups": {
+    "th": "กลุ่มการจับคู่ล่าสุดของร้าน",
+    "en": "Recent match groups for this business"
+  },
+  "review.staleGroup": {
+    "th": "ข้อมูลต้นทางเปลี่ยน กรุณาตรวจใหม่",
+    "en": "Source data changed; review again"
+  },
+  "review.staleBank": {
+    "th": "รายการเปลี่ยนหลังตรวจครั้งก่อน",
+    "en": "Movement changed since the previous review"
+  },
+  "review.invalidBank": {
+    "th": "บางรายการมียอดธนาคารไม่สมบูรณ์ กรุณาตรวจในรายการเดินบัญชี",
+    "en": "Some bank amounts need correction in bank movements"
+  },
+  "review.noGroups": {
+    "th": "ยังไม่มีประวัติการจับคู่",
+    "en": "No match history yet"
+  },
+  "review.noBanks": {
+    "th": "ยังไม่มีรายการธนาคารในเดือนนี้",
+    "en": "No bank movements in this month"
+  },
+  "review.noReady": {
+    "th": "ตรวจและบันทึกเอกสารให้พร้อมก่อนจับคู่",
+    "en": "Review and save documents before matching"
+  },
+  "review.classifyHelp": {
+    "th": "ระบุประเภทเงินเข้าออกเพื่อแยกยอดขาย เงินทุน และรายการโอน โดยไม่เพิ่มยอดในกำไรขาดทุน",
+    "en": "Separate sales receipts, funding and transfers without adding P&L amounts"
+  },
+  "review.remark": {
+    "th": "หมายเหตุ",
+    "en": "Remark"
+  },
+  "review.saveMovement": {
+    "th": "บันทึกประเภทรายการ",
+    "en": "Save movement type"
+  },
+  "review.kind": {
+    "th": "ประเภทเอกสาร",
+    "en": "Document type"
+  },
+  "review.provider": {
+    "th": "แหล่งเอกสาร",
+    "en": "Document source"
+  },
+  "review.relevance": {
+    "th": "เป็นรายการของร้านหรือไม่",
+    "en": "Business relevance"
+  },
+  "review.business": {
+    "th": "รายการของร้าน",
+    "en": "Business transaction"
+  },
+  "review.personal": {
+    "th": "รายการส่วนตัว",
+    "en": "Personal transaction"
+  },
+  "review.unknown": {
+    "th": "ยังไม่ทราบ",
+    "en": "Unknown"
+  },
+  "review.merchant": {
+    "th": "ร้านค้า / ผู้ขาย",
+    "en": "Merchant / supplier"
+  },
+  "review.reference": {
+    "th": "เลขที่เอกสาร / อ้างอิง",
+    "en": "Document / reference number"
+  },
+  "review.date": {
+    "th": "วันที่เอกสาร",
+    "en": "Document date"
+  },
+  "review.paymentDate": {
+    "th": "วันที่ชำระเงิน",
+    "en": "Payment date"
+  },
+  "review.paymentMethod": {
+    "th": "วิธีชำระเงิน",
+    "en": "Payment method"
+  },
+  "review.merchantTaxId": {
+    "th": "เลขผู้เสียภาษีของผู้ขาย",
+    "en": "Supplier tax ID"
+  },
+  "review.purpose": {
+    "th": "รายการนี้เป็นค่าอะไร",
+    "en": "What is this payment for?"
+  },
+  "review.costGroup": {
+    "th": "หมวดต้นทุน",
+    "en": "Cost category"
+  },
+  "review.subtotal": {
+    "th": "ยอดก่อนส่วนลดและภาษี",
+    "en": "Subtotal before discount and VAT"
+  },
+  "review.discount": {
+    "th": "ส่วนลด",
+    "en": "Discount"
+  },
+  "review.vat": {
+    "th": "ภาษีมูลค่าเพิ่ม",
+    "en": "VAT"
+  },
+  "review.gross": {
+    "th": "ยอดรวมทั้งสิ้น",
+    "en": "Grand total"
+  },
+  "review.vatTreatment": {
+    "th": "ยอดที่ใช้เป็นต้นทุน",
+    "en": "Cost amount basis"
+  },
+  "review.grossCost": {
+    "th": "ใช้ยอดรวมเป็นต้นทุน",
+    "en": "Use the gross amount as cost"
+  },
+  "review.recoverable": {
+    "th": "แยกภาษีซื้อที่มีสิทธิ์ใช้",
+    "en": "Separate eligible input VAT"
+  },
+  "review.taxConfirmed": {
+    "th": "ตรวจใบกำกับภาษีและสิทธิ์ภาษีซื้อแล้ว",
+    "en": "I have checked the tax invoice and input VAT eligibility"
+  },
+  "review.taxHint": {
+    "th": "เลือกแยกภาษีเฉพาะเมื่อมีสิทธิ์และมีใบกำกับภาษีที่ถูกต้อง",
+    "en": "Separate VAT only with an eligible, valid tax invoice"
+  },
+  "review.items": {
+    "th": "รายการสินค้า",
+    "en": "Items"
+  },
+  "review.addItem": {
+    "th": "เพิ่มรายการ",
+    "en": "Add item"
+  },
+  "review.description": {
+    "th": "รายการ",
+    "en": "Description"
+  },
+  "review.quantity": {
+    "th": "จำนวน",
+    "en": "Quantity"
+  },
+  "review.unit": {
+    "th": "หน่วย",
+    "en": "Unit"
+  },
+  "review.unitPrice": {
+    "th": "ราคาต่อหน่วย",
+    "en": "Unit price"
+  },
+  "review.lineTotal": {
+    "th": "รวมรายการ",
+    "en": "Line total"
+  },
+  "review.removeItem": {
+    "th": "นำรายการออกจากร่าง",
+    "en": "Remove draft item"
+  },
+  "review.sourceQuote": {
+    "th": "ข้อความต้นฉบับของรายการ",
+    "en": "Original item text"
+  },
+  "review.ocrText": {
+    "th": "ข้อความที่อ่านจากเอกสาร",
+    "en": "Document text"
+  },
+  "review.originalMissing": {
+    "th": "ถอดไฟล์แนบแล้ว ประวัติและยอดต้นทุนยังอยู่",
+    "en": "Attachment removed; history and recognized costs remain"
+  },
+  "review.reviewHint": {
+    "th": "โปรดเทียบกับต้นฉบับก่อนยืนยัน ช่องที่อ่านไม่ได้เว้นว่างไว้ได้",
+    "en": "Check against the original before confirming. Unreadable fields may stay empty."
+  },
+  "review.readyProblems": {
+    "th": "ข้อมูลที่ต้องตรวจเพิ่มเติม",
+    "en": "Details that need review"
+  },
+  "review.recognize": {
+    "th": "นำไปใช้ในสรุปต้นทุน",
+    "en": "Use in cost summary"
+  },
+  "review.linkExisting": {
+    "th": "แนบกับยอดต้นทุนเดิม",
+    "en": "Link to existing costs"
+  },
+  "review.addNew": {
+    "th": "เพิ่มเป็นต้นทุนใหม่",
+    "en": "Add a new cost"
+  },
+  "review.linkHint": {
+    "th": "ใช้เมื่อกรอกต้นทุนนี้ไว้แล้ว ยอดในกำไรขาดทุนจะไม่เพิ่ม",
+    "en": "Use when this cost is already entered. P&L costs will not increase."
+  },
+  "review.addHint": {
+    "th": "ยอดนี้จะบวกเพิ่มจากต้นทุนเดิม เลือกเฉพาะรายการที่ยังไม่ได้กรอก",
+    "en": "This adds to your existing costs. Use only for costs not already entered."
+  },
+  "review.target": {
+    "th": "รายการต้นทุนที่นำไปลง",
+    "en": "Cost target"
+  },
+  "review.addTarget": {
+    "th": "แบ่งเข้ารายการต้นทุนเพิ่ม",
+    "en": "Add another cost allocation"
+  },
+  "review.currentCost": {
+    "th": "ยอดต้นทุนปัจจุบัน",
+    "en": "Current cost total"
+  },
+  "review.afterCost": {
+    "th": "ยอดต้นทุนหลังยืนยัน",
+    "en": "Cost total after confirmation"
+  },
+  "review.delta": {
+    "th": "ยอดที่เพิ่มในกำไรขาดทุน",
+    "en": "Increase in P&L costs"
+  },
+  "review.confirmChoice": {
+    "th": "ตรวจยอดและวิธีบันทึกแล้ว",
+    "en": "I have checked the amounts and recognition method"
+  },
+  "review.noTargets": {
+    "th": "เพิ่มรายการต้นทุนในหน้าสรุปต้นทุนก่อน แล้วกลับมาเลือกได้",
+    "en": "Add a cost target in Cost Setup, then return to select it"
+  },
+  "review.costSetup": {
+    "th": "ไปสรุปต้นทุน",
+    "en": "Open Cost Setup"
+  },
+  "review.ownerOnly": {
+    "th": "เจ้าของร้านเป็นผู้ยืนยันบันทึกต้นทุน",
+    "en": "The business owner confirms cost recognition"
+  },
+  "review.posted": {
+    "th": "บันทึกการใช้หลักฐานแล้ว",
+    "en": "Evidence recognition recorded"
+  },
+  "review.rebase": {
+    "th": "ยืนยันใช้ยอดที่แก้เองปัจจุบัน",
+    "en": "Accept the current manually edited total"
+  },
+  "review.rebaseHint": {
+    "th": "ยอดต้นทุนเปลี่ยนจากครั้งก่อน ระบบจะใช้ยอดปัจจุบันเมื่อคุณยืนยัน",
+    "en": "The cost has changed. Confirm to use the current total."
+  },
+  "review.reverse": {
+    "th": "ยกเลิกการบันทึกต้นทุนนี้",
+    "en": "Reverse this cost recognition"
+  },
+  "review.reverseHint": {
+    "th": "หักคืนเฉพาะยอดที่รายการนี้เคยเพิ่ม ยอดรายการอื่นยังอยู่",
+    "en": "Subtract only this recognition's added amount and keep other costs"
+  },
+  "review.password": {
+    "th": "รหัสอนุมัติ / รหัสลบ",
+    "en": "Approval / deletion password"
+  },
+  "review.expenseHistory": {
+    "th": "ประวัติการใช้หลักฐาน",
+    "en": "Recognition history"
+  },
+  "review.next": {
+    "th": "หน้าถัดไป",
+    "en": "Next page"
+  },
+  "review.previous": {
+    "th": "หน้าก่อน",
+    "en": "Previous page"
+  },
+  "review.page": {
+    "th": "หน้า",
+    "en": "Page"
+  },
+  "review.allRead": {
+    "th": "เปิดตรวจเอกสารได้จากรายการด้านล่าง",
+    "en": "Open a document below to review it"
+  },
+  "review.none": {
+    "th": "ยังไม่เลือก",
+    "en": "Not selected"
+  },
+  "review.proof": {
+    "th": "สลิป / หลักฐานชำระ",
+    "en": "Payment proof"
+  },
+  "review.invoice": {
+    "th": "ใบเสร็จ / บิล",
+    "en": "Invoice / receipt"
+  },
+  "review.add": {
+    "th": "เพิ่ม",
+    "en": "Add"
+  },
+  "review.remove": {
+    "th": "นำออก",
+    "en": "Remove"
+  },
+  "review.cash": {
+    "th": "เงินสด",
+    "en": "Cash"
+  },
+  "review.bank": {
+    "th": "ธนาคาร",
+    "en": "Bank"
+  },
+  "review.wallet": {
+    "th": "กระเป๋าเงินอิเล็กทรอนิกส์",
+    "en": "Wallet"
+  },
+  "review.credit": {
+    "th": "ยังไม่ชำระ / ซื้อเชื่อ",
+    "en": "Unpaid / credit"
+  },
+  "review.noFinancialPosting": {
+    "th": "เอกสารประเภทนี้ใช้ตรวจและจับคู่ได้ การบันทึกยอดทำแยกต่างหาก",
+    "en": "Use this document for review and matching; record financial amounts separately"
+  },
+  "review.movement.UNREVIEWED": {
+    "th": "ยังไม่ตรวจ",
+    "en": "Unreviewed"
+  },
+  "review.movement.SALES_RECEIPT": {
+    "th": "รับชำระยอดขาย",
+    "en": "Sales receipt"
+  },
+  "review.movement.POS_SETTLEMENT": {
+    "th": "ยอดโอนจากระบบขาย / แอปรับเงิน",
+    "en": "POS / platform settlement"
+  },
+  "review.movement.OWNER_FUNDING": {
+    "th": "เงินทุนจากเจ้าของ",
+    "en": "Owner funding"
+  },
+  "review.movement.OWNER_WITHDRAWAL": {
+    "th": "เจ้าของถอนเงิน",
+    "en": "Owner withdrawal"
+  },
+  "review.movement.INTERNAL_TRANSFER": {
+    "th": "โอนระหว่างบัญชีของร้าน",
+    "en": "Internal transfer"
+  },
+  "review.movement.OPERATING_PAYMENT": {
+    "th": "ชำระค่าใช้จ่ายของร้าน",
+    "en": "Operating payment"
+  },
+  "review.movement.DEBT_RECEIPT": {
+    "th": "เงินกู้รับเข้า",
+    "en": "Borrowing received"
+  },
+  "review.movement.DEBT_REPAYMENT": {
+    "th": "ชำระคืนเงินกู้",
+    "en": "Loan repayment"
+  },
+  "review.movement.TAX_PAYMENT": {
+    "th": "ชำระภาษี",
+    "en": "Tax payment"
+  },
+  "review.movement.ASSET_PURCHASE": {
+    "th": "ซื้อทรัพย์สิน",
+    "en": "Asset purchase"
+  },
+  "review.movement.CUSTOMER_REFUND": {
+    "th": "คืนเงินลูกค้า",
+    "en": "Customer refund"
+  },
+  "review.movement.SUPPLIER_REFUND": {
+    "th": "รับเงินคืนจากผู้ขาย",
+    "en": "Supplier refund"
+  },
+  "review.movement.PERSONAL": {
+    "th": "รายการส่วนตัว",
+    "en": "Personal transaction"
+  },
+  "review.movement.OTHER": {
+    "th": "รายการอื่น",
+    "en": "Other movement"
+  },
+  "review.group.raw": {
+    "th": "วัตถุดิบหลัก",
+    "en": "Raw materials"
+  },
+  "review.group.condiments": {
+    "th": "เครื่องปรุงและของแห้ง",
+    "en": "Condiments and dry goods"
+  },
+  "review.group.beverage": {
+    "th": "เครื่องดื่ม",
+    "en": "Beverages"
+  },
+  "review.group.packaging": {
+    "th": "บรรจุภัณฑ์",
+    "en": "Packaging"
+  },
+  "review.group.freight": {
+    "th": "ขนส่งวัตถุดิบเข้า",
+    "en": "Freight-in"
+  },
+  "review.group.labor": {
+    "th": "พนักงาน",
+    "en": "Labor"
+  },
+  "review.group.selling": {
+    "th": "ขายและการตลาด",
+    "en": "Selling and marketing"
+  },
+  "review.group.occupancy": {
+    "th": "สถานที่และสาธารณูปโภค",
+    "en": "Occupancy and utilities"
+  },
+  "review.group.admin": {
+    "th": "บริหารและเบ็ดเตล็ด",
+    "en": "Administration and other costs"
+  },
+  "review.kind.PURCHASE": {
+    "th": "ใบเสร็จ / บิลซื้อ",
+    "en": "Purchase receipt / invoice"
+  },
+  "review.kind.PAYMENT_PROOF": {
+    "th": "หลักฐานชำระเงิน",
+    "en": "Payment proof"
+  },
+  "review.kind.CREDIT_NOTE": {
+    "th": "ใบลดหนี้ / เงินคืน",
+    "en": "Credit note / refund"
+  },
+  "review.kind.SALE": {
+    "th": "เอกสารขาย",
+    "en": "Sales document"
+  },
+  "review.kind.UNKNOWN": {
+    "th": "ยังไม่ระบุ",
+    "en": "Unclassified"
+  },
+  "review.status.DRAFT": {
+    "th": "รอตรวจ",
+    "en": "Draft"
+  },
+  "review.status.READY": {
+    "th": "ตรวจแล้ว",
+    "en": "Reviewed"
+  },
+  "review.status.POSTED": {
+    "th": "บันทึกแล้ว",
+    "en": "Recognized"
+  },
+  "review.status.CONFIRMED": {
+    "th": "จับคู่แล้ว",
+    "en": "Matched"
+  },
+  "review.status.VOID": {
+    "th": "ยกเลิกแล้ว",
+    "en": "Cancelled"
+  },
+  "review.adjustment.FEE": {
+    "th": "ค่าธรรมเนียม",
+    "en": "Fee"
+  },
+  "review.adjustment.WITHHOLDING": {
+    "th": "ภาษีหัก ณ ที่จ่าย",
+    "en": "Withholding"
+  },
+  "review.adjustment.DISCOUNT": {
+    "th": "ส่วนลด",
+    "en": "Discount"
+  },
+  "review.adjustment.OTHER": {
+    "th": "รายการหักอื่น",
+    "en": "Other deduction"
+  },
+  "review.provider.MAKRO": {
+    "th": "แม็คโคร",
+    "en": "Makro"
+  },
+  "review.provider.FRESHKET": {
+    "th": "เฟรชเก็ต",
+    "en": "Freshket"
+  },
+  "review.provider.SHOPEE": {
+    "th": "ช้อปปี้",
+    "en": "Shopee"
+  },
+  "review.provider.TRUEWALLET": {
+    "th": "ทรูมันนี่",
+    "en": "TrueMoney"
+  },
+  "review.provider.GENERAL": {
+    "th": "ทั่วไป",
+    "en": "General"
+  },
+  "review.provider.CASH": {
+    "th": "ซื้อด้วยเงินสด",
+    "en": "Cash purchase"
+  },
+  "review.errAccess": {
+    "th": "ไม่มีสิทธิ์ดำเนินการ กรุณาตรวจบัญชีที่ใช้",
+    "en": "You do not have permission for this action."
+  },
+  "review.errAmount": {
+    "th": "กรุณาตรวจยอดเงินและทศนิยมไม่เกินสองตำแหน่ง",
+    "en": "Check the amount and use no more than two decimal places."
+  },
+  "review.errBank": {
+    "th": "ไม่พบรายการธนาคารที่ใช้จับคู่ได้ในธุรกิจนี้",
+    "en": "No eligible bank movement was found in this business."
+  },
+  "review.errBankLimit": {
+    "th": "ยอดจับคู่เกินยอดธนาคารที่ยังเหลือ",
+    "en": "The allocation exceeds the remaining bank amount."
+  },
+  "review.errCostChanged": {
+    "th": "ยอดต้นทุนถูกแก้เองแล้ว กรุณาตรวจและยืนยันยอดปัจจุบันก่อน",
+    "en": "The cost was edited manually. Review and accept the current total first."
+  },
+  "review.errCostLimit": {
+    "th": "ยอดหลักฐานเกินต้นทุนเดิมที่ยังไม่ได้แนบหลักฐาน",
+    "en": "The evidence amount exceeds the remaining unallocated cost."
+  },
+  "review.errDirection": {
+    "th": "ประเภทเอกสารหรือรายการไม่ตรงกับทิศทางเงินเข้าออก",
+    "en": "The document or movement type does not match the payment direction."
+  },
+  "review.errDocument": {
+    "th": "ไม่พบเอกสารที่พร้อมใช้ในธุรกิจนี้ กรุณาตรวจรายละเอียด",
+    "en": "No ready document was found in this business. Review its details."
+  },
+  "review.errDocumentLimit": {
+    "th": "ยอดจับคู่เกินยอดเอกสารที่ยังเหลือ",
+    "en": "The allocation exceeds the remaining document amount."
+  },
+  "review.errDuplicate": {
+    "th": "หลักฐานหรือรายการนี้ถูกบันทึกไว้แล้ว กรุณาตรวจประวัติ",
+    "en": "This evidence or expense was already recorded. Check its history."
+  },
+  "review.errExpenseTotal": {
+    "th": "ยอดแบ่งเข้าต้นทุนต้องรวมเท่ากับยอดเอกสารที่ใช้เป็นต้นทุน",
+    "en": "Cost allocations must equal the document cost amount."
+  },
+  "review.errFuture": {
+    "th": "วันที่เอกสารอยู่ในอนาคต กรุณาตรวจวันที่",
+    "en": "The document date is in the future. Check the date."
+  },
+  "review.errIncomplete": {
+    "th": "กรุณาตรวจข้อมูลที่ยังขาดหรือยอดที่ไม่ตรงก่อนยืนยัน",
+    "en": "Review missing details or inconsistent amounts before confirming."
+  },
+  "review.errInvoiceTotal": {
+    "th": "ยอดใบเสร็จต้องเท่ากับยอดธนาคารรวมรายการหักที่ระบุ",
+    "en": "Invoice allocations must equal bank amounts plus explicit deductions."
+  },
+  "review.errLegacyExpense": {
+    "th": "หลักฐานนี้ผูกกับต้นทุนเดิมแล้ว กรุณาแนบกับรายการเดิม",
+    "en": "This evidence is already attached to an existing cost. Link to that cost."
+  },
+  "review.errLegacyLink": {
+    "th": "หลักฐานมีคู่เดิมอยู่ กรุณารวมคู่เดิมหรือตรวจยกเลิกก่อน",
+    "en": "Evidence has an existing link. Include or review that link first."
+  },
+  "review.errLimit": {
+    "th": "รายการมากเกินไป กรุณาแบ่งตรวจเป็นชุดเล็กลง",
+    "en": "There are too many records. Review a smaller batch."
+  },
+  "review.errMonth": {
+    "th": "วันที่ไม่ตรงกับเดือนต้นทุน หรือยังไม่มีเดือนนี้ในระบบ",
+    "en": "The date does not match the cost month, or the month is unavailable."
+  },
+  "review.errOriginalMissing": {
+    "th": "ไม่พบไฟล์แนบเดิม กรุณาตรวจต้นฉบับก่อน",
+    "en": "The original attachment is unavailable. Check the original first."
+  },
+  "review.errPosted": {
+    "th": "เอกสารนี้บันทึกต้นทุนแล้ว กรุณาตรวจประวัติก่อนแก้ไข",
+    "en": "This document already has cost recognition. Review its history before editing."
+  },
+  "review.errProofExpense": {
+    "th": "สลิปและใบเสร็จนี้มีการบันทึกต้นทุนซ้อนกัน กรุณาตรวจประวัติ",
+    "en": "The proof and invoice overlap in recognized cost. Review their history."
+  },
+  "review.errProofTotal": {
+    "th": "ยอดสลิปที่จับคู่ต้องเท่ากับยอดธนาคารในกลุ่ม",
+    "en": "Payment-proof allocations must equal the bank total in the group."
+  },
+  "review.errSalesLinked": {
+    "th": "รายการนี้รับชำระยอดขายไว้แล้ว กรุณาตรวจคู่รายได้ก่อนเปลี่ยนประเภท",
+    "en": "This movement already has sales receipts. Review those receipts before reclassifying it."
+  },
+  "review.errStale": {
+    "th": "ข้อมูลเปลี่ยนแล้ว กรุณารีเฟรชและตรวจยอดใหม่",
+    "en": "Data has changed. Refresh and review the amounts again."
+  },
+  "review.errStored": {
+    "th": "ข้อมูลประวัติไม่สมบูรณ์ กรุณาตรวจจากต้นฉบับ",
+    "en": "History could not be verified. Check the original."
+  },
+  "review.errTarget": {
+    "th": "รายการต้นทุนหรือหมวดไม่ตรงกับเอกสาร กรุณาเลือกใหม่",
+    "en": "The cost target or category does not match the document."
+  },
+  "review.errUnavailable": {
+    "th": "ส่วนตรวจเอกสารยังไม่พร้อมใช้งาน กรุณาลองใหม่ภายหลัง",
+    "en": "Document review is unavailable. Try again later."
+  },
+  "review.errUseInvoice": {
+    "th": "กลุ่มนี้มีใบเสร็จแล้ว กรุณาบันทึกต้นทุนจากใบเสร็จแทนสลิป",
+    "en": "This group has invoices. Recognize costs from the invoices instead of the payment slip."
+  },
+  "review.errVat": {
+    "th": "การแยกภาษีต้องมีข้อมูลและใบกำกับภาษีที่ยืนยันแล้ว",
+    "en": "Separating VAT requires confirmed tax-invoice details."
+  },
+  "review.problem.business_relevance": {
+    "th": "ยืนยันว่าเป็นรายการของร้าน",
+    "en": "Confirm business relevance"
+  },
+  "review.problem.date": {
+    "th": "วันที่เอกสาร",
+    "en": "Document date"
+  },
+  "review.problem.amount": {
+    "th": "ยอดรวมที่มากกว่าศูนย์",
+    "en": "A positive grand total"
+  },
+  "review.problem.kind": {
+    "th": "ประเภทเอกสาร",
+    "en": "Document type"
+  },
+  "review.problem.category": {
+    "th": "หมวดต้นทุน",
+    "en": "Cost category"
+  },
+  "review.problem.purpose": {
+    "th": "รายละเอียดการชำระเงิน",
+    "en": "Payment purpose"
+  },
+  "review.problem.vat_treatment": {
+    "th": "วิธีใช้ยอดภาษีเป็นต้นทุน",
+    "en": "VAT treatment"
+  },
+  "review.problem.total_mismatch": {
+    "th": "ยอดรวม ส่วนลด และภาษียังไม่ตรงกัน",
+    "en": "Subtotal, discount and VAT do not reconcile"
+  },
+  "review.problem.vat_exceeds_total": {
+    "th": "ภาษีสูงกว่ายอดรวม",
+    "en": "VAT exceeds the total"
+  },
+  "review.problem.items_mismatch": {
+    "th": "ยอดสินค้ารวมไม่ตรงกับยอดก่อนภาษี",
+    "en": "Item totals do not match the subtotal"
+  },
+  "review.problem.line_amount_mismatch": {
+    "th": "จำนวน ราคาต่อหน่วย และส่วนลดของสินค้ายังไม่ตรงกัน",
+    "en": "Item quantities, prices and discounts do not reconcile"
   }
 }

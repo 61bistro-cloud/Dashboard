@@ -7,6 +7,8 @@ import { getManualCostData } from "@/lib/manual-cost-data";
 import { cashAccountRole, MAX_PLAN_SATANG } from "@/lib/financial-health";
 import { financialHash } from "@/lib/financial-version";
 
+import { actualExpenseRevision } from "@/lib/accounting-review-state";
+
 const MAX_BANK_ROWS = 50_000;
 type Database = Prisma.TransactionClient;
 function scoped(businessId: number) {
@@ -57,8 +59,8 @@ export async function getCashReviewInputs(
   );
   if (selected.length !== 1) throw Error("finance.errMonth");
   const monthId = selected[0].id;
-  const [accounts, transactions, openings, receipts, costs] = await Promise.all(
-    [
+  const [accounts, transactions, openings, receipts, costs, expenseRevision] =
+    await Promise.all([
       db.bankAccount.findMany({
         where: { businessId },
         select: {
@@ -115,8 +117,12 @@ export async function getCashReviewInputs(
         take: MAX_BANK_ROWS + 1,
       }),
       getManualCostData(businessId, monthId, db),
-    ]
-  );
+      actualExpenseRevision(
+        db,
+        businessId,
+        months.map((m) => m.id)
+      ),
+    ]);
   if (
     accounts.length > 1000 ||
     transactions.length > MAX_BANK_ROWS ||
@@ -163,6 +169,7 @@ export async function getCashReviewInputs(
       voidedAt: r.voidedAt?.toISOString() ?? null,
     })),
     manualCostRevision: costs.revision,
+    ...(expenseRevision ? { actualExpenseRevision: expenseRevision } : {}),
     payrollRevision: costs.payrollRevision,
   });
   const suggestions = eligible.map((account) => {

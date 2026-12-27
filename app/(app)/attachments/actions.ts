@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -132,6 +133,7 @@ export async function attachFile(formData: FormData) {
         name: file.name || "file",
         mimeType,
         uploadedByName: session.user.name || session.user.email || null,
+        note: `DOCUMENT_CONTENT_SHA256:${createHash("sha256").update(buffer).digest("hex")}`,
       },
     });
 
@@ -146,10 +148,38 @@ export async function attachFile(formData: FormData) {
 export async function removeAttachment(id: number) {
   await requireAccess();
   const biz = await requireBusiness();
-  // Unlink the record; the file itself stays in Drive.
-  await prisma.driveFile.deleteMany({
-    where: { id, businessId: biz.id, kind: { in: ["SLIP", "BILL"] } },
-  });
+  const { revenueAction } = await import("@/lib/revenue-action-server");
+  const result = await revenueAction(
+    z.object({
+      businessId: z.number().int().positive(),
+      id: z.number().int().positive(),
+    }),
+    { businessId: biz.id, id },
+    ["OWNER", "ACCOUNTANT"],
+    async (tx, data, actor) => {
+      const { accountingReviewSchemaState } =
+        await import("@/lib/accounting-review-state");
+      const state = await accountingReviewSchemaState(tx);
+      if (state === "PARTIAL") throw Error("review.errUnavailable");
+      if (state === "AVAILABLE") {
+        const { detachReceiptOriginal } =
+          await import("@/lib/accounting-review-service");
+        await detachReceiptOriginal(tx, data.businessId, data.id, actor);
+      }
+      // The original remains in Drive and recognized costs remain in their
+      // existing financial rows. Only this attachment pointer is removed.
+      await tx.driveFile.deleteMany({
+        where: {
+          id: data.id,
+          businessId: data.businessId,
+          kind: { in: ["SLIP", "BILL"] },
+        },
+      });
+    },
+    true,
+    ["review.errUnavailable", "review.errAccess"]
+  );
+  if (!result.ok) return result;
   for (const p of REVALIDATE) revalidatePath(p);
-  return { ok: true };
+  return { ok: true as const };
 }

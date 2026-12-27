@@ -260,6 +260,7 @@ export async function revenueHarness() {
     findUnique: async () => ({ id: 1, yearBE: 2569, label: "2569", months }),
   };
   db.$queryRaw = async (strings: any, ...values: any[]) => {
+    if (String(strings[0]).includes("unnest")) return [{ n: 0 }];
     if (
       !String(strings[0]).includes('"Business"') ||
       values[0] !== currentBusiness

@@ -1,4 +1,5 @@
 import "server-only";
+import { reviewedBankSalesPermission } from "@/lib/accounting-review-state";
 import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { getRevenueRules, revenueRevision } from "./revenue-data";
@@ -78,6 +79,7 @@ export async function readBankCredit(
     throw Error("revenue.errBank");
   if (requireOpen)
     await assertRevenueOpen(db, businessId, statementDate(bank.date));
+  await reviewedBankSalesPermission(db, businessId, id);
   const used = await db.revenueReceipt.aggregate({
     where: { businessId, bankTransactionId: id, voidedAt: null },
     _sum: { amountSatang: true },

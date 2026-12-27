@@ -1,4 +1,5 @@
 "use server";
+import { createHash } from "node:crypto";
 
 import { MAX_EVIDENCE_BYTES } from "@/lib/evidence-upload";
 import { z } from "zod";
@@ -184,7 +185,7 @@ export async function uploadEvidenceFile(formData: FormData) {
         name: file.name || "evidence",
         mimeType,
         uploadedByName: session.user.name || session.user.email || null,
-        note: note ? `${marker} ${note}` : marker,
+        note: `${note ? `${marker} ${note}` : marker}\nDOCUMENT_CONTENT_SHA256:${createHash("sha256").update(buffer).digest("hex")}`,
       },
     });
 
