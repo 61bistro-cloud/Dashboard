@@ -69,14 +69,16 @@ test("concurrent overlapping uploads serialize to one set of bank movements", as
   assert.equal(h.state.bankTransaction.length, 2);
   assert.equal(h.state.statementImportRow.length, 2);
 });
-test("source links still prevent reimporting a date/description-adjusted row from the same file", async () => {
+test("original source facts prevent duplicate adjusted rows even when the bank re-exports a different PDF", async () => {
   const h = await statementHarness(),
     d = await h.prepare(),
     input = h.commitInput(d.batchId);
   input.rows[0].date = "2027-01-02";
   input.rows[0].description = "Reviewed description";
   await h.commit(input);
-  const next = await h.prepare(),
+  const reexport = h.draft();
+  reexport.fileHash = "b".repeat(64);
+  const next = await h.prepare(reexport),
     result = await h.commit(h.commitInput(next.batchId));
   assert.equal(result.inserted, 0);
   assert.equal(h.state.bankTransaction.length, 2);

@@ -19,6 +19,7 @@ import {
   newStatementSeen,
   rememberStatementRow,
   isDuplicateStatementRow,
+  statementSourceRowSchema,
 } from "@/lib/statement-provenance";
 
 type Database = Prisma.TransactionClient;
@@ -99,6 +100,38 @@ async function context(
   return { account, bank, calendarMonth, month, opening };
 }
 
+async function originalSources(
+  db: Database,
+  businessId: number,
+  accountId: number,
+  fiscalMonthId: number,
+  calendarMonth: string
+) {
+  const linked = await db.statementImportRow.findMany({
+    where: { businessId, batch: { businessId, accountId, fiscalMonthId } },
+    select: {
+      sourceKey: true,
+      originalRow: true,
+      batch: { select: { status: true } },
+    },
+    take: STATEMENT_MAX_ROWS + 1,
+  });
+  if (linked.length > STATEMENT_MAX_ROWS) throw Error("statement.errLimit");
+  const known = new Set(linked.map((r) => r.sourceKey)),
+    seen = newStatementSeen();
+  for (const source of linked) {
+    const original = statementSourceRowSchema.safeParse(source.originalRow);
+    if (
+      !original.success ||
+      source.batch.status !== "COMMITTED" ||
+      !original.data.date.startsWith(calendarMonth + "-")
+    )
+      throw Error("statement.errStored");
+    rememberStatementRow(seen, original.data);
+  }
+  return { known, seen };
+}
+
 /** Only called with actual parser output inside the guarded Business-lock transaction. */
 export async function prepareStatementImport(
   db: Database,
@@ -118,6 +151,27 @@ export async function prepareStatementImport(
     scope.calendarMonth !== data.manifest.calendarMonth
   )
     throw Error("statement.errScope");
+  const sources = await originalSources(
+    db,
+    data.businessId,
+    data.accountId,
+    data.fiscalMonthId,
+    scope.calendarMonth
+  );
+  const duplicateIndices = data.manifest.rows
+    .filter(
+      (row) =>
+        sources.known.has(
+          statementSourceKey(
+            data.businessId,
+            data.accountId,
+            data.fiscalMonthId,
+            data.fileHash,
+            row.idx
+          )
+        ) || isDuplicateStatementRow(sources.seen, row)
+    )
+    .map((row) => row.idx);
   const id = randomUUID();
   await db.statementImportBatch.create({
     data: {
@@ -147,7 +201,7 @@ export async function prepareStatementImport(
       createdAt: now,
     },
   });
-  return { batchId: id };
+  return { batchId: id, duplicateIndices };
 }
 
 type Projection = {
@@ -256,20 +310,13 @@ export async function commitStatementImport(
     take: STATEMENT_MAX_ROWS + 1,
   });
   if (existing.length > STATEMENT_MAX_ROWS) throw Error("statement.errLimit");
-  const keys = selection.rows.map((r) =>
-    statementSourceKey(
+  const { known, seen: originalSeen } = await originalSources(
+      db,
       data.businessId,
       data.accountId,
       data.fiscalMonthId,
-      batch.fileHash,
-      r.idx
-    )
-  );
-  const linked = await db.statementImportRow.findMany({
-    where: { businessId: data.businessId, sourceKey: { in: keys } },
-    select: { sourceKey: true },
-  });
-  const known = new Set(linked.map((r) => r.sourceKey)),
+      scope.calendarMonth
+    ),
     seen = newStatementSeen();
   for (const r of existing)
     rememberStatementRow(seen, {
@@ -290,11 +337,16 @@ export async function commitStatementImport(
       batch.fileHash,
       row.idx
     );
-    if (known.has(key) || isDuplicateStatementRow(seen, row)) {
+    if (
+      known.has(key) ||
+      isDuplicateStatementRow(seen, row) ||
+      isDuplicateStatementRow(originalSeen, row.original)
+    ) {
       skipped++;
       continue;
     }
     rememberStatementRow(seen, row);
+    rememberStatementRow(originalSeen, row.original);
     known.add(key);
     insert.push(row);
   }

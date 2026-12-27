@@ -57,6 +57,7 @@ const sourceRow = z
     (r) => !(Number(r.deposit) > 0 && Number(r.withdraw) > 0),
     "statement.errRows"
   );
+export const statementSourceRowSchema = sourceRow;
 export const statementManifestSchema = z
   .object({
     schemaVersion: z.literal(STATEMENT_MANIFEST_VERSION),
@@ -110,6 +111,7 @@ const selectedRow = z
     categoryId: z.number().int().positive().nullable(),
   })
   .strict();
+export const statementSelectedRowSchema = selectedRow;
 export const commitStatementSchema = z
   .object({
     businessId: z.number().int().positive(),
@@ -126,6 +128,8 @@ export const commitStatementSchema = z
 export type StatementCommit = z.output<typeof commitStatementSchema>;
 export const statementHash = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
+export const statementFileHash = (value: ArrayBuffer) =>
+  createHash("sha256").update(new Uint8Array(value)).digest("hex");
 export function statementManifestHash(
   businessId: number,
   accountId: number,
@@ -230,9 +234,10 @@ export function validateStatementSelection(
       if (seen.has(row.idx)) throw Error("statement.errRows");
       seen.add(row.idx);
       const original = manifest.rows[row.idx];
+      if (!row.date.startsWith(manifest.calendarMonth + "-"))
+        throw Error("statement.errMonth");
       if (
         !original ||
-        !row.date.startsWith(manifest.calendarMonth + "-") ||
         row.time !== original.time ||
         row.deposit !== original.deposit ||
         row.withdraw !== original.withdraw ||

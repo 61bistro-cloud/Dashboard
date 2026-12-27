@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { parseKbankPdf, suggestCategoryName } from "@/lib/kbank-parser";
 import { requireBusiness } from "@/lib/business";
+import type { commitStatementSchema } from "@/lib/statement-provenance";
 import {
   supportsStatement,
   accountKind,
@@ -20,6 +21,8 @@ function revalidateBankCosts() {
   for (const path of [
     "/bank",
     "/bank/evidence",
+    "/bank/imports",
+    "/cash-review",
     "/cost-setup",
     "/",
     "/daily-pl",
@@ -439,6 +442,9 @@ export type PreviewTx = {
 
 export type ParseStatementResult = {
   ok: boolean;
+  batchId?: string;
+  selectedFileRows?: number;
+  totalFileRows?: number;
   scopeNotice?: string;
   message?: string;
   needPassword?: boolean;
@@ -591,56 +597,71 @@ export async function parseStatementPdf(
       };
     });
 
+    const [
+      { revenueAction },
+      { prepareStatementImport },
+      { prepareStatementSchema, statementFileHash, STATEMENT_ERROR_CODES },
+    ] = await Promise.all([
+      import("@/lib/revenue-action-server"),
+      import("@/lib/statement-import-service"),
+      import("@/lib/statement-provenance"),
+    ]);
+    const prepared = await revenueAction(
+      prepareStatementSchema,
+      {
+        businessId: biz.id,
+        accountId,
+        fiscalMonthId: monthId,
+        bank: parsed.bank,
+        fileName:
+          (file.name.split(/[\\/]/).pop() || "statement.pdf")
+            .normalize("NFC")
+            .replace(
+              /[\p{Default_Ignorable_Code_Point}\u0000-\u001f\u007f]/gu,
+              ""
+            )
+            .slice(0, 240) || "statement.pdf",
+        fileHash: statementFileHash(buf),
+        fileBytes: file.size,
+        manifest: {
+          schemaVersion: 1,
+          calendarMonth: `${context.month.calendarYear}-${String(context.month.calendarMonth).padStart(2, "0")}`,
+          rows: statementRows.map((row, idx) => ({ idx, ...row })),
+          openingBalance,
+        },
+      },
+      ["OWNER", "ACCOUNTANT"],
+      (tx, data, actor) => prepareStatementImport(tx, data, actor),
+      true,
+      STATEMENT_ERROR_CODES
+    );
+    if (!prepared.ok)
+      return { ok: false, message: prepared.message, preview: [] };
     return {
       ok: true,
-      preview,
+      batchId: prepared.value.batchId,
+      selectedFileRows: statementRows.length,
+      totalFileRows: parsed.rows.length,
+      preview: preview.map((row) => ({
+        ...row,
+        duplicate:
+          row.duplicate ||
+          (prepared.value.duplicateIndices ?? []).includes(row.idx),
+      })),
       openingBalance,
       scopeNotice,
       rawText: parsed.rawText.join("\n\n"),
     };
-  } catch (e) {
-    // Log the real error to Vercel logs, but return a friendly string so the
-    // client never hits the generic "Server Components render" mask.
-    console.error("[parseStatementPdf] unexpected error:", e);
+  } catch {
+    // Do not send financial text or PDF passwords to platform logs.
+    console.error("[parseStatementPdf] unexpected processing failure");
     return {
       ok: false,
-      message: `เกิดข้อผิดพลาดในการประมวลผล: ${(e as Error).message ?? String(e)}`,
+      message: "statement.errStored",
       preview: [],
     };
   }
 }
-
-const importStatementSchema = z.object({
-  fiscalMonthId: z.coerce.number().int().positive(),
-  accountId: z.coerce.number().int().positive(),
-  // Optional: set the month's opening balance (ยอดยกมา) from the statement
-  setOpening: z.boolean().optional().default(false),
-  openingBalance: z.union([z.number(), z.null()]).optional(),
-  rows: z.array(
-    z.object({
-      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-      // HH:MM from the statement (for chronological sort). Null/absent → midnight.
-      time: z
-        .string()
-        .regex(/^\d{2}:\d{2}$/)
-        .nullable()
-        .optional(),
-      // Real statement rows can be quite long once channel text is included —
-      // bumped to 1000 so we never reject a parsed row for length alone.
-      description: z.string().min(1).max(1000),
-      deposit: moneyField,
-      withdraw: moneyField,
-      // Running balance after this row (for dedup). Null if not parseable.
-      balance: z.union([z.number(), z.null()]).optional(),
-      channel: z.string().max(500).optional().nullable().default(""),
-      note: z.string().max(500).optional().nullable().default(""),
-      categoryId: z.union([z.string(), z.number(), z.null()]).transform((v) => {
-        if (v == null || v === "" || v === "0") return null;
-        return Number(v);
-      }),
-    })
-  ),
-});
 
 export type ImportStatementResult = {
   ok: boolean;
@@ -713,149 +734,35 @@ function isDupRow(
 }
 
 export async function importStatementRows(
-  input: z.input<typeof importStatementSchema>
+  input: Omit<z.input<typeof commitStatementSchema>, "businessId">
 ): Promise<ImportStatementResult> {
   try {
-    const session = await requireAccess();
     const biz = await requireBusiness();
-
-    // safeParse instead of parse — we want the real Zod error message to
-    // surface to the client, not the generic Server Components mask.
-    const parsed = importStatementSchema.safeParse(input);
-    if (!parsed.success) {
-      console.error(
-        "[importStatementRows] validation failed:",
-        parsed.error.issues
-      );
-      const first = parsed.error.issues[0];
-      const path = first?.path?.join(".") || "input";
-      return {
-        ok: false,
-        inserted: 0,
-        message: `ข้อมูลบางช่องไม่ถูกต้อง (${path}): ${first?.message ?? "unknown"}`,
-      };
-    }
-    const data = parsed.data;
-
-    if (data.rows.length === 0) {
-      return { ok: false, inserted: 0, message: "ไม่มีรายการให้บันทึก" };
-    }
-
-    let context;
-    try {
-      context = await importContext(biz.id, data.accountId, data.fiscalMonthId);
-    } catch (error) {
-      return { ok: false, inserted: 0, message: (error as Error).message };
-    }
-    if (!rowsMatchMonth(data.rows, context.month))
-      return { ok: false, inserted: 0, message: WRONG_MONTH };
-    const categoryIds = [
-      ...new Set(
-        data.rows
-          .map((r) => r.categoryId)
-          .filter((id): id is number => id != null)
-      ),
-    ];
-    if (
-      categoryIds.length &&
-      (await prisma.transactionCategory.count({
-        where: { businessId: biz.id, id: { in: categoryIds } },
-      })) !== categoryIds.length
-    )
-      return {
-        ok: false,
-        inserted: 0,
-        message: "ไม่พบหมวดนี้ในธุรกิจปัจจุบัน",
-      };
-
-    // ── Dedup against what's already in this account ──
-    const existing = await prisma.bankTransaction.findMany({
-      where: { businessId: biz.id, accountId: data.accountId },
-      select: {
-        date: true,
-        deposit: true,
-        withdraw: true,
-        balanceAfter: true,
-        description: true,
-      },
-    });
-    const seen = newSeen();
-    for (const t of existing) {
-      const dt = t.date.toISOString().slice(0, 16); // YYYY-MM-DDTHH:MM
-      addSeen(seen, dt, t.deposit, t.withdraw, t.description, t.balanceAfter);
-    }
-
-    const toInsert: typeof data.rows = [];
-    let skipped = 0;
-    for (const r of data.rows) {
-      const bal = r.balance ?? null;
-      const dt = `${r.date}T${r.time ?? "00:00"}`;
-      if (isDupRow(seen, dt, r.deposit, r.withdraw, r.description, bal)) {
-        skipped += 1;
-        continue;
-      }
-      addSeen(seen, dt, r.deposit, r.withdraw, r.description, bal);
-      toInsert.push(r);
-    }
-
-    let inserted = 0;
-    if (toInsert.length > 0) {
-      const result = await prisma.bankTransaction.createMany({
-        data: toInsert.map((r) => ({
-          businessId: biz.id,
-          fiscalMonthId: data.fiscalMonthId,
-          accountId: data.accountId,
-          categoryId: r.categoryId,
-          // Store full timestamp so rows sort by date+time (re-imports interleave
-          // correctly instead of appending at the end of the day).
-          date: new Date(`${r.date}T${r.time ?? "00:00"}:00Z`),
-          description: r.description,
-          deposit: r.deposit,
-          withdraw: r.withdraw,
-          balanceAfter: r.balance ?? null,
-          channel: r.channel || null,
-          note: r.note || null,
-          createdById: session.user.id,
-        })),
-      });
-      inserted = result.count;
-    }
-
-    // ── Optionally set the month's opening balance from the statement ──
-    if (data.setOpening && data.openingBalance != null) {
-      await prisma.accountOpening.upsert({
-        where: {
-          accountId_fiscalMonthId: {
-            accountId: data.accountId,
-            fiscalMonthId: data.fiscalMonthId,
-          },
-        },
-        update: { amount: data.openingBalance },
-        create: {
-          businessId: biz.id,
-          accountId: data.accountId,
-          fiscalMonthId: data.fiscalMonthId,
-          amount: data.openingBalance,
-        },
-      });
-    }
-
+    const [
+      { revenueAction },
+      { commitStatementImport },
+      { commitStatementSchema, STATEMENT_ERROR_CODES },
+    ] = await Promise.all([
+      import("@/lib/revenue-action-server"),
+      import("@/lib/statement-import-service"),
+      import("@/lib/statement-provenance"),
+    ]);
+    const result = await revenueAction(
+      commitStatementSchema,
+      { ...input, businessId: biz.id },
+      ["OWNER", "ACCOUNTANT"],
+      (tx, data, actor) => commitStatementImport(tx, data, actor),
+      true,
+      STATEMENT_ERROR_CODES
+    );
+    if (!result.ok) return { ok: false, inserted: 0, message: result.message };
     revalidateBankCosts();
     return {
       ok: true,
-      inserted,
-      skipped,
-      message:
-        skipped > 0
-          ? `บันทึก ${inserted} รายการ — ข้ามรายการซ้ำ ${skipped} รายการ`
-          : undefined,
+      inserted: result.value.inserted,
+      skipped: result.value.skipped,
     };
-  } catch (e) {
-    console.error("[importStatementRows] unexpected error:", e);
-    return {
-      ok: false,
-      inserted: 0,
-      message: `บันทึกไม่สำเร็จ: ${(e as Error).message ?? String(e)}`,
-    };
+  } catch {
+    return { ok: false, inserted: 0, message: "statement.errAccess" };
   }
 }

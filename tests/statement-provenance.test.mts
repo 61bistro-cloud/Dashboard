@@ -112,7 +112,7 @@ test("date/description edits retain original facts, are visibly marked adjusted 
         manifest,
         m.commitStatementSchema.parse(input)
       ),
-    /statement.errRows/
+    /statement.errMonth/
   );
 });
 test("opening balance use requires a deliberate confirmation and the exact parsed amount", async () => {

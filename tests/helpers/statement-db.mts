@@ -8,12 +8,31 @@ import { loadModules } from "./modules.mts";
 import { revenueHarness } from "./revenue-db.mts";
 export async function statementHarness() {
   const h = await revenueHarness();
+  const context = {
+    actor: "alice",
+    role: "OWNER",
+    businessId: 1,
+    loggedIn: true,
+  };
+  const clock = { now: new Date("2027-01-02T00:00:00Z") };
+  class StatementDate extends Date {
+    constructor(value?: any) {
+      super(value ?? clock.now.getTime());
+    }
+  }
   let failure: string | null = null,
     nextBankId = 1000;
   const queries: any[] = [],
     bulkSizes: number[] = [];
   const matches = (row: any, where: any = {}): boolean =>
     Object.entries(where).every(([k, v]: any) => {
+      if (k === "batch")
+        return matches(
+          h.state.statementImportBatch.find(
+            (b: any) => b.id === row.batchId && b.businessId === row.businessId
+          ) ?? {},
+          v
+        );
       if (!(k in row) && k.includes("_")) return matches(row, v);
       if (v && typeof v === "object" && !(v instanceof Date))
         return Object.entries(v).every(([op, x]: any) =>
@@ -102,20 +121,28 @@ export async function statementHarness() {
     };
   }
   // Honor Prisma select for base readers so stored snapshots contain precisely the selected fields.
+  const project = (row: any, selection: any): any =>
+    Object.fromEntries(
+      Object.entries(selection)
+        .filter(([, value]) => value === true || !!(value as any)?.select)
+        .map(([key, value]: any) => {
+          if (value === true) return [key, row[key]];
+          const related =
+            key === "batch"
+              ? h.state.statementImportBatch.find(
+                  (b: any) =>
+                    b.id === row.batchId && b.businessId === row.businessId
+                )
+              : row[key];
+          return [key, project(related ?? {}, value.select)];
+        })
+    );
   for (const model of Object.values(h.db) as any[]) {
     if (!model?.findMany) continue;
     const read = model.findMany;
     model.findMany = async (q: any = {}) => {
       const rows = await read(q);
-      return q.select
-        ? rows.map((r: any) =>
-            Object.fromEntries(
-              Object.entries(q.select)
-                .filter(([, v]) => v === true)
-                .map(([k]) => [k, r[k]])
-            )
-          )
-        : rows;
+      return q.select ? rows.map((r: any) => project(r, q.select)) : rows;
     };
   }
   h.db.bankTransaction.createManyAndReturn = async ({ data, select }: any) => {
@@ -158,14 +185,18 @@ export async function statementHarness() {
     "@/lib/revenue": revenue,
     "@/lib/financial-health": financial,
   });
-  const service = await loadModules("lib/statement-import-service.ts", {
-    "node:crypto": crypto,
-    "@/lib/bank-account-options": options,
-    "@/lib/system-admin-policy": {
-      isSystemAdmin: (user: any) => policy.isSystemAdmin(user, {}),
+  const service = await loadModules(
+    "lib/statement-import-service.ts",
+    {
+      "node:crypto": crypto,
+      "@/lib/bank-account-options": options,
+      "@/lib/system-admin-policy": {
+        isSystemAdmin: (user: any) => policy.isSystemAdmin(user, {}),
+      },
+      "@/lib/statement-provenance": core,
     },
-    "@/lib/statement-provenance": core,
-  });
+    { Date: StatementDate }
+  );
   const now = new Date("2027-01-02T00:00:00Z");
   const draft = (count = 2) => ({
     businessId: 1,
@@ -229,6 +260,63 @@ export async function statementHarness() {
         clock
       )
     );
+  const parser = {
+    value: {
+      ok: true,
+      bank: "KBANK",
+      rows: draft().manifest.rows.map(({ idx, ...r }: any) => r),
+      openingBalance: 1000,
+      rawText: [],
+    },
+    calls: [] as any[],
+  };
+  const shared = {
+    zod: { z },
+    "@/lib/prisma": { prisma: h.db },
+    "@/lib/bank-account-options": options,
+    "@/auth": {
+      auth: async () =>
+        context.loggedIn
+          ? { user: { id: context.actor, role: context.role } }
+          : null,
+    },
+    "@/lib/business": {
+      requireBusiness: async () => ({ id: context.businessId }),
+    },
+    "@/lib/system-admin-policy": {
+      isSystemAdmin: (user: any) => policy.isSystemAdmin(user, {}),
+    },
+    "next/cache": { revalidatePath: (p: string) => h.invalidated.push(p) },
+  };
+  const guard = await loadModules("lib/revenue-action-server.ts", {
+    ...shared,
+    "node:crypto": crypto,
+  });
+  const bankActions = await loadModules("app/(app)/bank/actions.ts", {
+    ...shared,
+    "@/lib/revenue-action-server": guard,
+    "@/lib/statement-import-service": service,
+    "@/lib/statement-provenance": core,
+    "@/lib/bank-revenue-deletion": h.deletion,
+    "@/lib/kbank-parser": {
+      parseKbankPdf: async (bytes: ArrayBuffer, password: string) => {
+        parser.calls.push({ bytes: bytes.byteLength, password });
+        return parser.value;
+      },
+      suggestCategoryName: () => null,
+    },
+  });
+  const form = () => {
+    const f = new FormData();
+    f.set("file", new File(["synthetic-pdf-bytes"], "statement.pdf"));
+    f.set("accountId", "10");
+    f.set("fiscalMonthId", "10");
+    return f;
+  };
+  const publicInput = (batchId: string, patch: any = {}) => {
+    const { businessId, ...input } = commitInput(batchId, patch);
+    return input;
+  };
   return {
     ...h,
     core,
@@ -242,6 +330,16 @@ export async function statementHarness() {
     commit,
     fail: (name: string) => {
       failure = name;
+    },
+    context,
+    clock,
+    parser,
+    bankActions,
+    form,
+    publicInput,
+    selectBusiness: (id: number) => {
+      context.businessId = id;
+      h.select(id);
     },
   };
 }
