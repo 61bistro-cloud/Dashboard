@@ -1,5 +1,12 @@
 # Receipt and grouped evidence accounting
 
+This draft is parked while the separate 2570 usability/workflow release uses
+the already available financial and manual-import paths. The unfinished
+`evidence-group-suggestions.ts` helper is retained as a checkpoint only; it is
+not imported by the application and has not passed its own acceptance tests.
+Do not include this branch's proposed schema or connector activation in the
+schema-free workflow release.
+
 This phase is prepared on an isolated feature branch. Its SQL is a proposal;
 it has not been approved or applied to a production database. FoodStory source
 activation and new AI/provider permissions remain independent release gates.
