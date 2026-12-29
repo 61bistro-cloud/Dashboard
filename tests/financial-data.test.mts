@@ -143,6 +143,7 @@ async function harness() {
         (await db[name].findMany({ ...q, take: 1 }))[0] ?? null,
     };
   }
+  db.$queryRaw = async () => [{ n: 0 }];
   const m = await loadModules("lib/financial-data.ts", {
     "node:crypto": crypto,
     "@/lib/prisma": { prisma: db },

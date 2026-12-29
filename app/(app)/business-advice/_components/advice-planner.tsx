@@ -22,6 +22,7 @@ type Props = {
   monthLabel: string;
   yearLabel: string;
   revenue: number;
+  sourceComplete?: boolean;
   billCount: number;
   salesDays: number;
   costs: AdviceCost[];
@@ -39,6 +40,7 @@ type Props = {
 };
 export function AdvicePlanner(p: Props) {
   const { ui, uiLocale } = useUi();
+  const sourceComplete = p.sourceComplete !== false;
   const money = (n: number | null | undefined) =>
     n == null
       ? "—"
@@ -61,7 +63,8 @@ export function AdvicePlanner(p: Props) {
       0
     ),
     variable = totalCost - fixed;
-  const observed = p.revenue > 0 ? (variable / p.revenue) * 100 : null;
+  const observed =
+    sourceComplete && p.revenue > 0 ? (variable / p.revenue) * 100 : null;
   const rateText =
     rateOverride === null
       ? observed === null
@@ -73,7 +76,9 @@ export function AdvicePlanner(p: Props) {
     openDays = numericInput(open),
     remainingDays = numericInput(remaining);
   const averageObserved =
-    p.billCount > 0 && p.revenue > 0 ? p.revenue / p.billCount : null;
+    sourceComplete && p.billCount > 0 && p.revenue > 0
+      ? p.revenue / p.billCount
+      : null;
   const average = ticket === "" ? averageObserved : numericInput(ticket);
   const inputValid =
     rate !== null &&
@@ -83,7 +88,7 @@ export function AdvicePlanner(p: Props) {
     openDays <= p.daysInMonth &&
     remainingDays <= p.timing.remainingDays &&
     (ticket === "" || average !== null);
-  const calculated = inputValid
+  const rawCalculated = inputValid
     ? calculateAdvice({
         revenue: p.revenue,
         billCount: p.billCount,
@@ -95,6 +100,15 @@ export function AdvicePlanner(p: Props) {
         averageBill: average,
       })
     : null;
+  const calculated =
+    rawCalculated && !sourceComplete
+      ? {
+          ...rawCalculated,
+          remainingTarget: null,
+          remainingBreakEven: null,
+          remainingBills: null,
+        }
+      : rawCalculated;
   const result = confirmed && totalCost > 0 ? calculated : null;
   const annual = p.yearRows
     .filter((r) => r.elapsed)
@@ -132,6 +146,11 @@ export function AdvicePlanner(p: Props) {
   }
   return (
     <div className="space-y-6">
+      {!sourceComplete && (
+        <p role="status" className="rounded-xl bg-amber-500/10 p-3 text-sm">
+          {ui("foodstory.coveragePartial")}
+        </p>
+      )}
       <section className="relative overflow-hidden rounded-card border border-accent/20 bg-accent/5 p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2 rounded-pill border border-accent/20 px-3 py-1 text-xs text-accent">

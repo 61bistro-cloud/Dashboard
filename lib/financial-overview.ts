@@ -17,6 +17,10 @@ import {
 import { dateInput, revenueSource } from "@/lib/revenue";
 import { getRevenueDays } from "@/lib/revenue-data";
 import type { CalendarMonth } from "@/lib/calendar";
+import {
+  getFoodstoryCoverage,
+  type FoodstoryCoverage,
+} from "@/lib/foodstory-coverage";
 
 /** Read-only presentation. A missing plan/review is not a zero-valued balance. */
 export async function getFinancialOverview(
@@ -39,6 +43,14 @@ export async function getFinancialOverview(
   }
   let source: "POS" | "MANUAL" = "POS";
   let targets: ReturnType<typeof calculateFinancialTargets> | null = null;
+  let salesCoverage: FoodstoryCoverage = {
+    available: true,
+    connected: false,
+    complete: true,
+    missingReports: [],
+    waitingReports: [],
+    reviewReports: [],
+  };
   if (plan) {
     try {
       const sales = versions.asOfDate
@@ -66,6 +78,20 @@ export async function getFinancialOverview(
         now,
         salesBusinessDate(source, now)
       );
+      if (versions.asOfDate && source === "POS") {
+        const through =
+          salesBusinessDate(source, now) < versions.asOfDate
+            ? salesBusinessDate(source, now)
+            : versions.asOfDate;
+        if (through >= versions.bounds.start)
+          salesCoverage = await getFoodstoryCoverage(
+            db,
+            businessId,
+            versions.bounds.start,
+            through,
+            now
+          );
+      }
     } catch (e) {
       const message = (e as { message?: unknown } | null)?.message;
       if (!["finance.errStored", "revenue.errStored"].includes(String(message)))
@@ -106,6 +132,7 @@ export async function getFinancialOverview(
     plan,
     targets,
     source,
+    salesCoverage,
     cash,
     requiredCashAsOfDate: versions.asOfDate,
   };

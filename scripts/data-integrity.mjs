@@ -47,6 +47,23 @@ try {
   // Discover optional additive tables before taking the consistent data snapshot.
   // This keeps old databases readable without omitting the new ledger from backups.
   const optionalFamilies = [
+    [
+      "BankMovementReview",
+      "ReceiptDraft",
+      "EvidenceMatchGroup",
+      "EvidenceBankAllocation",
+      "EvidenceDocumentAllocation",
+      "CostTargetState",
+      "ExpenseRecognition",
+      "AccountingReviewAudit",
+    ],
+    [
+      "FoodstoryConnection",
+      "FoodstorySyncRun",
+      "FoodstoryInvoiceLink",
+      "FoodstoryAudit",
+    ],
+    ["StatementImportBatch", "StatementImportRow"],
     ["FinancialPlanVersion", "CashPositionReview", "FinancialAudit"],
     ["RevenueSourceRule", "ManualSale", "RevenueReceipt"],
     [

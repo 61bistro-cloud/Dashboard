@@ -9,7 +9,10 @@ import type { Prisma, Role } from "@prisma/client";
 import { createHash, timingSafeEqual } from "node:crypto";
 export const REVENUE_VIEWS = [
   "/pos-sales",
+  "/pos-sales/foodstory",
   "/bank",
+  "/bank/review",
+  "/bank/evidence",
   "/",
   "/daily-pl",
   "/monthly-pl",
@@ -37,7 +40,8 @@ export async function revenueAction<S extends z.ZodType<any>, R>(
     actor: string
   ) => Promise<R>,
   write = true,
-  reportedErrors: readonly string[] = []
+  reportedErrors: readonly string[] = [],
+  timeoutMs = 15000
 ) {
   try {
     const session = await auth();
@@ -78,7 +82,10 @@ export async function revenueAction<S extends z.ZodType<any>, R>(
           throw Error("revenue.errAccess");
         return operation(tx, data, actor.id);
       },
-      { isolationLevel: "Serializable", timeout: 15000 }
+      {
+        isolationLevel: "Serializable",
+        timeout: Math.min(60000, Math.max(15000, timeoutMs)),
+      }
     );
     if (write) for (const view of REVENUE_VIEWS) revalidatePath(view);
     return { ok: true as const, value };

@@ -51,8 +51,9 @@ export function AttachButton({
   function onRemove(id: number) {
     setErr(null);
     startTransition(async () => {
-      await removeAttachment(id);
-      router.refresh();
+      const result = await removeAttachment(id);
+      if (!result.ok) setErr(ui(result.message));
+      else router.refresh();
     });
   }
 

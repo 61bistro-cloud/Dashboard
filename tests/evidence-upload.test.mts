@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
 import { z } from "zod";
+import * as crypto from "node:crypto";
 import {
   MAX_EVIDENCE_BYTES,
   uploadEvidenceQueue,
@@ -146,6 +147,7 @@ async function server({
   };
   const ctx = vm.createContext({ File, FormData, Buffer, console });
   const deps: Record<string, any> = {
+    "node:crypto": crypto,
     "@/lib/inbox-domain": { inboxEnabled: () => false },
     "@/lib/evidence-upload": { MAX_EVIDENCE_BYTES },
     zod: { z },

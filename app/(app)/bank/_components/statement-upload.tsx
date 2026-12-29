@@ -2,11 +2,12 @@
 
 import { useUi } from "@/lib/i18n/use-ui";
 
-import { useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { FileUp, Loader2, Check, AlertCircle } from "lucide-react";
 import { parseStatementPdf, importStatementRows } from "../actions";
 import type { PreviewTx } from "../actions";
 import { fmtTHB } from "@/lib/fiscal";
+import { InlineHelp } from "@/components/inline-help";
 
 type Cat = { id: number; name: string; kind: string };
 
@@ -27,6 +28,8 @@ export function StatementUpload({
   categories: Cat[];
 }) {
   const { ui } = useUi();
+  const fieldId = useId(),
+    form = useRef<HTMLFormElement>(null);
   const [pending, startTransition] = useTransition();
   const [scopeNotice, setScopeNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +39,9 @@ export function StatementUpload({
   const [imported, setImported] = useState<number | null>(null);
   const [skipped, setSkipped] = useState(0);
   const [openingBalance, setOpeningBalance] = useState<number | null>(null);
-  const [setOpening, setSetOpening] = useState(true);
+  const [setOpening, setSetOpening] = useState(false);
+  const [batchId, setBatchId] = useState<string | null>(null);
+  const [sourceName, setSourceName] = useState("");
   const [hideDuplicates, setHideDuplicates] = useState(true);
 
   function onParse(formData: FormData) {
@@ -47,17 +52,41 @@ export function StatementUpload({
     setImported(null);
     setSkipped(0);
     setHideDuplicates(true);
+    setBatchId(null);
+    setRows([]);
+    const file = formData.get("file");
+    if (file instanceof File && file.size > 4 * 1024 * 1024) {
+      setError(ui("statement.webSize"));
+      return;
+    }
     startTransition(async () => {
       try {
         const result = await parseStatementPdf(formData);
         if (!result.ok) {
-          setError(result.message ?? ui("อ่าน PDF ไม่ได้"));
+          setError(ui(result.message ?? "อ่าน PDF ไม่ได้"));
           if (result.needPassword) setNeedPassword(true);
           if (result.wrongPassword) setWrongPassword(true);
           setRows([]);
           return;
         }
-        setScopeNotice(result.scopeNotice ?? null);
+        if (!result.batchId) {
+          setError(ui("statement.errExpired"));
+          return;
+        }
+        setBatchId(result.batchId);
+        setSourceName(file instanceof File ? file.name : "");
+        setScopeNotice(
+          result.selectedFileRows !== undefined &&
+            result.totalFileRows !== undefined &&
+            result.selectedFileRows < result.totalFileRows
+            ? ui("statement.scope {v0} {v1}", {
+                v0: result.selectedFileRows,
+                v1: result.totalFileRows,
+              })
+            : result.scopeNotice
+              ? ui(result.scopeNotice)
+              : null
+        );
         setRows(
           result.preview.map((r) => ({
             ...r,
@@ -66,12 +95,12 @@ export function StatementUpload({
           }))
         );
         setOpeningBalance(result.openingBalance ?? null);
-        setSetOpening(result.openingBalance != null);
+        setSetOpening(false);
         if (result.preview.length === 0) {
           setError(ui("ไม่พบรายการใน PDF นี้ — รูปแบบไฟล์อาจไม่รองรับ"));
         }
-      } catch (e) {
-        setError((e as Error).message);
+      } catch {
+        setError(ui("statement.errInput"));
       }
     });
   }
@@ -81,6 +110,10 @@ export function StatementUpload({
     setImported(null);
     setSkipped(0);
     const selectedRows = rows.filter((r) => r.selected);
+    if (!batchId) {
+      setError(ui("statement.errExpired"));
+      return;
+    }
     if (selectedRows.length === 0) {
       setError(ui("กรุณาเลือกอย่างน้อย 1 รายการ"));
       return;
@@ -88,14 +121,17 @@ export function StatementUpload({
     startTransition(async () => {
       try {
         const result = await importStatementRows({
+          batchId,
           fiscalMonthId,
           accountId,
           setOpening: setOpening && openingBalance != null,
+          openingConfirmed: setOpening && openingBalance != null,
           openingBalance,
           rows: selectedRows.map((r) => ({
+            idx: r.idx,
             date: r.date,
             time: r.time,
-            description: r.description.slice(0, 1000) || "(ไม่มีรายละเอียด)",
+            description: r.description.slice(0, 1000) || ui("ไม่มีรายละเอียด"),
             deposit: r.deposit,
             withdraw: r.withdraw,
             balance: r.balance,
@@ -108,11 +144,14 @@ export function StatementUpload({
           setImported(result.inserted);
           setSkipped(result.skipped ?? 0);
           setRows([]);
+          setBatchId(null);
+          setSourceName("");
+          form.current?.reset();
         } else {
-          setError(result.message ?? ui("บันทึกไม่สำเร็จ"));
+          setError(ui(result.message ?? "บันทึกไม่สำเร็จ"));
         }
-      } catch (e) {
-        setError((e as Error).message);
+      } catch {
+        setError(ui("revenue.errSave"));
       }
     });
   }
@@ -128,15 +167,15 @@ export function StatementUpload({
   const visibleRows = hideDuplicates ? rows.filter((r) => !r.duplicate) : rows;
 
   return (
-    <div className="border-t border-hairline-soft">
+    <fieldset
+      disabled={pending}
+      className="min-w-0 border-t border-hairline-soft"
+    >
       <details className="group">
-        <summary className="cursor-pointer px-5 py-3 flex items-center justify-between hover:bg-surface">
+        <summary className="min-h-11 cursor-pointer px-5 py-3 flex items-center justify-between hover:bg-surface">
           <div className="flex items-center gap-2 text-sm font-medium">
             <FileUp className="h-4 w-4 text-muted-soft" strokeWidth={1.75} />
-            {ui(
-              "นำเข้า PDF Statement (กสิกร / ไทยพาณิชย์ / กรุงศรี / กรุงไทย / กรุงเทพ) —"
-            )}{" "}
-            {accountName}
+            {ui("statement.uploadTitle")} {accountName}
           </div>
           <span className="text-xs text-muted group-open:hidden">
             {ui("เปิด ▾")}
@@ -149,39 +188,52 @@ export function StatementUpload({
         <div className="px-5 pb-5 pt-2 space-y-4">
           {/* Step 1: Upload */}
           <form
-            action={onParse}
+            ref={form}
+            method="post"
+            onSubmit={(event) => {
+              event.preventDefault();
+              onParse(new FormData(event.currentTarget));
+            }}
             className="flex flex-wrap items-end gap-3 rounded-card bg-surface p-3"
           >
             <input type="hidden" name="accountId" value={accountId} />
             <input type="hidden" name="fiscalMonthId" value={fiscalMonthId} />
-            <div className="flex-1 min-w-[240px]">
-              <label className="block text-xs text-muted mb-1">
+            <div className="w-full min-w-0 sm:flex-1 sm:min-w-[240px]">
+              <label
+                htmlFor={`${fieldId}-file`}
+                className="block text-xs text-muted mb-1"
+              >
                 {ui("ไฟล์ Statement (PDF)")}
               </label>
               <input
                 type="file"
+                id={`${fieldId}-file`}
                 name="file"
                 accept="application/pdf,.pdf"
                 required
-                className="block w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-pill file:border-0 file:bg-ink file:text-canvas file:cursor-pointer"
+                className="block min-h-11 w-full text-xs file:mr-3 file:min-h-11 file:px-3 file:rounded-pill file:border-0 file:bg-ink file:text-canvas file:cursor-pointer"
               />
             </div>
-            <div className="w-48">
-              <label className="block text-xs text-muted mb-1">
+            <div className="w-full min-w-0 sm:w-48">
+              <label
+                htmlFor={`${fieldId}-password`}
+                className="block text-xs text-muted mb-1"
+              >
                 {ui("รหัสผ่าน PDF")}
               </label>
               <input
                 type="password"
+                id={`${fieldId}-password`}
                 name="password"
                 placeholder={ui("รหัสเปิดไฟล์จากธนาคาร")}
                 autoComplete="off"
-                className="block w-full rounded-pill border border-hairline bg-canvas px-3 py-1.5 text-xs"
+                className="block min-h-11 w-full rounded-pill border border-hairline bg-canvas px-3 py-2 text-xs"
               />
             </div>
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex items-center gap-1.5 rounded-pill bg-ink px-4 py-1.5 text-xs font-medium text-canvas disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-ink px-4 py-2 text-xs font-medium text-canvas disabled:opacity-50"
             >
               {pending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -192,11 +244,14 @@ export function StatementUpload({
             </button>
           </form>
 
-          <p className="text-xs text-muted">
-            {ui(
-              "กรุงเทพ: ใช้วันเดือนปีเกิดตามที่ธนาคารกำหนด • กรุงไทย: ใช้เลขบัตรประชาชนเจ้าของบัญชี • ธนาคารอื่นตรวจวิธีตั้งรหัสในอีเมล Statement"
-            )}
-          </p>
+          <p className="text-xs text-muted">{ui("statement.webSizeHint")}</p>
+          <InlineHelp title={ui("statement.passwordHelp")}>
+            <p>
+              {ui(
+                "กรุงเทพ: ใช้วันเดือนปีเกิดตามที่ธนาคารกำหนด • กรุงไทย: ใช้เลขบัตรประชาชนเจ้าของบัญชี • ธนาคารอื่นตรวจวิธีตั้งรหัสในอีเมล Statement"
+              )}
+            </p>
+          </InlineHelp>
           {scopeNotice && rows.length > 0 && (
             <p
               role="status"
@@ -207,10 +262,13 @@ export function StatementUpload({
           )}
 
           {error && (
-            <div className="flex items-start gap-2 rounded-card border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-card border border-red-200 bg-red-50 p-3 text-xs text-red-800"
+            >
               <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
               <div>
-                {ui(error)}
+                <p>{ui(error)}</p>
                 {needPassword && (
                   <div className="mt-1 text-red-700/80">
                     {ui(
@@ -228,7 +286,10 @@ export function StatementUpload({
           )}
 
           {imported != null && (
-            <div className="flex items-center gap-2 rounded-card border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+            <div
+              role="status"
+              className="flex items-center gap-2 rounded-card border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800"
+            >
               <Check className="h-4 w-4 shrink-0" />
               <span>
                 {ui("บันทึก")} {imported} {ui("รายการเรียบร้อย")}{" "}
@@ -245,6 +306,9 @@ export function StatementUpload({
           {/* Step 2: Preview table */}
           {rows.length > 0 && (
             <div className="space-y-2">
+              <p className="break-words text-xs text-muted">
+                {ui("statement.tracked {v0}", { v0: sourceName })}
+              </p>
               {/* Opening balance from the statement */}
               {openingBalance != null && (
                 <label className="flex items-start gap-2 rounded-card border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900 cursor-pointer">
@@ -255,14 +319,12 @@ export function StatementUpload({
                     className="mt-0.5 accent-sky-600"
                   />
                   <span>
-                    {ui("ตั้ง")} <strong>{ui("ยอดยกมา")}</strong>{" "}
-                    {ui("ของเดือนนี้ =")}{" "}
-                    <strong className="tabular-nums">
-                      {fmtTHB(openingBalance)}
-                    </strong>{" "}
-                    {ui(
-                      "(อ่านหรือคำนวณจาก Statement ของเดือนที่เลือก) — ตรวจยอดก่อนยืนยันนำเข้า"
-                    )}
+                    {ui("statement.openingConfirm {v0}", {
+                      v0: fmtTHB(openingBalance),
+                    })}
+                    <span className="mt-1 block">
+                      {ui("statement.openingHint")}
+                    </span>
                   </span>
                 </label>
               )}
@@ -277,7 +339,7 @@ export function StatementUpload({
                   <button
                     type="button"
                     onClick={() => setHideDuplicates((v) => !v)}
-                    className="shrink-0 underline hover:text-amber-950"
+                    className="min-h-11 shrink-0 underline hover:text-amber-950"
                   >
                     {hideDuplicates ? ui("แสดงรายการซ้ำ") : ui("ซ่อนรายการซ้ำ")}
                   </button>
@@ -290,7 +352,7 @@ export function StatementUpload({
                   {ui("— เลือก")} {selectedCount}{" "}
                   {ui("รายการ ✓ ตรวจสอบและแก้หมวดก่อนยืนยัน")}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() =>
@@ -298,7 +360,7 @@ export function StatementUpload({
                         prev.map((r) => ({ ...r, selected: !r.duplicate }))
                       )
                     }
-                    className="text-xs text-ink/75 underline hover:text-ink"
+                    className="min-h-11 text-xs text-ink/75 underline hover:text-ink"
                   >
                     {ui("เลือกทั้งหมด")}
                   </button>
@@ -310,7 +372,7 @@ export function StatementUpload({
                         prev.map((r) => ({ ...r, selected: false }))
                       )
                     }
-                    className="text-xs text-ink/75 underline hover:text-ink"
+                    className="min-h-11 text-xs text-ink/75 underline hover:text-ink"
                   >
                     {ui("ล้างการเลือก")}
                   </button>
@@ -318,7 +380,7 @@ export function StatementUpload({
                   <button
                     type="button"
                     onClick={() => setRows([])}
-                    className="text-xs text-red-600 underline hover:text-red-700"
+                    className="min-h-11 text-xs text-red-600 underline hover:text-red-700"
                   >
                     {ui("ยกเลิก")}
                   </button>
@@ -366,6 +428,7 @@ export function StatementUpload({
                           <td className="px-2 py-1.5">
                             <input
                               type="checkbox"
+                              aria-label={`${ui("เลือก")} ${r.idx + 1}`}
                               checked={r.selected}
                               onChange={(e) =>
                                 updateRow(r.idx, { selected: e.target.checked })
@@ -381,12 +444,13 @@ export function StatementUpload({
                           <td className="px-2 py-1.5">
                             <input
                               type="date"
+                              aria-label={`${ui("วันที่")} ${r.idx + 1}`}
                               value={r.date}
                               onChange={(e) =>
                                 updateRow(r.idx, { date: e.target.value })
                               }
                               disabled={!r.selected}
-                              className="rounded border border-hairline-soft bg-canvas px-1 py-0.5 text-xs w-32"
+                              className="min-h-11 rounded border border-hairline-soft bg-canvas px-1 py-0.5 text-xs w-32"
                             />
                             {r.time && (
                               <div className="mt-0.5 text-[10px] text-muted-soft tabular-nums">
@@ -397,6 +461,7 @@ export function StatementUpload({
                           <td className="px-2 py-1.5 min-w-[200px]">
                             <input
                               type="text"
+                              aria-label={`${ui("รายการ")} ${r.idx + 1}`}
                               value={r.description}
                               onChange={(e) =>
                                 updateRow(r.idx, {
@@ -404,7 +469,7 @@ export function StatementUpload({
                                 })
                               }
                               disabled={!r.selected}
-                              className="w-full rounded border border-hairline-soft bg-canvas px-1 py-0.5 text-xs"
+                              className="min-h-11 w-full rounded border border-hairline-soft bg-canvas px-1 py-0.5 text-xs"
                             />
                           </td>
                           <td className="px-2 py-1.5 text-right tabular-nums text-emerald-700">
@@ -418,6 +483,7 @@ export function StatementUpload({
                           </td>
                           <td className="px-2 py-1.5 min-w-[180px]">
                             <select
+                              aria-label={`${ui("หมวด")} ${r.idx + 1}`}
                               value={r.categoryId ?? ""}
                               onChange={(e) =>
                                 updateRow(r.idx, {
@@ -427,7 +493,7 @@ export function StatementUpload({
                                 })
                               }
                               disabled={!r.selected}
-                              className="w-full rounded border border-hairline-soft bg-canvas px-1 py-0.5 text-xs"
+                              className="min-h-11 w-full rounded border border-hairline-soft bg-canvas px-1 py-0.5 text-xs"
                             >
                               <option value="">{ui("— ไม่ระบุ —")}</option>
                               {categories.map((c) => (
@@ -455,7 +521,7 @@ export function StatementUpload({
                   type="button"
                   onClick={onImport}
                   disabled={pending || selectedCount === 0}
-                  className="inline-flex items-center gap-1.5 rounded-pill bg-ink px-4 py-1.5 text-xs font-medium text-canvas disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-ink px-4 py-1.5 text-xs font-medium text-canvas disabled:opacity-50"
                 >
                   {pending ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -469,6 +535,6 @@ export function StatementUpload({
           )}
         </div>
       </details>
-    </div>
+    </fieldset>
   );
 }

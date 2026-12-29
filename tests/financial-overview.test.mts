@@ -89,6 +89,14 @@ async function harness() {
     inputFailure: null,
     salesFailure: null,
     rules: [],
+    coverage: {
+      available: true,
+      connected: false,
+      complete: true,
+      missingReports: [],
+      waitingReports: [],
+      reviewReports: [],
+    },
     versions: {
       available: true,
       bounds: calendarMonthBounds({ calendarYear: 2027, calendarMonth: 1 }),
@@ -116,6 +124,9 @@ async function harness() {
   };
   const m = await loadModules("lib/financial-overview.ts", {
     ...shared,
+    "@/lib/foodstory-coverage": {
+      getFoodstoryCoverage: async () => state.coverage,
+    },
     "@/lib/prisma": { prisma: db },
     "@/lib/financial-version": version,
     "@/lib/financial-data": {

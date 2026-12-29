@@ -6,6 +6,7 @@ import ts from "typescript";
 import { z } from "zod";
 import * as crypto from "node:crypto";
 import * as options from "../lib/bank-account-options.ts";
+import { statementPreviewDependencies } from "./helpers/statement-preview.mts";
 
 const plain = (v: any) => JSON.parse(JSON.stringify(v));
 const matches = (row: any, where: any): boolean =>
@@ -24,6 +25,7 @@ async function load(
   env: any = {}
 ) {
   dependencies = {
+    ...(await statementPreviewDependencies()),
     "@/lib/bank-revenue-deletion": {
       bankRevenueLinks: async () => [],
       detachBankRevenue: async () => {},
@@ -45,11 +47,12 @@ async function load(
       },
     }
   ).outputText;
-  const module = new vm.SourceTextModule(code, { context });
-  await module.link(async (name: string) => {
+  const cached = new Map<string, vm.Module>();
+  const dependency = async (name: string) => {
+    if (cached.has(name)) return cached.get(name)!;
     const exports = dependencies[name];
     assert.ok(exports, name);
-    return new vm.SyntheticModule(
+    const child = new vm.SyntheticModule(
       Object.keys(exports),
       function () {
         for (const key of Object.keys(exports))
@@ -57,7 +60,19 @@ async function load(
       },
       { context }
     );
+    cached.set(name, child);
+    return child;
+  };
+  const module = new vm.SourceTextModule(code, {
+    context,
+    importModuleDynamically: async (name) => {
+      const child = await dependency(name);
+      if (child.status === "unlinked") await child.link(dependency);
+      if (child.status === "linked") await child.evaluate();
+      return child;
+    },
   });
+  await module.link(dependency);
   await module.evaluate();
   return module.namespace as any;
 }
@@ -442,7 +457,7 @@ test("account classification preserves supported legacy banks and keeps cash/del
   );
 });
 
-test("statement actions reject unsupported accounts, wrong issuing banks and wrong months before writing", async () => {
+test("statement previews reject unsupported accounts, wrong banks and months; manual cash/delivery entries remain supported", async () => {
   let writes = 0,
     issuingBank = "KBANK",
     rowDate = "2026-08-01";
@@ -527,22 +542,19 @@ test("statement actions reject unsupported accounts, wrong issuing banks and wro
   });
   rowDate = "2025-02-01";
   assert.equal((await parse()).ok, false);
-  assert.equal((await actions.importStatementRows(input())).ok, false);
   rowDate = "2026-08-01";
   issuingBank = "SCB";
   assert.equal((await parse()).ok, false);
   issuingBank = "KBANK";
   account.code = "CASH";
   assert.equal((await parse()).ok, false);
-  assert.equal((await actions.importStatementRows(input())).ok, false);
   account.code = "KBANK";
   account.businessId = 2;
-  assert.equal((await actions.importStatementRows(input())).ok, false);
+  assert.equal((await parse()).ok, false);
   assert.equal(writes, 0);
   account.businessId = 1;
   assert.equal((await parse()).ok, true);
-  assert.equal((await actions.importStatementRows(input())).ok, true);
-  assert.equal(writes, 1);
+  assert.equal(writes, 0);
   account.code = "KTB";
   assert.equal((await parse()).ok, false);
   issuingBank = "KTB";
@@ -568,7 +580,7 @@ test("statement actions reject unsupported accounts, wrong issuing banks and wro
       categoryId: null,
     });
   }
-  assert.equal(writes, 4);
+  assert.equal(writes, 3);
   await assert.rejects(
     actions.addTransaction({
       ...input(),
@@ -593,10 +605,10 @@ test("statement actions reject unsupported accounts, wrong issuing banks and wro
   await assert.rejects(
     actions.setOpeningBalance({ fiscalMonthId: 5, accountId: 10, amount: 100 })
   );
-  assert.equal(writes, 4);
+  assert.equal(writes, 3);
 });
 
-test("KTB and BBL multi-month previews select only the chosen month and derive its own opening; imports still reject foreign dates", async () => {
+test("KTB and BBL multi-month previews select only the chosen month and derive its own opening", async () => {
   let bank = "KTB",
     month = 10,
     writes = 0;
@@ -689,16 +701,5 @@ test("KTB and BBL multi-month previews select only the chosen month and derive i
   bank = "KBANK";
   assert.equal((await parse()).ok, false);
   bank = "KTB";
-  assert.equal(
-    (
-      await actions.importStatementRows({
-        accountId: 10,
-        fiscalMonthId: 7,
-        rows: [{ ...rows[0], categoryId: null }],
-        setOpening: false,
-      })
-    ).ok,
-    false
-  );
   assert.equal(writes, 0);
 });

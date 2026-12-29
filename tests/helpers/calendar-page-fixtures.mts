@@ -46,6 +46,9 @@ export function dependencies(
     );
   };
   return {
+    "@/components/foodstory-coverage-notice": {
+      FoodstoryCoverageNotice: Empty,
+    },
     "lucide-react": icons,
     "@/auth": {
       auth: async () => ({ user: { id: "test-owner", role: "OWNER" } }),

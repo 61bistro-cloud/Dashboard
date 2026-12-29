@@ -658,6 +658,9 @@ test("a stale POS upload cannot add hidden bills to a month now using manual sal
   ok(await h.manual());
   const { loadModules } = await import("./helpers/modules.mts");
   const mod = await loadModules("app/(app)/pos-sales/actions.ts", {
+    ...h.moduleDeps,
+    "node:stream": await import("node:stream"),
+    exceljs: { default: (await import("exceljs")).default },
     "@/auth": { auth: async () => ({ user: { id: "alice", role: "OWNER" } }) },
     "@/lib/business": { requireBusiness: async () => ({ id: 1 }) },
     "@/lib/prisma": { prisma: h.db },
