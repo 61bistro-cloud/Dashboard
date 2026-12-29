@@ -30,10 +30,10 @@ export function MobilePLReports({
         const beforeCosts = isDay
           ? missingCosts && revenue > 0
           : revenue > 0 && row.totalCost === 0;
-        const hasData =
-          (isDay ? row.billCount : row.posBillCount) > 0 ||
-          revenue !== 0 ||
-          row.totalCost > 0;
+        const salesRecorded = (isDay ? row.billCount : row.posBillCount) > 0;
+        const hasData = isDay
+          ? salesRecorded
+          : salesRecorded || revenue !== 0 || row.totalCost > 0;
         const label = isDay
           ? new Intl.DateTimeFormat(dateLocale(uiLocale), {
               timeZone: "Asia/Bangkok",
@@ -52,7 +52,7 @@ export function MobilePLReports({
                 <span className="mt-1 block text-xs text-muted">
                   {hasData
                     ? ui("pl.revenueValue {v0}", { v0: money(revenue) })
-                    : ui("pl.noData")}
+                    : ui(isDay ? "workflow.noRecordedDay" : "pl.noData")}
                 </span>
               </span>
               <span className="flex shrink-0 items-center gap-2">
@@ -85,11 +85,18 @@ export function MobilePLReports({
                   >
                     <dt className="text-muted">{ui(String(name))}</dt>
                     <dd className="font-medium tabular-nums">
-                      {money(Number(value))}
+                      {isDay && !salesRecorded && name !== "pl.allocatedCosts"
+                        ? ui("workflow.notYetKnown")
+                        : money(Number(value))}
                     </dd>
                   </div>
                 ))}
               </dl>
+              {isDay && (
+                <p className="text-xs text-muted">
+                  {ui("workflow.allocatedProfit")}
+                </p>
+              )}
               {!isDay && (
                 <Link
                   className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4"

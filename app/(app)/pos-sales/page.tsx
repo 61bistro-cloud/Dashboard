@@ -116,6 +116,12 @@ export default async function PosSalesPage({
   const monthEnd = bounds?.end;
 
   const selectedMonth = allMonths.find((m) => m.id === selectedMonthId);
+  if (!sp.month && selectedMonth) {
+    const context = new URLSearchParams({ month: String(selectedMonth.id) });
+    for (const key of ["channel", "payment", "page", "view"] as const)
+      if (sp[key]) context.set(key, sp[key]!);
+    redirect(`/pos-sales?${context.toString()}`);
+  }
   const selectedSource = selectedMonth
     ? revenueSource(revenueRules, revenueMonthStart(selectedMonth))
     : "POS";

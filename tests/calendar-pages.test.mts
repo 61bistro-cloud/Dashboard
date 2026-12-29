@@ -159,7 +159,11 @@ for (const locale of ["th", "en"] as const) {
     const mod = await loadModules("app/(app)/cost-setup/page.tsx", {
       ...dependencies(locale, captured),
       "@/lib/prisma": {
-        prisma: { fiscalMonth: { findMany: async () => months } },
+        prisma: {
+          fiscalMonth: { findMany: async () => months },
+          driveFile: { findMany: async () => [] },
+          business: { count: async () => 0 },
+        },
       },
       "@/lib/revenue-data": {
         getRevenueBreakdown: async (...args: any[]) => {
@@ -176,6 +180,8 @@ for (const locale of ["th", "en"] as const) {
             payroll: [],
             employees: [],
             payrollExtras: [],
+            purchases: [],
+            costs: [],
             laborBase: 0,
             legacyLaborExtra: 0,
             revision: "fixture",

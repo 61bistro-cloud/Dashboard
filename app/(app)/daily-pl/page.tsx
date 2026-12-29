@@ -80,9 +80,10 @@ export default async function DailyPLPage({
   }
 
   const { month, totals, days } = data;
-  const profitDays = days.filter((d) => d.profit > 0).length;
-  const lossDays = days.filter((d) => d.netSales > 0 && d.profit <= 0).length;
-  const noSalesDays = days.filter((d) => d.netSales === 0).length;
+  const profitDays = days.filter((d) => d.billCount > 0 && d.profit > 0).length;
+  const lossDays = days.filter((d) => d.billCount > 0 && d.profit <= 0).length;
+  const missingDays = days.filter((d) => d.billCount === 0).length;
+  const money = (v: number) => (v === 0 ? "0.00" : fmtTHB(v));
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
@@ -150,12 +151,12 @@ export default async function DailyPLPage({
         />
         <SummaryCard
           icon={CalendarCheck}
-          label={ui("วันที่ขาย")}
+          label={ui("workflow.recordedDays")}
           value={`${profitDays + lossDays} / ${month.daysInMonth}`}
-          sub={ui("กำไร {v0} • ขาดทุน {v1} • ไม่ขาย {v2}", {
+          sub={ui("workflow.recordedDayCounts {v0} {v1} {v2}", {
             v0: profitDays,
             v1: lossDays,
-            v2: noSalesDays,
+            v2: missingDays,
           })}
           tone="lilac"
         />
@@ -168,6 +169,8 @@ export default async function DailyPLPage({
             {ui("รายวัน —")} {calendarMonthLabel(month, uiLocale)}
           </h2>
           <p className="text-xs text-muted mt-0.5">
+            {ui("workflow.allocatedProfit")}
+            <br />
             {ui("ต้นทุนต่อวัน: COGS")} {fmtTHB(totals.cogs / month.daysInMonth)}{" "}
             {ui("• Labor")} {fmtTHB(totals.labor / month.daysInMonth)}{" "}
             {ui("• Fixed")} {fmtTHB(totals.fixed / month.daysInMonth)}
@@ -226,7 +229,9 @@ export default async function DailyPLPage({
                       {d.discount > 0 ? fmtTHB(d.discount) : "-"}
                     </td>
                     <td className="px-3 py-1 text-right tabular-nums font-medium">
-                      {fmtTHB(d.netSales)}
+                      {d.billCount > 0
+                        ? money(d.netSales)
+                        : ui("workflow.noRecordedDay")}
                     </td>
                     <td className="px-3 py-1 text-right tabular-nums text-muted">
                       {fmtTHB(d.vat)}
@@ -253,7 +258,7 @@ export default async function DailyPLPage({
                             : "text-muted-soft")
                       }
                     >
-                      {fmtTHB(d.profit)}
+                      {d.billCount > 0 ? money(d.profit) : "—"}
                     </td>
                     <td
                       className={

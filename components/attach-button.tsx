@@ -1,110 +1,302 @@
 "use client";
-
-import { useUi } from "@/lib/i18n/use-ui";
-
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Paperclip, Loader2, X, ExternalLink } from "lucide-react";
-import { attachFile, removeAttachment } from "@/app/(app)/attachments/actions";
-
+import { Paperclip, Loader2, X, ExternalLink, FolderOpen } from "lucide-react";
+import { useUi } from "@/lib/i18n/use-ui";
+import {
+  attachFile,
+  removeAttachment,
+  listAttachmentCandidates,
+  attachExistingEvidence,
+} from "@/app/(app)/attachments/actions";
 export type AttachedFile = { id: number; name: string; webViewLink: string };
-
-/** Compact attach-file control for table rows. Shows existing file links +
- *  a paperclip to add one. Uploads to Google Drive and links it to the record. */
 export function AttachButton({
+  businessId,
   refType,
   refId,
   fiscalMonthId,
   kind = "SLIP",
   files,
+  disabled = false,
+  canUpload = true,
 }: {
-  refType: "BANK_TX" | "PURCHASE" | "CLOSING" | "POS";
+  businessId?: number;
+  refType: "BANK_TX" | "PURCHASE" | "FIXED_COST" | "CLOSING" | "POS";
   refId: string;
   fiscalMonthId?: number | null;
   kind?: "SLIP" | "BILL";
   files: AttachedFile[];
+  disabled?: boolean;
+  canUpload?: boolean;
 }) {
-  const { ui } = useUi();
-  const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [pending, startTransition] = useTransition();
-  const [err, setErr] = useState<string | null>(null);
-
-  function onPick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setErr(null);
-    startTransition(async () => {
-      const fd = new FormData();
-      fd.append("refType", refType);
-      fd.append("refId", refId);
-      fd.append("kind", kind);
-      if (fiscalMonthId) fd.append("fiscalMonthId", String(fiscalMonthId));
-      fd.append("file", file);
-      const r = await attachFile(fd);
-      if (inputRef.current) inputRef.current.value = "";
-      if (!r.ok) setErr(r.message ?? ui("ผิดพลาด"));
-      else router.refresh();
+  const { ui } = useUi(),
+    router = useRouter(),
+    input = useRef<HTMLInputElement>(null);
+  const [pending, start] = useTransition(),
+    [error, setError] = useState<string | null>(null),
+    [chooser, setChooser] = useState(false),
+    [query, setQuery] = useState(""),
+    [allMonths, setAllMonths] = useState(false),
+    [candidates, setCandidates] = useState<AttachedFile[]>([]),
+    [page, setPage] = useState(1),
+    [hasMore, setHasMore] = useState(false);
+  useEffect(() => {
+    setCandidates([]);
+    setChooser(false);
+    setError(null);
+    setPage(1);
+  }, [businessId, refType, refId, fiscalMonthId]);
+  function load(nextPage = 1, all = allMonths) {
+    if (!businessId) return;
+    setError(null);
+    start(async () => {
+      try {
+        const result = await listAttachmentCandidates({
+          businessId,
+          ...(!all && fiscalMonthId ? { fiscalMonthId } : {}),
+          query,
+          page: nextPage,
+        });
+        if (!result.ok) setError(ui(result.message));
+        else {
+          setCandidates(result.value.files);
+          setHasMore(result.value.hasMore);
+          setPage(nextPage);
+        }
+      } catch {
+        setError(ui("workflow.attachmentRead"));
+      }
     });
   }
-
-  function onRemove(id: number) {
-    setErr(null);
-    startTransition(async () => {
-      await removeAttachment(id);
-      router.refresh();
+  function choose(id: number) {
+    if (!businessId) return;
+    setError(null);
+    start(async () => {
+      try {
+        const result = await attachExistingEvidence({
+          businessId,
+          refType,
+          refId,
+          fiscalMonthId: fiscalMonthId ?? null,
+          sourceFileId: id,
+        });
+        if (!result.ok) setError(ui(result.message));
+        else {
+          setChooser(false);
+          router.refresh();
+        }
+      } catch {
+        setError(ui("workflow.attachmentRead"));
+      }
     });
   }
-
   return (
-    <div className="flex items-center gap-1 flex-wrap">
-      {files.map((f) => (
-        <span
-          key={f.id}
-          className="inline-flex items-center gap-0.5 rounded bg-sky-50 px-1 text-[11px] text-sky-800"
+    <div className="min-w-0 space-y-2">
+      {files.length > 0 && (
+        <ul className="space-y-1">
+          {files.map((file) => (
+            <li key={file.id} className="flex min-w-0 items-center gap-1">
+              <a
+                href={file.webViewLink}
+                target="_blank"
+                rel="noreferrer"
+                title={file.name}
+                className="inline-flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-input px-2 text-xs underline underline-offset-4"
+              >
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{file.name}</span>
+              </a>
+              <button
+                type="button"
+                disabled={pending || disabled}
+                aria-label={ui("workflow.detachEvidence")}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-input text-muted hover:bg-surface disabled:opacity-40"
+                onClick={() => {
+                  setError(null);
+                  start(async () => {
+                    try {
+                      const result = await removeAttachment(file.id);
+                      if (!result.ok) setError(ui(result.message));
+                      else router.refresh();
+                    } catch {
+                      setError(ui("workflow.attachmentRead"));
+                    }
+                  });
+                }}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={pending || disabled || !canUpload}
+          onClick={() => input.current?.click()}
+          className="inline-flex min-h-11 items-center gap-2 rounded-input border border-hairline px-3 py-2 text-xs disabled:opacity-40"
         >
-          <a
-            href={f.webViewLink}
-            target="_blank"
-            rel="noreferrer"
-            title={f.name}
-            className="inline-flex items-center gap-0.5 underline"
-          >
-            <ExternalLink className="h-3 w-3" /> {ui("ไฟล์")}
-          </a>
+          <Paperclip className="h-4 w-4" />
+          {ui("workflow.uploadEvidence")}
+        </button>
+        {businessId && (
           <button
             type="button"
-            onClick={() => onRemove(f.id)}
-            disabled={pending}
-            className="text-sky-500 hover:text-red-600"
-            aria-label={ui("ลบไฟล์แนบ")}
+            disabled={pending || disabled}
+            onClick={() => {
+              setChooser(!chooser);
+              if (!chooser) load();
+            }}
+            aria-expanded={chooser}
+            className="inline-flex min-h-11 items-center gap-2 rounded-input border border-hairline px-3 py-2 text-xs disabled:opacity-40"
           >
-            <X className="h-3 w-3" />
+            <FolderOpen className="h-4 w-4" />
+            {ui("workflow.chooseExistingEvidence")}
           </button>
-        </span>
-      ))}
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        disabled={pending}
-        className="inline-flex items-center rounded p-0.5 text-muted-soft hover:text-ink hover:bg-surface disabled:opacity-50"
-        aria-label={ui("แนบไฟล์")}
-        title={ui("แนบไฟล์ (เก็บเข้า Google Drive)")}
-      >
-        {pending ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        ) : (
-          <Paperclip className="h-3.5 w-3.5" />
         )}
-      </button>
+        {pending && (
+          <span
+            role="status"
+            className="inline-flex min-h-11 items-center gap-2 text-xs text-muted"
+          >
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {ui("กำลังบันทึก…")}
+          </span>
+        )}
+      </div>
       <input
-        ref={inputRef}
+        ref={input}
         type="file"
         accept="image/*,application/pdf"
-        onChange={onPick}
+        disabled={pending || disabled || !canUpload}
         className="hidden"
+        aria-label={ui("workflow.uploadEvidence")}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (!file) return;
+          setError(null);
+          start(async () => {
+            try {
+              const form = new FormData();
+              form.set("refType", refType);
+              form.set("refId", refId);
+              form.set("kind", kind);
+              if (businessId) form.set("businessId", String(businessId));
+              if (fiscalMonthId)
+                form.set("fiscalMonthId", String(fiscalMonthId));
+              form.set("file", file);
+              const result = await attachFile(form);
+              if (!result.ok) setError(ui(result.message));
+              else router.refresh();
+            } catch {
+              setError(ui("workflow.attachmentUpload"));
+            } finally {
+              if (input.current) input.current.value = "";
+            }
+          });
+        }}
       />
-      {err && <span className="text-[10px] text-red-600">{ui(err)}</span>}
+      {chooser && (
+        <div className="space-y-3 rounded-input border border-hairline bg-canvas p-3">
+          <div className="flex flex-wrap gap-2">
+            <input
+              aria-label={ui("workflow.searchEvidence")}
+              value={query}
+              maxLength={120}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  load();
+                }
+              }}
+              className="min-h-11 min-w-0 flex-1 rounded-input border border-hairline bg-canvas px-3 text-base"
+              placeholder={ui("workflow.searchEvidence")}
+            />
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => load()}
+              className="min-h-11 rounded-input border border-hairline px-3 text-xs"
+            >
+              {ui("ค้นหา")}
+            </button>
+          </div>
+          <label className="inline-flex min-h-11 items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={allMonths}
+              onChange={(e) => {
+                setAllMonths(e.target.checked);
+                load(1, e.target.checked);
+              }}
+            />
+            {ui("workflow.searchAllMonths")}
+          </label>
+          {!pending && !candidates.length && (
+            <p className="text-xs text-muted">
+              {ui("workflow.noEvidenceFound")}
+            </p>
+          )}
+          <ul className="space-y-1">
+            {candidates.map((file) => (
+              <li
+                key={file.id}
+                className="flex min-w-0 items-center gap-2 rounded-input border border-hairline-soft px-2"
+              >
+                <button
+                  type="button"
+                  disabled={pending || disabled}
+                  onClick={() => choose(file.id)}
+                  className="min-h-11 min-w-0 flex-1 break-words py-2 text-left text-xs"
+                >
+                  {file.name}
+                </button>
+                <a
+                  href={file.webViewLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={ui("workflow.openOriginal")}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="flex gap-2">
+            {page > 1 && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => load(page - 1)}
+                className="min-h-11 rounded-input border border-hairline px-3 text-xs"
+              >
+                {ui("หน้าก่อน")}
+              </button>
+            )}
+            {hasMore && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => load(page + 1)}
+                className="min-h-11 rounded-input border border-hairline px-3 text-xs"
+              >
+                {ui("หน้าถัดไป")}
+              </button>
+            )}
+          </div>
+          <p className="text-xs leading-5 text-muted">
+            {ui("workflow.existingEvidenceHint")}
+          </p>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="break-words text-xs text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -7080,5 +7080,428 @@
   "finance.salesUnavailable": {
     "th": "ยังคำนวณเป้าจากยอดขายไม่ได้ กรุณาตรวจข้อมูลยอดขายก่อน",
     "en": "Targets cannot be calculated from the recorded sales. Please review sales data."
+  },
+  "workflow.overview": {
+    "th": "ภาพรวม",
+    "en": "Overview"
+  },
+  "workflow.money": {
+    "th": "เงินเข้า–ออก",
+    "en": "Money in/out"
+  },
+  "workflow.costs": {
+    "th": "ต้นทุน",
+    "en": "Costs"
+  },
+  "workflow.reports": {
+    "th": "รายงาน",
+    "en": "Reports"
+  },
+  "workflow.sales": {
+    "th": "ยอดขาย",
+    "en": "Sales"
+  },
+  "workflow.checkTransfers": {
+    "th": "ตรวจเงินโอน",
+    "en": "Check transfers"
+  },
+  "workflow.matchEvidence": {
+    "th": "จับคู่หลักฐาน",
+    "en": "Match evidence"
+  },
+  "workflow.checkPosPayments": {
+    "th": "เทียบยอดรับจาก POS",
+    "en": "Check POS payments"
+  },
+  "workflow.reviewCash": {
+    "th": "ตรวจเงินพร้อมถอน",
+    "en": "Review usable cash"
+  },
+  "workflow.documents": {
+    "th": "กล่องเอกสาร",
+    "en": "Document inbox"
+  },
+  "workflow.actualCosts": {
+    "th": "ต้นทุนจริง",
+    "en": "Actual costs"
+  },
+  "workflow.planTargets": {
+    "th": "เป้ายอดขายและจุดคุ้มทุน",
+    "en": "Targets and break-even"
+  },
+  "workflow.dailyReport": {
+    "th": "รายวัน",
+    "en": "Daily"
+  },
+  "workflow.monthlyReport": {
+    "th": "รายเดือน",
+    "en": "Monthly"
+  },
+  "workflow.closing": {
+    "th": "ปิดงบ",
+    "en": "Close period"
+  },
+  "workflow.advice": {
+    "th": "คำแนะนำ",
+    "en": "Advice"
+  },
+  "workflow.tasks": {
+    "th": "งานในหมวดนี้",
+    "en": "Tasks in this section"
+  },
+  "workflow.settings": {
+    "th": "บัญชีและตั้งค่า",
+    "en": "Account and settings"
+  },
+  "workflow.notYetKnown": {
+    "th": "ยังคำนวณไม่ได้",
+    "en": "Not yet available"
+  },
+  "workflow.summaryPeriod": {
+    "th": "ช่วงเวลาสรุป",
+    "en": "Summary period"
+  },
+  "workflow.today": {
+    "th": "วันนี้",
+    "en": "Today"
+  },
+  "workflow.thisMonth": {
+    "th": "รายเดือน",
+    "en": "Monthly"
+  },
+  "workflow.chooseDay": {
+    "th": "วันที่",
+    "en": "Date"
+  },
+  "workflow.view": {
+    "th": "ดู",
+    "en": "View"
+  },
+  "workflow.posRecorded": {
+    "th": "ยอดขายจากไฟล์ POS",
+    "en": "Imported POS sales"
+  },
+  "workflow.manualRecorded": {
+    "th": "ยอดขายที่กรอกเอง",
+    "en": "Manually recorded sales"
+  },
+  "workflow.futurePeriod": {
+    "th": "ยังไม่ถึงวันที่เลือก ยอดจริงยังไม่พร้อมแสดง",
+    "en": "The selected date is in the future. Actual results are not available."
+  },
+  "workflow.futureRecords": {
+    "th": "มีรายการวันที่ล่วงหน้า โปรดตรวจวันในยอดขายก่อนสรุป",
+    "en": "Future-dated sales exist. Check their dates before using the summary."
+  },
+  "workflow.noSales": {
+    "th": "ยังไม่มีบันทึกยอดขายในเดือนนี้ จึงยังสรุปกำไรไม่ได้",
+    "en": "No sales are recorded in this month, so profit is not yet available."
+  },
+  "workflow.missingCosts": {
+    "th": "มีรายได้แล้ว แต่ยังไม่มีต้นทุน กรุณาตรวจต้นทุนก่อนสรุปกำไร",
+    "en": "Sales are recorded but costs are missing. Review costs before using profit."
+  },
+  "workflow.checkCosts": {
+    "th": "ตรวจต้นทุน",
+    "en": "Review costs"
+  },
+  "workflow.checkSales": {
+    "th": "ตรวจยอดขาย",
+    "en": "Review sales"
+  },
+  "workflow.businessSummary": {
+    "th": "ผลประกอบการร้าน",
+    "en": "Business summary"
+  },
+  "workflow.dayProfit": {
+    "th": "กำไร / ขาดทุนรายวัน",
+    "en": "Daily profit / loss"
+  },
+  "workflow.monthProfit": {
+    "th": "กำไร / ขาดทุนเดือนนี้",
+    "en": "Monthly profit / loss"
+  },
+  "workflow.allocatedProfit": {
+    "th": "ใช้ต้นทุนรายเดือนเฉลี่ยต่อวัน",
+    "en": "Uses monthly costs allocated per day"
+  },
+  "workflow.recordedProfit": {
+    "th": "จากยอดขายและต้นทุนที่บันทึก",
+    "en": "From recorded sales and costs"
+  },
+  "workflow.viewProfitDetails": {
+    "th": "ดูรายละเอียดกำไรขาดทุน",
+    "en": "View profit details"
+  },
+  "workflow.daySales": {
+    "th": "ยอดขายวันที่เลือก",
+    "en": "Selected-day sales"
+  },
+  "workflow.monthSales": {
+    "th": "ยอดขายเดือนนี้",
+    "en": "Monthly sales"
+  },
+  "workflow.recordedSalesHint": {
+    "th": "ยอดสุทธิหลังส่วนลด ไม่รวมภาษีมูลค่าเพิ่ม",
+    "en": "Net after discounts, excluding VAT"
+  },
+  "workflow.coverageUnverified": {
+    "th": "โปรดตรวจว่านำเข้าครบแล้ว",
+    "en": "Check that the import is complete"
+  },
+  "workflow.viewSales": {
+    "th": "ดูรายการขาย",
+    "en": "View sales"
+  },
+  "workflow.dayBep": {
+    "th": "ยอดขายคุ้มทุนต่อวัน",
+    "en": "Daily break-even sales"
+  },
+  "workflow.monthBep": {
+    "th": "ยอดขายคุ้มทุนเดือนนี้",
+    "en": "Monthly break-even sales"
+  },
+  "workflow.bepProgress": {
+    "th": "ยอดขายที่บันทึกเทียบจุดคุ้มทุน",
+    "en": "Recorded sales versus break-even"
+  },
+  "workflow.reachedRecordedBep": {
+    "th": "ยอดที่บันทึกถึงจุดคุ้มทุนตามแผนแล้ว",
+    "en": "Recorded sales have reached the planned break-even point"
+  },
+  "workflow.configureBep": {
+    "th": "ตรวจต้นทุนและวันเปิดร้านในแผนก่อน",
+    "en": "Check planned costs and trading days first"
+  },
+  "workflow.bepNeedsSales": {
+    "th": "มีเป้าแล้ว รอยอดขายของช่วงนี้",
+    "en": "The target is ready; sales for this period are not recorded"
+  },
+  "workflow.usableCash": {
+    "th": "เงินพร้อมถอนที่ยืนยัน",
+    "en": "Confirmed usable cash"
+  },
+  "workflow.cashUnconfirmed": {
+    "th": "ยังไม่มีผลตรวจยอดเงินที่ใช้ได้ในช่วงนี้",
+    "en": "No valid confirmed cash review is available for this period"
+  },
+  "workflow.cashIsSeparate": {
+    "th": "แยกจากกำไร และกันภาระผูกพันแล้ว",
+    "en": "Separate from profit, after reviewed reserves and obligations"
+  },
+  "workflow.threeSteps": {
+    "th": "ขั้นตอนใช้งานประจำวัน",
+    "en": "Daily workflow"
+  },
+  "workflow.finishToday": {
+    "th": "ทำให้ครบใน 3 ขั้น",
+    "en": "Complete these 3 steps"
+  },
+  "workflow.stepOne": {
+    "th": "ยอดขาย / รายจ่าย",
+    "en": "Sales / expenses"
+  },
+  "workflow.stepTwo": {
+    "th": "ตรวจยอดเงิน",
+    "en": "Check payments"
+  },
+  "workflow.stepThree": {
+    "th": "ดูสรุปผล",
+    "en": "Review results"
+  },
+  "workflow.enterSales": {
+    "th": "นำเข้าหรือกรอกยอดขาย",
+    "en": "Import or enter sales"
+  },
+  "workflow.enterExpenses": {
+    "th": "กรอกรายจ่าย / แนบหลักฐาน",
+    "en": "Enter costs / attach evidence"
+  },
+  "workflow.toReview": {
+    "th": "รายการรอตรวจ",
+    "en": "Items to review"
+  },
+  "workflow.understandNumbers": {
+    "th": "ตัวเลขเหล่านี้อ่านอย่างไร",
+    "en": "How to read these numbers"
+  },
+  "workflow.dailyProfitGuide": {
+    "th": "กำไรรายวันใช้ต้นทุนทั้งเดือนเฉลี่ยตามจำนวนวัน เหมือนรายงานรายวัน ไม่ใช่ยอดรายจ่ายที่จ่ายจริงเฉพาะวันนั้น",
+    "en": "Daily profit uses monthly costs allocated over calendar days, as in the daily report. It is not an independently recorded daily expense total."
+  },
+  "workflow.revenueGuide": {
+    "th": "ยอดขายนับตามวันที่ขาย เงินที่ลูกค้าจ่ายภายหลังใช้ตรวจยอด ไม่บวกเป็นยอดขายซ้ำ เงินทุนและเงินโอนระหว่างบัญชีไม่ใช่ยอดขาย",
+    "en": "Sales follow their sale date. Later customer payments are reconciled, not counted as another sale. Funding and internal transfers are not sales."
+  },
+  "workflow.cashGuide": {
+    "th": "เงินสดใน POS คือวิธีที่ลูกค้าจ่าย อาจถูกพนักงานโอนนำส่งเข้าบัญชีแล้ว จึงไม่ใช่เงินสดคงเหลือ เงินนำส่งไม่ใช่ยอดขายซ้ำ เงินพร้อมถอนแสดงเมื่อเจ้าของตรวจเงินสดจริง ยอดบัญชี ภาระผูกพัน ภาษีและเงินสำรองแล้ว",
+    "en": "POS cash is a customer payment method. Staff may already have remitted it to the bank, so it is not cash on hand and is not another sale. Usable cash requires the owner to review actual cash, balances, obligations, tax and reserves."
+  },
+  "workflow.posDayGuide": {
+    "th": "วันขาย POS ใช้รอบตัดวันที่ 04:00 น. ส่วนยอดเงินจริงใช้วันที่ตามปฏิทิน",
+    "en": "POS business days use a 04:00 cutoff. Cash reviews use calendar dates."
+  },
+  "workflow.periodUnavailable": {
+    "th": "ช่วงวันที่เลือกยังไม่พร้อมแสดง กรุณาตรวจเดือนหรือกลับดูวันนี้",
+    "en": "The selected period is unavailable. Check the month or return to today."
+  },
+  "workflow.backToday": {
+    "th": "กลับดูวันนี้",
+    "en": "Return to today"
+  },
+  "workflow.cashNeedsReserveReview": {
+    "th": "เงินพร้อมถอนแยกจากกำไร ต้องตรวจเงินที่มีจริงและภาระก่อน",
+    "en": "Usable cash is separate from profit. Review actual balances and obligations first."
+  },
+  "workflow.manualCoverageUnverified": {
+    "th": "โปรดตรวจว่ายอดขายครบแล้ว",
+    "en": "Check that recorded sales are complete"
+  },
+  "workflow.detachEvidence": {
+    "th": "เอาหลักฐานออกจากรายการ",
+    "en": "Detach evidence"
+  },
+  "workflow.uploadEvidence": {
+    "th": "แนบรูปหรือไฟล์",
+    "en": "Attach image or PDF"
+  },
+  "workflow.chooseExistingEvidence": {
+    "th": "เลือกหลักฐานที่มีแล้ว",
+    "en": "Choose existing evidence"
+  },
+  "workflow.searchEvidence": {
+    "th": "ค้นหาชื่อไฟล์",
+    "en": "Search filenames"
+  },
+  "workflow.searchAllMonths": {
+    "th": "ค้นหาทุกเดือนของร้านนี้",
+    "en": "Search all months for this business"
+  },
+  "workflow.noEvidenceFound": {
+    "th": "ไม่พบหลักฐาน ลองค้นหาทุกเดือนหรืออัปโหลดใหม่",
+    "en": "No evidence found. Search all months or upload a file."
+  },
+  "workflow.openOriginal": {
+    "th": "เปิดไฟล์ต้นฉบับ",
+    "en": "Open original file"
+  },
+  "workflow.existingEvidenceHint": {
+    "th": "ใช้ไฟล์เดิมได้ทั้งต้นทุนและรายการธนาคาร การแนบไฟล์ไม่เพิ่มยอดใช้จ่าย",
+    "en": "The same original can support a cost and a bank transaction. Attaching evidence never adds expense."
+  },
+  "workflow.attachmentRead": {
+    "th": "อ่านหลักฐานไม่สำเร็จ ลองอีกครั้ง",
+    "en": "Unable to read evidence. Please try again."
+  },
+  "workflow.attachmentUpload": {
+    "th": "แนบหลักฐานไม่สำเร็จ ตรวจการเชื่อมต่อไดรฟ์แล้วลองใหม่",
+    "en": "Unable to attach evidence. Check the Drive connection and try again."
+  },
+  "workflow.attachmentType": {
+    "th": "รองรับไฟล์รูปภาพหรือพีดีเอฟเท่านั้น",
+    "en": "Choose an image or PDF file."
+  },
+  "workflow.attachmentScope": {
+    "th": "ไม่พบรายการหรือหลักฐานในร้านนี้ กรุณาเปิดหน้าใหม่",
+    "en": "The record or evidence is unavailable in this business. Refresh the page."
+  },
+  "workflow.attachmentMonth": {
+    "th": "ไม่พบเดือนที่เลือก กรุณาเลือกเดือนใหม่",
+    "en": "The selected month is unavailable. Choose another month."
+  },
+  "workflow.saveBeforeEvidence": {
+    "th": "บันทึกต้นทุนก่อนแนบหลักฐาน",
+    "en": "Save the cost before attaching evidence."
+  },
+  "workflow.costEvidenceHint": {
+    "th": "กรอกยอดต้นทุนรวมของเดือน หลักฐานที่แนบใช้ตรวจสอบ ไม่บวกยอดเพิ่ม",
+    "en": "Enter the monthly cost total. Attached evidence supports the entry and never adds to the amount."
+  },
+  "workflow.connectForUpload": {
+    "th": "หากต้องการอัปโหลดไฟล์ใหม่ ให้เจ้าของร้านเชื่อมต่อกูเกิลก่อน ยังเลือกหลักฐานเดิมได้",
+    "en": "The owner must connect Google to upload new files. Existing evidence is still available."
+  },
+  "workflow.nextCheckPayments": {
+    "th": "ต่อไป: ตรวจเงินเข้าออก",
+    "en": "Next: check payments"
+  },
+  "หน้าก่อน": {
+    "en": "Previous page"
+  },
+  "workflow.noRecordedDay": {
+    "th": "ยังไม่มียอดขายที่บันทึก",
+    "en": "Sales not yet recorded"
+  },
+  "workflow.recordedDays": {
+    "th": "วันที่มีบันทึกยอดขาย",
+    "en": "Days with recorded sales"
+  },
+  "workflow.latestDate {v0}": {
+    "th": "รายการล่าสุด: {v0}",
+    "en": "Latest recorded date: {v0}"
+  },
+  "workflow.salesGaps {v0}": {
+    "th": "ยังไม่มีบันทึก {v0} วันเปิดร้าน โปรดตรวจว่ายอดขายครบหรือไม่",
+    "en": "{v0} planned trading days have no recorded sales. Check completeness."
+  },
+  "workflow.fullMonthProfit {v0}": {
+    "th": "ทั้งเดือนตามที่บันทึก: {v0}",
+    "en": "Recorded full-month profit: {v0}"
+  },
+  "workflow.monthCosts {v0}": {
+    "th": "ต้นทุนที่กรอกทั้งเดือน: {v0}",
+    "en": "Entered monthly costs: {v0}"
+  },
+  "workflow.bepRemaining {v0}": {
+    "th": "จากยอดที่บันทึก ยังขาด {v0}",
+    "en": "Based on recorded sales, {v0} remains"
+  },
+  "workflow.cashAsOf {v0}": {
+    "th": "ยืนยัน ณ {v0}",
+    "en": "Confirmed as of {v0}"
+  },
+  "workflow.bankPending {v0}": {
+    "th": "รายการธนาคารยังไม่จัดหมวด {v0} รายการ",
+    "en": "{v0} bank movements need classification"
+  },
+  "workflow.evidencePending {v0}": {
+    "th": "หลักฐานยังไม่ผูกกับรายการ {v0} ไฟล์",
+    "en": "{v0} evidence files have no link"
+  },
+  "workflow.recordedDayCounts {v0} {v1} {v2}": {
+    "th": "กำไร {v0} • ขาดทุน {v1} • ยังไม่มีบันทึก {v2}",
+    "en": "Profit {v0} • Loss {v1} • Unrecorded {v2}"
+  },
+  "workflow.integrations": {
+    "th": "เชื่อมต่อบริการ",
+    "en": "Integrations"
+  },
+  "workflow.monthlyCostEntry": {
+    "th": "กรอกยอดรวมของเดือนที่เลือก แล้วกดบันทึก",
+    "en": "Enter totals for the selected month, then save."
+  },
+  "workflow.quickCosts": {
+    "th": "เลือกรายการต้นทุนที่ต้องการกรอก",
+    "en": "Choose a cost to enter"
+  },
+  "workflow.materialCosts": {
+    "th": "วัตถุดิบ",
+    "en": "Raw materials"
+  },
+  "workflow.rentUtilities": {
+    "th": "ค่าเช่าและค่าน้ำไฟ",
+    "en": "Rent and utilities"
+  },
+  "workflow.payrollCosts": {
+    "th": "เงินเดือนและค่าแรง",
+    "en": "Payroll"
+  },
+  "workflow.profitGoal": {
+    "th": "กำไรที่ต้องการ",
+    "en": "Profit goal"
+  },
+  "workflow.costHelp": {
+    "th": "วิธีกรอกต้นทุนและแนบหลักฐาน",
+    "en": "Help with costs and evidence"
   }
 }

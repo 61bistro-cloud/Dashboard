@@ -9,6 +9,7 @@ import { getCurrentBusiness } from "@/lib/business";
 import { getCurrentFiscalMonth } from "@/lib/fiscal-server";
 import { getUi } from "@/lib/i18n/server";
 import { getManualCostData } from "@/lib/manual-cost-data";
+import { costEvidenceRows } from "@/lib/cost-evidence";
 import { getDetailedStatementExpenses } from "@/lib/statement-cost-details";
 import { PageHeader } from "@/components/page-header";
 import { MonthPicker } from "./_components/month-picker";
@@ -51,10 +52,33 @@ export default async function CostSetupPage({
       </div>
     );
   const { start, end } = calendarMonthBounds(month);
-  const [manual, bank, pos] = await Promise.all([
+  const [manual, bank, pos, evidence, uploadReady] = await Promise.all([
     getManualCostData(business.id, month.id),
     getDetailedStatementExpenses(month.id, business.id),
     getRevenueBreakdown(business.id, start, end),
+    prisma.driveFile.findMany({
+      where: {
+        businessId: business.id,
+        fiscalMonthId: month.id,
+        refType: { in: ["PURCHASE", "FIXED_COST"] },
+      },
+      select: {
+        id: true,
+        name: true,
+        webViewLink: true,
+        refType: true,
+        refId: true,
+      },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.business.count({
+      where: {
+        id: business.id,
+        active: true,
+        googleRefreshToken: { not: null },
+        driveBillFolderId: { not: null },
+      },
+    }),
   ]);
   const payroll = new Map(manual.payroll.map((p) => [p.employeeId, p]));
   const manualTotal =
@@ -98,6 +122,14 @@ export default async function CostSetupPage({
         monthId={month.id}
         items={manual.items}
         revision={manual.revision}
+        evidence={costEvidenceRows(
+          manual.items,
+          manual.purchases,
+          manual.costs,
+          evidence
+        )}
+        canUpload={uploadReady > 0}
+        canConfigure={session.user.role === "OWNER"}
         laborBase={manual.laborBase}
         laborExtra={manual.legacyLaborExtra}
         revenue={pos.map((row) => ({
@@ -128,6 +160,12 @@ export default async function CostSetupPage({
           />
         }
       />
+      <Link
+        href={`/bank?month=${month.id}`}
+        className="inline-flex min-h-11 items-center rounded-input border border-hairline px-4 text-sm"
+      >
+        {ui("workflow.nextCheckPayments")}
+      </Link>
       <StatementExpensesPanel
         summary={bank.summary}
         details={bank.details}

@@ -6,6 +6,8 @@ import * as icons from "lucide-react";
 import { createUi, displayMonth, dateLocale } from "../lib/i18n/core.ts";
 import { fmtTHB } from "../lib/fiscal.ts";
 import { NAV_ITEMS, canAccess } from "../lib/rbac.ts";
+import * as calendar from "../lib/calendar.ts";
+import * as health from "../lib/financial-health.ts";
 import { loadModules } from "./helpers/modules.mts";
 
 const base = {
@@ -77,157 +79,143 @@ async function dashboard({
   locale = "th",
   role = "OWNER",
   business = true,
-  rows = calendars,
+  available = true,
   amounts = {},
-  now = FixedDate,
 }: any = {}) {
   const calls: any[] = [],
-    selections: any[] = [];
-  const source = {
-    year: { yearBE: 2569, label: "ปีงบ 2569" },
-    months: rows.map((m: any) => ({
-      ...base,
-      ...amounts,
-      fiscalMonthId: m.id,
-      monthIndex: m.monthIndex,
-      label: m.label,
-      fullLabel: m.fullLabel,
-    })),
-    total: { ...base, ...amounts },
+    totals = { ...base, ...amounts };
+  const selected =
+    calendars.find((m) => String(m.id) === month) ?? calendars[1];
+  const scopeMonth = { ...selected, daysInMonth: 31 };
+  const recorded = totals.posBillCount > 0,
+    missingCosts = totals.netRevenue > 0 && totals.totalCost === 0;
+  const data = {
+    period: {
+      month: scopeMonth,
+      scope: "month",
+      selectedDate: `${selected.calendarYear}-${String(selected.calendarMonth).padStart(2, "0")}-02`,
+      today: "2027-01-02",
+      calendarToday: "2027-01-02",
+      future: false,
+      todayMonthId: 10,
+    },
+    canManage: role !== "STAFF",
+    source: "POS",
+    daily: { totals, days: [] },
+    sales: recorded ? totals.netRevenue : null,
+    profit: recorded && !missingCosts ? totals.netProfit : null,
+    monthProfit: recorded && !missingCosts ? totals.netProfit : null,
+    financial: { available: false },
+    cashFinancial: { available: false },
+    cashMonthId: selected.id,
+    breakEven: null,
+    progress: null,
+    shortfall: null,
+    missingCosts,
+    missingDates: [],
+    hasFutureRows: false,
+    monthRecorded: recorded,
+    latestDate: recorded ? "2027-01-02" : null,
+    bankPending: 0,
+    evidencePending: 0,
   };
-  const before = JSON.stringify(source);
-  const mod = await loadModules(
-    "app/(app)/page.tsx",
-    {
-      ...(await dependencies(locale)),
-      "@/components/financial-overview": {
-        FinancialOverviewPanels: () => null,
-      },
-      "@/auth": {
-        auth: async () => (role === "NONE" ? null : { user: { role } }),
-      },
-      "@/lib/business": {
-        getCurrentBusiness: async () =>
-          business ? { id: 42, name: "Shop 42" } : null,
-      },
-      "@/lib/prisma": {
-        prisma: { fiscalMonth: { findMany: async () => rows } },
-      },
-      "@/lib/pl-calc": {
-        getYearlyPL: async (yearBE: number, businessId: number) => {
-          calls.push({ yearBE, businessId });
-          return { ...source, year: { ...source.year, yearBE } };
-        },
-      },
-      "./cost-setup/_components/month-picker": {
-        MonthPicker: (props: any) => {
-          selections.push(props);
-          return createElement(
-            "select",
-            { "aria-label": "Month" },
-            props.months.map((m: any) =>
-              createElement("option", { key: m.id }, m.label)
-            )
-          );
-        },
+  const deps: any = {
+    ...(await dependencies(locale)),
+    "@/lib/calendar": calendar,
+    "@/lib/financial-health": health,
+    "@/app/(app)/cost-setup/_components/month-picker": {
+      MonthPicker: () => createElement("span", null, "Month"),
+    },
+  };
+  const view = await loadModules("components/workflow-overview.tsx", deps);
+  const mod = await loadModules("app/(app)/page.tsx", {
+    ...deps,
+    "@/components/workflow-overview": view,
+    "@/auth": {
+      auth: async () => (role === "NONE" ? null : { user: { role } }),
+    },
+    "@/lib/business": {
+      getCurrentBusiness: async () =>
+        business ? { id: 42, name: "Shop 42" } : null,
+    },
+    "@/lib/prisma": {
+      prisma: { fiscalMonth: { findMany: async () => calendars } },
+    },
+    "@/lib/workflow-overview": {
+      getWorkflowOverview: async (
+        businessId: number,
+        actualRole: string,
+        months: any,
+        query: any
+      ) => {
+        calls.push({ businessId, role: actualRole, query });
+        return available ? data : null;
       },
     },
-    { Date: now }
-  );
-  const element = await mod.default({
-    searchParams: Promise.resolve({ month }),
   });
-  const html = renderToStaticMarkup(element);
-  assert.equal(
-    JSON.stringify(source),
-    before,
-    "presentation must not mutate P&L data"
-  );
-  return { html, calls, selections };
+  let element = await mod.default({
+    searchParams: Promise.resolve({ month, view: "month" }),
+  });
+  if (typeof element.type === "function")
+    element = await element.type(element.props);
+  return { html: renderToStaticMarkup(element), calls };
 }
 
-test("overview prioritizes selected-month P&L, preserves exact totals and has no Grab dependency", async () => {
-  const { html, calls, selections } = await dashboard({ month: "9" });
-  assert.deepEqual(calls, [{ yearBE: 2569, businessId: 42 }]);
-  assert.equal(selections[0].currentId, 9);
-  for (const amount of ["1,000.00", "600.00", "400.00", "300.00"])
+test("overview passes the selected business, role and period to the read-only workflow and preserves supplied P&L values", async () => {
+  const { html, calls } = await dashboard({ month: "9" });
+  assert.deepEqual(calls, [
+    { businessId: 42, role: "OWNER", query: { month: "9", view: "month" } },
+  ]);
+  for (const amount of ["1,000.00", "600.00", "400.00"])
     assert.ok(html.includes(amount), amount);
-  assert.match(html, /กำไรสุทธิ/);
   assert.match(html, /daily-pl\?month=9/);
   assert.match(html, /cost-setup\?month=9/);
-  assert.doesNotMatch(html, /Grab|bank\/grab|pl\.overview/);
+  assert.doesNotMatch(html, /Grab|bank\/grab|workflow\./);
   assert.ok(
-    html.indexOf('data-testid="month-profit"') < html.indexOf("1,000.00")
+    html.indexOf('data-testid="workflow-profit"') <
+      html.indexOf('data-testid="workflow-sales"')
   );
 });
-
-test("Bangkok New Year defaults to January and corrects calendar labels without rewriting fiscal data", async () => {
-  const { html, calls, selections } = await dashboard();
-  assert.equal(selections[0].currentId, 10);
-  assert.deepEqual(calls, [{ yearBE: 2569, businessId: 42 }]);
+test("calendar labels use the selected month's actual year without rewriting fiscal data", async () => {
+  const { html } = await dashboard({ month: "10" });
   assert.match(html, /มกราคม 2570/);
   assert.doesNotMatch(html, /มกราคม 2569/);
+  assert.match((await dashboard({ month: "20" })).html, /เมษายน 2570/);
 });
-
-test("past and next-year links load the requested fiscal year; invalid IDs have a stable default", async () => {
-  assert.deepEqual((await dashboard({ month: "20" })).calls, [
-    { yearBE: 2570, businessId: 42 },
-  ]);
-  assert.equal(
-    (await dashboard({ month: "unknown" })).selections[0].currentId,
-    10
-  );
-  assert.equal(
-    (await dashboard({ rows: [calendars[0]], month: "-1" })).selections[0]
-      .currentId,
-    9
-  );
+test("an unavailable requested period stays unavailable rather than silently replacing it with another month", async () => {
+  const { html, calls } = await dashboard({ month: "99999", available: false });
+  assert.equal(calls[0].query.month, "99999");
+  assert.match(html, /role="status"/);
+  assert.match(html, /href="\/"/);
+  assert.doesNotMatch(html, /data-testid="workflow-sales"/);
 });
-
 test("empty, missing-cost and loss months have distinct honest result states", async () => {
   const empty = await dashboard({
-    amounts: {
-      posBillCount: 0,
-      netRevenue: 0,
-      cogs: 0,
-      labor: 0,
-      fixed: 0,
-      totalCost: 0,
-      netProfit: 0,
-      marginPct: null,
-    },
+    amounts: { posBillCount: 0, netRevenue: 0, totalCost: 0, netProfit: 0 },
   });
-  assert.match(empty.html, /เริ่มจากบันทึกยอดขาย/);
-  assert.match(empty.html, /data-testid="month-profit">—/);
+  assert.match(empty.html, /ยังคำนวณไม่ได้/);
+  assert.match(empty.html, /data-testid="workflow-profit"[^>]*>ยังคำนวณไม่ได้/);
   const missing = await dashboard({
-    amounts: {
-      cogs: 0,
-      labor: 0,
-      fixed: 0,
-      totalCost: 0,
-      netProfit: 1000,
-      marginPct: 1,
-    },
+    amounts: { totalCost: 0, netProfit: 1000 },
   });
-  assert.match(missing.html, /ยอดก่อนกรอกต้นทุน/);
-  assert.match(missing.html, /ยังไม่ได้บันทึกต้นทุน/);
-  assert.doesNotMatch(missing.html, /bg-mint|อัตรากำไร 100/);
+  assert.match(
+    missing.html,
+    /data-testid="workflow-profit"[^>]*>ยังคำนวณไม่ได้/
+  );
+  assert.doesNotMatch(missing.html, /bg-mint/);
   const loss = await dashboard({
-    amounts: { totalCost: 1200, netProfit: -200, marginPct: -0.2 },
+    amounts: { totalCost: 1200, netProfit: -200 },
   });
-  assert.match(loss.html, /ขาดทุนสุทธิ/);
   assert.match(loss.html, /\(200.00\)/);
   assert.match(loss.html, /bg-coral/);
 });
-
-test("English interface and staff actions respect existing access boundaries", async () => {
-  const { html } = await dashboard({ locale: "en", role: "STAFF" });
-  assert.match(html, /Your shop’s P&amp;L|Your shop’s P&L/);
-  assert.match(html, /Net profit/);
+test("English interface and native page boundaries retain staff and tenant access restrictions", async () => {
+  const { html, calls } = await dashboard({ locale: "en", role: "STAFF" });
+  assert.equal(calls[0].role, "STAFF");
   assert.match(html, /January 2027/);
   assert.doesNotMatch(
     html,
-    /[ก-๙]|href="\/cost-setup|href="\/monthly-pl|href="\/business-advice/
+    /[ก-๙]|href="\/cost-setup|href="\/monthly-pl|href="\/cash-review|href="\/financial-plan/
   );
   await assert.rejects(() => dashboard({ role: "NONE" }), /redirect:\/sign-in/);
   assert.equal((await dashboard({ business: false })).calls.length, 0);

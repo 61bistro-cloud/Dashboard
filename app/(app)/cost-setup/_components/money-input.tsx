@@ -53,7 +53,7 @@ export function MoneyInput({
         }
       }}
       onFocus={(e) => e.target.select()}
-      className="w-full rounded-input border border-hairline bg-canvas px-2.5 py-1.5 text-right text-sm tabular-nums focus:border-ink focus:outline-none"
+      className="min-h-11 min-w-0 w-full rounded-input border border-hairline bg-canvas px-2.5 py-2 text-right text-base tabular-nums focus:border-ink focus:outline-none"
     />
   );
 }
