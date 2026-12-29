@@ -54,12 +54,17 @@ async function harness() {
     bill("a-2", 1, "2027-01-02", 1000),
     bill("b-1", 2, "2027-01-02", 500)
   );
-  h.db.driveFile = {
-    count: async ({ where }: any) => {
-      calls.push({ kind: "evidence", ...where });
-      return where.businessId === 1 ? 2 : 0;
-    },
-  };
+  h.state.driveFile.push(
+    ...[1, 2].map((id) => ({
+      id,
+      businessId: 1,
+      fiscalMonthId: 10,
+      driveFileId: `proof-${id}`,
+      kind: "BILL",
+      refType: null,
+      refId: null,
+    }))
+  );
   const plan = health.financialPlanSchema.parse({
     schemaVersion: 1,
     businessType: "OTHER",
@@ -343,4 +348,52 @@ test("latest sales date follows effective POS/manual sources and ignores later i
   assert.equal(data.latestDate, "2027-01-01");
   assert.equal(data.sales, null);
   assert.equal(data.monthProfit, 210 - 9300);
+});
+
+test("an original reused for a valid cost or bank record no longer appears as pending; dangling and foreign references remain unresolved", async () => {
+  const h = await harness();
+  assert.equal((await h.get()).evidencePending, 2);
+  h.state.driveFile.push({
+    id: 3,
+    businessId: 1,
+    fiscalMonthId: 10,
+    driveFileId: "proof-1",
+    kind: "BILL",
+    refType: "PURCHASE",
+    refId: "1",
+  });
+  assert.equal((await h.get()).evidencePending, 1);
+  h.state.driveFile.push(
+    {
+      id: 4,
+      businessId: 2,
+      fiscalMonthId: 10,
+      driveFileId: "proof-2",
+      kind: "BILL",
+      refType: "PURCHASE",
+      refId: "2",
+    },
+    {
+      id: 5,
+      businessId: 1,
+      fiscalMonthId: 10,
+      driveFileId: "proof-2",
+      kind: "BILL",
+      refType: "FIXED_COST",
+      refId: "999",
+    }
+  );
+  assert.equal((await h.get()).evidencePending, 1);
+  h.bank(91, 0, { fiscalMonthId: 10 });
+  h.state.driveFile.push({
+    id: 6,
+    businessId: 1,
+    fiscalMonthId: 10,
+    driveFileId: "proof-2",
+    kind: "BILL",
+    refType: "BANK_TX",
+    refId: "91",
+  });
+  assert.equal((await h.get()).evidencePending, 0);
+  assert.equal(h.writes(), 0);
 });

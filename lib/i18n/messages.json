@@ -7471,5 +7471,37 @@
   "workflow.recordedDayCounts {v0} {v1} {v2}": {
     "th": "กำไร {v0} • ขาดทุน {v1} • ยังไม่มีบันทึก {v2}",
     "en": "Profit {v0} • Loss {v1} • Unrecorded {v2}"
+  },
+  "workflow.integrations": {
+    "th": "เชื่อมต่อบริการ",
+    "en": "Integrations"
+  },
+  "workflow.monthlyCostEntry": {
+    "th": "กรอกยอดรวมของเดือนที่เลือก แล้วกดบันทึก",
+    "en": "Enter totals for the selected month, then save."
+  },
+  "workflow.quickCosts": {
+    "th": "เลือกรายการต้นทุนที่ต้องการกรอก",
+    "en": "Choose a cost to enter"
+  },
+  "workflow.materialCosts": {
+    "th": "วัตถุดิบ",
+    "en": "Raw materials"
+  },
+  "workflow.rentUtilities": {
+    "th": "ค่าเช่าและค่าน้ำไฟ",
+    "en": "Rent and utilities"
+  },
+  "workflow.payrollCosts": {
+    "th": "เงินเดือนและค่าแรง",
+    "en": "Payroll"
+  },
+  "workflow.profitGoal": {
+    "th": "กำไรที่ต้องการ",
+    "en": "Profit goal"
+  },
+  "workflow.costHelp": {
+    "th": "วิธีกรอกต้นทุนและแนบหลักฐาน",
+    "en": "Help with costs and evidence"
   }
 }

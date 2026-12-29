@@ -78,9 +78,9 @@ starter examples or new defaults.
 
 ## Verification checkpoint
 
-The isolated regression run contains 456 cases: 452 passed and four optional
+The isolated regression run contains 457 cases: 453 passed and four optional
 private-source cases were unavailable (three bank PDFs and one Grab CSV). The
-23 suites include 21 workflow cases. The seven-day fixture imports a synthetic
+23 suites include 22 workflow cases. The seven-day fixture imports a synthetic
 FoodStory workbook twice, saves manual monthly costs with revision checks, links
 existing original evidence, records another business's manual sales, settles a
 sale in a later month, and verifies that reports, plans and cash reviews remain
@@ -88,6 +88,12 @@ separate. No test connects to the production database or Google.
 
 Four legacy test adapters were updated for the new component dependencies and
 saved-cost relations; their focused reruns passed all 53 cases. Existing P&L,
-BEP and cash calculation modules and the Prisma schema are unchanged. Desktop
-and mobile visual verification and the final build are separate release gates.
+BEP and cash calculation modules and the Prisma schema are unchanged. Forty-seven headless component flows passed at 360/390/768/1440 pixels in both
+languages and themes, including profile controls and original-evidence reuse.
+Screenshots were inspected; the final release build is checked separately.
 The real owner closing trial and live provider acceptance remain pending.
+
+Original-evidence pending counts ignore metadata copies already attached to a
+valid same-business record. A deleted target or a foreign-business reference
+stays unresolved. Cost entry has shortcuts for raw materials, rent/utilities,
+payroll and the existing profit-goal plan; longer instructions stay collapsed.

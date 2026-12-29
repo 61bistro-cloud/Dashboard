@@ -1,6 +1,7 @@
 import "server-only";
 import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { countPendingEvidence } from "@/lib/evidence-pending";
 import { getDailyPL } from "@/lib/pl-calc";
 import { getFinancialOverview } from "@/lib/financial-overview";
 import { legacyFinancialSatang } from "@/lib/financial-data";
@@ -166,16 +167,7 @@ export async function getWorkflowOverview(
           where: { businessId, fiscalMonthId: month.id, categoryId: null },
         })
       : 0,
-    canManage
-      ? prisma.driveFile.count({
-          where: {
-            businessId,
-            fiscalMonthId: month.id,
-            kind: { in: ["SLIP", "BILL"] },
-            refType: null,
-          },
-        })
-      : 0,
+    canManage ? countPendingEvidence(businessId, month.id) : 0,
     canManage
       ? prisma.bankTransaction.count({
           where: { businessId, fiscalMonthId: month.id },
