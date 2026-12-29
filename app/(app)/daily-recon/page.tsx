@@ -80,6 +80,12 @@ export default async function DailyReconPage({
     );
   }
 
+  if (!sp.month) {
+    const context = new URLSearchParams({ month: String(sel.id) });
+    if (sp.tab) context.set("tab", sp.tab);
+    if (sp.item) context.set("item", sp.item);
+    redirect(`/daily-recon?${context.toString()}`);
+  }
   const data = await getReconMonth(business.id, sel.id);
   if (!data) {
     return (

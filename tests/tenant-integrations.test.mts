@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
 import * as state from "../lib/google-oauth-state.ts";
+import { revenueHarness } from "./helpers/revenue-db.mts";
 import { loadModules } from "./helpers/modules.mts";
 test("Drive OAuth state binds nonce, actor, business and expiry", () => {
   const a = state.newGoogleState("customer", 4, 1000);
@@ -75,53 +76,29 @@ test("Drive callbacks reject switched/foreign business and forged state before e
   assert.equal(writes, 1);
 });
 test("attachments cannot reference another tenant's bank, purchase, closing or POS before upload", async () => {
-  let uploads = 0,
-    writes = 0;
-  const find = async ({ where }: any) =>
-    where.businessId === 4 && where.id === 10 ? { id: 10 } : null;
+  let uploads = 0;
+  const h = await revenueHarness();
+  h.state.business.push({ id: 4, active: true });
+  h.state.links.push({ userId: "alice", businessId: 4 });
+  h.select(4);
+  h.state.bankTransaction.push({ id: 10, businessId: 4, fiscalMonthId: 7 });
+  h.state.posBill.push({
+    id: "ownPOS",
+    businessId: 4,
+    businessDate: "2026-10-01",
+  });
   const action = await loadModules("app/(app)/attachments/actions.ts", {
-    zod: { z },
-    "@/auth": {
-      auth: async () => ({ user: { role: "OWNER", id: "customer" } }),
-    },
-    "@/lib/business": { requireBusiness: async () => ({ id: 4 }) },
-    "@/lib/prisma": {
-      prisma: {
-        fiscalMonth: {
-          findUnique: async () => ({
-            calendarYear: 2026,
-            calendarMonth: 10,
-            daysInMonth: 31,
-          }),
-        },
-        bankTransaction: { findFirst: find },
-        supplierPurchase: { findFirst: find },
-        monthlyClosing: { findFirst: find },
-        posBill: {
-          findFirst: async ({ where }: any) =>
-            where.businessId === 4 && where.id === "ownPOS"
-              ? { businessDate: "2026-10-01" }
-              : null,
-        },
-        driveFile: {
-          create: async ({ data }: any) => {
-            assert.equal(data.businessId, 4);
-            writes++;
-          },
-        },
-      },
-    },
+    ...h.moduleDeps,
     "@/lib/google": {
       uploadEvidence: async (id: number) => {
         assert.equal(id, 4);
         uploads++;
         return {
           driveFileId: "ownFile",
-          webViewLink: "https://drive.google.com/own",
+          webViewLink: "https://example.com/own-file",
         };
       },
     },
-    "next/cache": { revalidatePath() {} },
   });
   const form = (type: string, id: string) => {
     const f = new FormData();
@@ -134,7 +111,7 @@ test("attachments cannot reference another tenant's bank, purchase, closing or P
   for (const type of ["BANK_TX", "PURCHASE", "CLOSING", "POS"])
     assert.equal((await action.attachFile(form(type, "foreign"))).ok, false);
   assert.equal(uploads, 0);
-  assert.equal(writes, 0);
+  assert.equal(h.state.driveFile.length, 0);
   assert.equal((await action.attachFile(form("BANK_TX", "10"))).ok, true);
   assert.equal((await action.attachFile(form("POS", "ownPOS"))).ok, true);
   assert.equal(uploads, 2);

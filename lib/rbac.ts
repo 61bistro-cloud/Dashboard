@@ -16,6 +16,8 @@ export type NavItem = {
   inboxOnly?: boolean;
 };
 
+// This is the route permission inventory, not the rendered main menu. The
+// four workflow groups in workflow-navigation.ts reuse this unchanged policy.
 export const NAV_ITEMS: NavItem[] = [
   {
     href: "/documents",

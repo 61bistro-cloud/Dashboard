@@ -1,155 +1,229 @@
 "use server";
-
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { createHash } from "node:crypto";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
 import { requireBusiness } from "@/lib/business";
+import { revenueAction } from "@/lib/revenue-action-server";
+import {
+  attachmentReferenceSchema,
+  assertAttachmentTarget,
+  ATTACHMENT_ERRORS,
+} from "@/lib/attachment-scope";
 import { uploadEvidence } from "@/lib/google";
-
-async function requireAccess() {
-  const session = await auth();
-  if (!session) throw new Error("unauthorized");
-  if (session.user.role !== "OWNER" && session.user.role !== "ACCOUNTANT") {
-    throw new Error("forbidden");
-  }
-  return session;
+import { revalidatePath } from "next/cache";
+const roles = ["OWNER", "ACCOUNTANT"] as const;
+const views = [
+  "/bank",
+  "/bank/evidence",
+  "/cost-setup",
+  "/closing",
+  "/admin/google",
+];
+function refresh() {
+  for (const path of views) revalidatePath(path);
 }
-
-function gerr(e: unknown): string {
-  const msg = (e as Error)?.message ?? String(e);
-  if (/ยังไม่ได้เชื่อม Google/.test(msg)) return msg;
-  if (/Sheets API|Drive API/i.test(msg))
-    return "ต้องเชื่อม Google Drive + สร้างโครงสร้างก่อน (เมนู เชื่อมต่อ Google / LINE)";
-  return `อัปโหลดไม่สำเร็จ: ${msg}`;
-}
-
-const REF = z.enum(["BANK_TX", "PURCHASE", "CLOSING", "POS"]);
-
-const REVALIDATE = ["/bank", "/cost-setup", "/closing", "/admin/google"];
-
-/** Attach a file to a specific record → upload to Drive + DriveFile row. */
 export async function attachFile(formData: FormData) {
   try {
-    const session = await requireAccess();
-    const biz = await requireBusiness();
-
-    const refType = REF.parse(formData.get("refType"));
-    const refId = String(formData.get("refId") ?? "");
-    if (!refId) return { ok: false as const, message: "ไม่พบรายการ" };
-    const kind = formData.get("kind") === "BILL" ? "BILL" : "SLIP";
-    const fmId = formData.get("fiscalMonthId")
-      ? Number(formData.get("fiscalMonthId")) || null
-      : null;
-
+    const session = await auth();
+    if (
+      !session ||
+      !roles.includes(session.user.role as (typeof roles)[number])
+    )
+      return { ok: false as const, message: "revenue.errAccess" };
+    const business = await requireBusiness();
     const file = formData.get("file");
-    if (!(file instanceof File) || file.size === 0) {
+    if (!(file instanceof File) || !file.size)
       return { ok: false as const, message: "ไม่มีไฟล์" };
-    }
-    if (file.size > 15 * 1024 * 1024) {
+    if (file.size > 15 * 1024 * 1024)
       return { ok: false as const, message: "ไฟล์ใหญ่เกิน 15MB" };
-    }
-
-    const fm = fmId
-      ? await prisma.fiscalMonth.findUnique({
-          where: { id: fmId },
-          select: {
-            calendarYear: true,
-            calendarMonth: true,
-            daysInMonth: true,
-          },
-        })
-      : null;
-    if (formData.get("fiscalMonthId") && (!Number.isSafeInteger(fmId) || !fm))
-      return { ok: false as const, message: "ไม่พบเดือนที่เลือก" };
-    const numericId = Number(refId);
-    let owned = false;
-    if (refType === "POS") {
-      const bill = await prisma.posBill.findFirst({
-        where: { id: refId, businessId: biz.id },
-        select: { businessDate: true },
-      });
-      owned =
-        !!bill &&
-        (!fm ||
-          bill.businessDate.startsWith(
-            `${fm.calendarYear}-${String(fm.calendarMonth).padStart(2, "0")}-`
-          ));
-    } else if (
-      /^[1-9]\d*$/.test(refId) &&
-      Number.isSafeInteger(numericId) &&
-      numericId > 0
-    ) {
-      const where = {
-        id: numericId,
-        businessId: biz.id,
-        ...(fmId ? { fiscalMonthId: fmId } : {}),
-      };
-      owned = !!(refType === "BANK_TX"
-        ? await prisma.bankTransaction.findFirst({
-            where,
-            select: { id: true },
-          })
-        : refType === "PURCHASE"
-          ? await prisma.supplierPurchase.findFirst({
-              where,
-              select: { id: true },
-            })
-          : await prisma.monthlyClosing.findFirst({
-              where,
-              select: { id: true },
-            }));
-    }
-    if (!owned)
-      return {
-        ok: false as const,
-        message: "ไม่พบรายการในธุรกิจและเดือนที่เลือก",
-      };
-    const monthFolder = fm
-      ? `${fm.calendarYear}-${String(fm.calendarMonth).padStart(2, "0")}`
-      : null;
-
-    const mimeType =
-      file.type && file.type.length ? file.type : "application/octet-stream";
-    const buffer = Buffer.from(await file.arrayBuffer());
-
-    const { driveFileId, webViewLink } = await uploadEvidence(
-      biz.id,
-      kind,
-      monthFolder,
-      { name: file.name || "file", mimeType, buffer }
+    if (!file.type.startsWith("image/") && file.type !== "application/pdf")
+      return { ok: false as const, message: "workflow.attachmentType" };
+    const input = {
+      businessId: formData.get("businessId")
+        ? Number(formData.get("businessId"))
+        : business.id,
+      refType: formData.get("refType"),
+      refId: String(formData.get("refId") ?? ""),
+      fiscalMonthId: formData.get("fiscalMonthId")
+        ? Number(formData.get("fiscalMonthId"))
+        : null,
+    };
+    const prepared = await revenueAction(
+      attachmentReferenceSchema,
+      input,
+      [...roles],
+      (tx, data) => assertAttachmentTarget(tx, data),
+      false,
+      ATTACHMENT_ERRORS
     );
-
-    await prisma.driveFile.create({
-      data: {
-        businessId: biz.id,
-        kind,
-        refType,
-        refId,
-        fiscalMonthId: fmId,
-        driveFileId,
-        webViewLink,
-        name: file.name || "file",
-        mimeType,
-        uploadedByName: session.user.name || session.user.email || null,
+    if (!prepared.ok) return prepared;
+    const data = attachmentReferenceSchema.parse(input),
+      buffer = Buffer.from(await file.arrayBuffer()),
+      kind = formData.get("kind") === "BILL" ? "BILL" : "SLIP";
+    const original = await uploadEvidence(
+      data.businessId,
+      kind,
+      prepared.value.monthFolder,
+      { name: file.name || "file", mimeType: file.type, buffer }
+    );
+    const saved = await revenueAction(
+      attachmentReferenceSchema,
+      data,
+      [...roles],
+      async (tx, current) => {
+        await assertAttachmentTarget(tx, current);
+        const row = await tx.driveFile.create({
+          data: {
+            businessId: current.businessId,
+            kind,
+            refType: current.refType,
+            refId: current.refId,
+            fiscalMonthId: current.fiscalMonthId,
+            driveFileId: original.driveFileId,
+            webViewLink: original.webViewLink,
+            name: file.name || "file",
+            mimeType: file.type,
+            uploadedByName: session.user.name || session.user.email || null,
+            note: `DOCUMENT_CONTENT_SHA256:${createHash("sha256").update(buffer).digest("hex")}`,
+          },
+        });
+        return { id: row.id, webViewLink: original.webViewLink };
       },
-    });
-
-    for (const p of REVALIDATE) revalidatePath(p);
-    return { ok: true as const, webViewLink };
-  } catch (e) {
-    console.error("[attachFile]", e);
-    return { ok: false as const, message: gerr(e) };
+      true,
+      ATTACHMENT_ERRORS
+    );
+    if (!saved.ok) return saved;
+    refresh();
+    return { ok: true as const, ...saved.value };
+  } catch {
+    return { ok: false as const, message: "workflow.attachmentUpload" };
   }
 }
-
+const candidatesSchema = z
+  .object({
+    businessId: z.number().int().positive(),
+    fiscalMonthId: z.number().int().positive().optional(),
+    query: z.string().trim().max(120).default(""),
+    page: z.number().int().min(1).max(2000).default(1),
+  })
+  .strict();
+export async function listAttachmentCandidates(
+  input: z.input<typeof candidatesSchema>
+) {
+  return revenueAction(
+    candidatesSchema,
+    input,
+    [...roles],
+    async (tx, data) => {
+      const rows = await tx.driveFile.findMany({
+        where: {
+          businessId: data.businessId,
+          kind: { in: ["SLIP", "BILL"] },
+          ...(data.fiscalMonthId ? { fiscalMonthId: data.fiscalMonthId } : {}),
+          ...(data.query
+            ? {
+                name: {
+                  contains: data.query.normalize("NFKC"),
+                  mode: "insensitive" as const,
+                },
+              }
+            : {}),
+        },
+        select: { id: true, name: true, webViewLink: true, kind: true },
+        distinct: ["driveFileId"],
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: (data.page - 1) * 25,
+        take: 26,
+      });
+      return {
+        files: rows.slice(0, 25).map((row) => ({
+          id: row.id,
+          name: row.name,
+          webViewLink: row.webViewLink,
+          kind: row.kind,
+        })),
+        hasMore: rows.length > 25,
+      };
+    },
+    false
+  );
+}
+const linkSchema = attachmentReferenceSchema.extend({
+  sourceFileId: z.number().int().positive(),
+});
+export async function attachExistingEvidence(
+  input: z.input<typeof linkSchema>
+) {
+  const result = await revenueAction(
+    linkSchema,
+    input,
+    [...roles],
+    async (tx, data) => {
+      await assertAttachmentTarget(tx, data);
+      const original = await tx.driveFile.findFirst({
+        where: {
+          businessId: data.businessId,
+          id: data.sourceFileId,
+          kind: { in: ["SLIP", "BILL"] },
+        },
+      });
+      if (!original) throw Error("workflow.attachmentScope");
+      const same = await tx.driveFile.findFirst({
+        where: {
+          businessId: data.businessId,
+          driveFileId: original.driveFileId,
+          refType: data.refType,
+          refId: data.refId,
+          fiscalMonthId: data.fiscalMonthId,
+        },
+        select: { id: true, webViewLink: true },
+      });
+      if (same) return { id: same.id, webViewLink: same.webViewLink };
+      const saved = await tx.driveFile.create({
+        data: {
+          businessId: data.businessId,
+          kind: original.kind,
+          refType: data.refType,
+          refId: data.refId,
+          fiscalMonthId: data.fiscalMonthId,
+          driveFileId: original.driveFileId,
+          webViewLink: original.webViewLink,
+          name: original.name,
+          mimeType: original.mimeType,
+          uploadedByName: original.uploadedByName,
+          note:
+            (original.note ?? "") +
+            `\nATTACHMENT_SOURCE_FILE_ID:${original.id}`,
+        },
+      });
+      return { id: saved.id, webViewLink: saved.webViewLink };
+    },
+    true,
+    ATTACHMENT_ERRORS
+  );
+  if (result.ok) refresh();
+  return result;
+}
 export async function removeAttachment(id: number) {
-  await requireAccess();
-  const biz = await requireBusiness();
-  // Unlink the record; the file itself stays in Drive.
-  await prisma.driveFile.deleteMany({
-    where: { id, businessId: biz.id, kind: { in: ["SLIP", "BILL"] } },
-  });
-  for (const p of REVALIDATE) revalidatePath(p);
-  return { ok: true };
+  const business = await requireBusiness();
+  const result = await revenueAction(
+    z.object({
+      businessId: z.number().int().positive(),
+      id: z.number().int().positive(),
+    }),
+    { businessId: business.id, id },
+    [...roles],
+    async (tx, data) => {
+      await tx.driveFile.deleteMany({
+        where: {
+          businessId: data.businessId,
+          id: data.id,
+          kind: { in: ["SLIP", "BILL"] },
+        },
+      });
+    },
+    true
+  );
+  if (result.ok) refresh();
+  return result.ok ? { ok: true as const } : result;
 }

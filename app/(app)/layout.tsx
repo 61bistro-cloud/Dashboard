@@ -8,6 +8,8 @@ import { MobileNav } from "@/components/mobile-nav";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { getAccessibleBusinesses, getCurrentBusiness } from "@/lib/business";
 import { inboxEnabled } from "@/lib/inbox-domain";
+import { getNavigationPeriod } from "@/lib/workflow-navigation-server";
+import { WorkflowTaskNav } from "@/components/workflow-task-nav";
 
 export default async function AppLayout({
   children,
@@ -22,6 +24,8 @@ export default async function AppLayout({
     getAccessibleBusinesses(),
     getCurrentBusiness(),
   ]);
+  const period = await getNavigationPeriod(current?.id ?? null);
+  const documentInboxEnabled = inboxEnabled();
 
   // Shared between the desktop sidebar and the mobile drawer
   const navBody = (
@@ -37,13 +41,16 @@ export default async function AppLayout({
         <SidebarNav
           role={session.user.role}
           systemAdmin={session.user.isSystemAdmin}
-          documentInboxEnabled={inboxEnabled()}
+          documentInboxEnabled={documentInboxEnabled}
+          period={period}
         />
       </div>
       <UserMenu
         email={session.user.email}
         name={session.user.name}
         role={session.user.role}
+        systemAdmin={session.user.isSystemAdmin}
+        period={period}
       />
     </>
   );
@@ -74,10 +81,23 @@ export default async function AppLayout({
               )}
             </div>
           ) : (
-            children
+            <>
+              <WorkflowTaskNav
+                role={session.user.role}
+                systemAdmin={session.user.isSystemAdmin}
+                documentInboxEnabled={documentInboxEnabled}
+                period={period}
+              />
+              {children}
+            </>
           )}
         </main>
-        <MobileBottomNav role={session.user.role} />
+        <MobileBottomNav
+          role={session.user.role}
+          systemAdmin={session.user.isSystemAdmin}
+          documentInboxEnabled={documentInboxEnabled}
+          period={period}
+        />
       </div>
     </div>
   );

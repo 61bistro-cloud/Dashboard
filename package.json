@@ -34,7 +34,8 @@
     "test:inbox": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/inbox-pipeline.test.mts tests/inbox-security.test.mts tests/inbox-storage.test.mts tests/inbox-schema.test.mts tests/inbox-page.test.mts",
     "test:calendar": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/calendar.test.mts tests/calendar-pages.test.mts",
     "test:reports": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/report-period.test.mts tests/calendar-report.test.mts",
-    "test:finance": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/financial-interface.test.mts tests/financial-plan-import.test.mts tests/financial-actions.test.mts tests/financial-service.test.mts tests/financial-overview.test.mts tests/financial-data.test.mts tests/financial-version.test.mts tests/financial-health.test.mts tests/financial-schema.test.mts"
+    "test:finance": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/financial-interface.test.mts tests/financial-plan-import.test.mts tests/financial-actions.test.mts tests/financial-service.test.mts tests/financial-overview.test.mts tests/financial-data.test.mts tests/financial-version.test.mts tests/financial-health.test.mts tests/financial-schema.test.mts",
+    "test:workflow": "node --experimental-vm-modules --import tsx --test --test-isolation=none tests/workflow-navigation.test.mts tests/workflow-overview.test.mts tests/workflow-evidence.test.mts tests/workflow-dayflow.test.mts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

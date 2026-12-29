@@ -52,6 +52,9 @@ export async function revenueHarness() {
     payrollExtra: [],
     fixedCost: [],
     fixedCostCategory: [],
+    driveFile: [],
+    employee: [],
+    posImportBatch: [],
   };
   let actor = "alice",
     sessionRole = "OWNER",
@@ -68,23 +71,33 @@ export async function revenueHarness() {
             ...row,
             fiscalMonth: months.find((m) => m.id === row.fiscalMonthId),
           }
-        : name === "manualSale" && include?.receipts
+        : name === "fixedCost" && include?.category
           ? {
               ...row,
-              receipts: state.revenueReceipt.filter(
-                (r: any) =>
-                  r.businessId === row.businessId && r.saleId === row.id
-              ),
+              category:
+                row.category ??
+                state.fixedCostCategory.find(
+                  (c: any) =>
+                    c.id === row.categoryId && c.businessId === row.businessId
+                ),
             }
-          : name === "revenueReceipt" && include?.sale
+          : name === "manualSale" && include?.receipts
             ? {
                 ...row,
-                sale: state.manualSale.find(
-                  (s: any) =>
-                    s.businessId === row.businessId && s.id === row.saleId
+                receipts: state.revenueReceipt.filter(
+                  (r: any) =>
+                    r.businessId === row.businessId && r.saleId === row.id
                 ),
               }
-            : { ...row };
+            : name === "revenueReceipt" && include?.sale
+              ? {
+                  ...row,
+                  sale: state.manualSale.find(
+                    (s: any) =>
+                      s.businessId === row.businessId && s.id === row.saleId
+                  ),
+                }
+              : { ...row };
   function matches(row: any, where: any = {}): boolean {
     return Object.entries(where).every(([key, value]: any) => {
       if (key === "OR") return value.some((w: any) => matches(row, w));
@@ -130,6 +143,7 @@ export async function revenueHarness() {
       findMany: async ({
         where = {},
         include,
+        select,
         orderBy,
         skip = 0,
         take,
@@ -159,7 +173,7 @@ export async function revenueHarness() {
         }
         return rows
           .slice(skip, take == null ? undefined : skip + take)
-          .map((r: any) => augment(name, r, include));
+          .map((r: any) => augment(name, r, include ?? select));
       },
       findFirst: async (q: any) => {
         const rows = await db[name].findMany(q);
@@ -344,6 +358,11 @@ export async function revenueHarness() {
     deletion,
     pl,
     invalidated,
+    moduleDeps: {
+      ...shared,
+      "@/lib/revenue-data": data,
+      "@/lib/revenue-service": service,
+    },
     writes: () => writes,
     actor: (id: string, role = "OWNER") => {
       actor = id;

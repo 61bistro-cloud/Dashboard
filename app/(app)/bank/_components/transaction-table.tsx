@@ -12,6 +12,7 @@ import { bulkDeleteTransactions } from "../actions";
 import { fmtTHB } from "@/lib/fiscal";
 import type { BankMonthData } from "@/lib/bank-calc";
 import { TxCategorySelect } from "./tx-category-select";
+import { AttachButton } from "@/components/attach-button";
 import { DeleteButton } from "./delete-button";
 
 type Props = {
@@ -359,22 +360,14 @@ export function TransactionTable({
                     />
                   </td>
                   <td className="px-3 py-1.5">
-                    {r.evidence?.length ? (
-                      r.evidence.map((file, index) => (
-                        <a
-                          key={file.id}
-                          href={file.webViewLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          title={file.name}
-                          className="block underline whitespace-nowrap"
-                        >
-                          {ui("หลักฐาน")} {index + 1} ↗
-                        </a>
-                      ))
-                    ) : (
-                      <span className="text-muted">—</span>
-                    )}
+                    <AttachButton
+                      businessId={businessId}
+                      refType="BANK_TX"
+                      refId={String(r.id)}
+                      fiscalMonthId={fiscalMonthId}
+                      files={r.evidence ?? []}
+                      disabled={pending || confirming}
+                    />
                   </td>
                   {showSalesReceipts && (
                     <td className="px-3 py-1.5">

@@ -50,6 +50,7 @@ async function setup(
     "@/lib/transaction-remark": { transactionRemark: () => "" },
     "./transaction-remark": { TransactionRemark: "remark-cell" },
     "./tx-category-select": { TxCategorySelect: "category-select" },
+    "@/components/attach-button": { AttachButton: "attachment-button" },
     "./delete-button": { DeleteButton: "delete-button" },
     "@/components/revenue/bank-receipts": {
       BankSalesReceiptButton: "sales-receipt-button",

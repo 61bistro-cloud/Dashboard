@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AttachButton } from "@/components/attach-button";
+import type { CostEvidence } from "@/lib/cost-evidence";
 import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { useUi } from "@/lib/i18n/use-ui";
 import {
@@ -26,6 +29,9 @@ export function CostPlanner({
   laborExtra,
   revenue,
   payrollEditor,
+  evidence = {},
+  canUpload = false,
+  canConfigure = false,
 }: {
   businessId: number;
   monthId: number;
@@ -35,8 +41,12 @@ export function CostPlanner({
   laborExtra: number;
   revenue: RevenueSource[];
   payrollEditor: React.ReactNode;
+  evidence?: CostEvidence;
+  canUpload?: boolean;
+  canConfigure?: boolean;
 }) {
   const { ui } = useUi();
+  const router = useRouter();
   const [items, setItems] = useState(initial),
     [revision, setRevision] = useState(initialRevision),
     [dirty, setDirty] = useState(false);
@@ -139,7 +149,7 @@ export function CostPlanner({
                 key={item.id ? `${item.source}-${item.id}` : `new-${index}`}
                 className="rounded-input border border-hairline-soft p-3"
               >
-                <div className="grid grid-cols-[minmax(0,1fr)_100px_28px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_140px_28px]">
+                <div className="grid grid-cols-[minmax(0,1fr)_90px_44px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_140px_44px]">
                   <input
                     aria-label={ui("ชื่อรายการ {v0}", { v0: index + 1 })}
                     maxLength={120}
@@ -147,7 +157,7 @@ export function CostPlanner({
                     disabled={pending}
                     onChange={(e) => edit(index, { name: e.target.value })}
                     placeholder={ui("ชื่อรายการ")}
-                    className="min-w-0 rounded-input border border-hairline bg-canvas px-2 py-2 text-sm"
+                    className="min-h-11 min-w-0 rounded-input border border-hairline bg-canvas px-2 py-2 text-base"
                   />
                   <MoneyInput
                     value={item.amount}
@@ -170,7 +180,7 @@ export function CostPlanner({
                       )
                         change(items.filter((_, i) => i !== index));
                     }}
-                    className="p-1 text-muted hover:text-red-600"
+                    className="flex h-11 w-11 items-center justify-center text-muted hover:text-red-600"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -202,6 +212,22 @@ export function CostPlanner({
                     )}
                   </span>
                 </label>
+                <div className="mt-3 border-t border-hairline-soft pt-3">
+                  {evidence[`${item.source}:${item.id}`] ? (
+                    <AttachButton
+                      businessId={businessId}
+                      {...evidence[`${item.source}:${item.id}`]}
+                      fiscalMonthId={monthId}
+                      kind="BILL"
+                      disabled={pending || dirty}
+                      canUpload={canUpload}
+                    />
+                  ) : (
+                    <p className="text-xs text-muted">
+                      {ui("workflow.saveBeforeEvidence")}
+                    </p>
+                  )}
+                </div>
               </div>
             ))}
             {!rows.length && (
@@ -263,6 +289,7 @@ export function CostPlanner({
                   setRevision(result.revision);
                   setDirty(false);
                   setSaved(true);
+                  router.refresh();
                 }
               } catch {
                 setError("บันทึกไม่สำเร็จ กรุณาลองใหม่");
@@ -274,6 +301,20 @@ export function CostPlanner({
           {ui(pending ? "กำลังบันทึก…" : "บันทึกต้นทุน")}
         </button>
       </div>
+      <p className="text-xs text-muted">{ui("workflow.costEvidenceHint")}</p>
+      {!canUpload && (
+        <p className="text-xs text-muted">
+          {ui("workflow.connectForUpload")}{" "}
+          {canConfigure && (
+            <Link
+              href="/admin/google"
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+            >
+              {ui("workflow.integrations")}
+            </Link>
+          )}
+        </p>
+      )}
       <p className="text-xs text-muted">
         {ui(
           "เงินเดือนและค่าจ้างพิเศษให้บันทึกในส่วนค่าแรง ส่วนรายการอื่นใช้ปุ่มบันทึกต้นทุน"
