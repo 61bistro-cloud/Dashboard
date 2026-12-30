@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
 import { z } from "zod";
+import * as nodeCrypto from "node:crypto";
+import { loadModules } from "./helpers/modules.mts";
 import * as accountOptions from "../lib/bank-account-options.ts";
 
 // Execute the actual server action with in-memory dependencies. No database or
@@ -71,6 +73,14 @@ async function harness({ role = "OWNER", loggedIn = true } = {}) {
   const module = new vm.SourceTextModule(source, { context });
   const dependencies: Record<string, any> = {
     zod: { z },
+    "@/lib/bank-import-safety": await loadModules("lib/bank-import-safety.ts", {
+      "node:crypto": nodeCrypto,
+    }),
+    "@/lib/revenue-action-server": {
+      revenueAction: () => {
+        throw Error("Deletion fixture must not invoke the import guard");
+      },
+    },
     "@/auth": {
       auth: async () => (loggedIn ? { user: { role, id: 1 } } : null),
     },
