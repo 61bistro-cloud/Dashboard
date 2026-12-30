@@ -7533,5 +7533,77 @@
   },
   "นำเข้าไม่สำเร็จ ไม่มีการบันทึกข้อมูลบางส่วน กรุณารีเฟรชและลองใหม่": {
     "en": "The import could not finish. No partial import was saved. Refresh and try again."
+  },
+  "trial.title": {
+    "th": "ทดลองปิดวัน 7 วัน — เริ่มตรงนี้",
+    "en": "Your 7-day closing trial — start here"
+  },
+  "trial.intro": {
+    "th": "ทำวันละรอบตามลำดับนี้ ตรวจชื่อร้านและเดือนด้านบนก่อนเริ่ม",
+    "en": "Follow these steps once each day. Check the business and month above before starting."
+  },
+  "trial.salesPos": {
+    "th": "นำเข้ายอดขาย FoodStory",
+    "en": "Import FoodStory sales"
+  },
+  "trial.salesPosHint": {
+    "th": "ใช้ไฟล์ Excel และเทียบยอดตามวันที่ขาย ถ้าไม่ใช้ POS ให้เลือกแหล่งยอดขายกรอกเองในหน้ายอดขาย วันที่ไม่มีข้อมูลยังไม่ถือว่ายอดขายเป็นศูนย์",
+    "en": "Upload the Excel report and compare it with the sale date. Without a POS, choose manual entry on the Sales page. A day without records is not confirmed zero sales."
+  },
+  "trial.salesManual": {
+    "th": "บันทึกยอดขายตามวันที่ขาย",
+    "en": "Record sales on the sale date"
+  },
+  "trial.salesManualHint": {
+    "th": "ถ้าลูกค้าจ่ายภายหลัง ให้จับคู่เงินเข้ากับยอดขายเดิม ไม่เพิ่มยอดขายรอบสอง",
+    "en": "When a customer pays later, match the collection to the original sale without recording another sale."
+  },
+  "trial.bank": {
+    "th": "ตรวจรายการเดินบัญชี",
+    "en": "Check the bank statement"
+  },
+  "trial.bankHint": {
+    "th": "เลือกบัญชีและเดือนให้ตรงกับไฟล์ ตรวจยอดยกมาและยอดปิดเทียบธนาคาร แยกเงินเติมทุนและเงินโอนระหว่างบัญชีออกจากยอดขาย",
+    "en": "Choose the matching account and month. Compare opening and closing balances with the bank, and keep owner funding and account transfers separate from sales."
+  },
+  "trial.evidence": {
+    "th": "จับคู่สลิปและใบเสร็จ",
+    "en": "Match payment proof and receipts"
+  },
+  "trial.evidenceHint": {
+    "th": "ส่งรูปในแชต LINE ที่เชื่อมไว้ หรืออัปโหลดผ่านหน้าการเชื่อมต่อโดยเลือกเดือนให้ถูก แล้วตรวจยอด วันที่ ผู้รับ และหมายเหตุ ก่อนยืนยันคู่",
+    "en": "Send images in the connected LINE chat or upload them through Integrations with the correct month. Review the amount, date, recipient and remark before confirming a match."
+  },
+  "trial.upload": {
+    "th": "เปิดหน้าอัปโหลดหลักฐาน",
+    "en": "Open evidence uploads"
+  },
+  "trial.costs": {
+    "th": "บันทึกต้นทุนจริง",
+    "en": "Save actual costs"
+  },
+  "trial.costsHint": {
+    "th": "กรอกต้นทุนขายและค่าใช้จ่ายดำเนินงานของเดือน แล้วแนบหลักฐานกับรายการที่บันทึกไว้ การจับคู่หรือแนบหลักฐานไม่เพิ่มค่าใช้จ่ายเอง",
+    "en": "Enter monthly COGS and operating expenses, then attach proof to the saved cost. Matching or attaching evidence does not add another expense."
+  },
+  "trial.cash": {
+    "th": "ทบทวนเงินพร้อมถอน",
+    "en": "Review withdrawable cash"
+  },
+  "trial.cashHint": {
+    "th": "ตรวจเงินสด หนี้ ภาษี และเงินสำรองก่อนยืนยัน ถ้าข้อมูลยังไม่ครบให้เก็บเป็นรอตรวจ กำไรไม่เท่ากับเงินที่ถอนได้",
+    "en": "Review cash, debts, tax and reserves before confirming. Keep incomplete information pending. Profit is not the same as withdrawable cash."
+  },
+  "trial.report": {
+    "th": "ตรวจรายงานของเดือน",
+    "en": "Review the monthly report"
+  },
+  "trial.reportHint": {
+    "th": "เทียบยอดขายและต้นทุนกับหลักฐานก่อนใช้สรุปกำไร รายงานรายวันใช้ต้นทุนรายเดือนเฉลี่ย และข้อมูลไม่ครบยังเป็นยอดชั่วคราว",
+    "en": "Compare sales and costs with their sources before using the profit figure. Daily reports allocate monthly costs; incomplete records remain provisional."
+  },
+  "trial.checkpoint": {
+    "th": "จบแต่ละวันให้จดยอดขาย ต้นทุน รายการรอตรวจ เงินพร้อมถอน และจุดที่ติด ทำครบ 7 วันจริงแล้วจึงประเมินความพร้อม การนำเข้าไฟล์ครั้งเดียวไม่ได้ยืนยันว่าข้อมูลครบทั้งเดือน",
+    "en": "At each closing, note sales, costs, unresolved items, withdrawable cash and any difficulty. Assess readiness after seven real closing days. One file upload does not confirm a complete month."
   }
 }

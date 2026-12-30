@@ -17,6 +17,7 @@ import {
 import { fmtTHB } from "@/lib/fiscal";
 import type { WorkflowOverview } from "@/lib/workflow-overview";
 import { MonthPicker } from "@/app/(app)/cost-setup/_components/month-picker";
+import { OwnerTrialGuide } from "@/components/owner-trial-guide";
 
 export async function WorkflowOverviewView({
   businessName,
@@ -460,6 +461,14 @@ export async function WorkflowOverviewView({
             </Link>
           )}
         </section>
+      )}
+      {owner && data.canManage && (
+        <OwnerTrialGuide
+          ui={ui}
+          source={data.source}
+          month={month}
+          cashMonthId={data.cashMonthId}
+        />
       )}
       <details className="group/guide rounded-card border border-hairline text-sm">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
