@@ -400,6 +400,8 @@ test("two-business end-to-end: statements, original receipt OCR, explicit matchi
       refType: null,
       refId: null,
     });
+    // The owner must actually choose a category; matching/OCR cannot do so.
+    payment.categoryId = null;
     h.control.ocrText = `${payment.date.toISOString().slice(0, 10)}\n${payment.date.toISOString().slice(11, 16)}\nจำนวนเงิน ${payment.withdraw.toFixed(2)} บาท\nหมายเหตุ ซื้อวัตถุดิบทดสอบ`;
     const read = ok(
       await h.proof.readEvidence({ businessId: bid, fileId, monthId: 9 })
@@ -428,10 +430,15 @@ test("two-business end-to-end: statements, original receipt OCR, explicit matchi
         monthId: 9,
         transactionId: payment.id,
         categoryId: bid * 100 + 3,
-        expectedCategoryId: bid * 100 + 3,
+        expectedCategoryId: null,
         remark: "Fixture ingredients",
       })
     );
+    const classified = h.state.bankTransaction.find(
+      (row: any) => row.id === payment.id
+    );
+    assert.equal(classified.categoryId, bid * 100 + 3);
+    assert.match(classified.note, /Fixture ingredients/);
     assert.equal(
       (await h.pl.getDailyPL(9, bid)).totals.totalCost,
       0,

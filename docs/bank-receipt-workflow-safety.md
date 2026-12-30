@@ -6,6 +6,10 @@ Statement provenance (#11), official FoodStory connector (#12), or receipt
 recognition ledger (#13). No schema change, migration, seed, new provider,
 subscription, or production accounting test write is required.
 
+The deployment ignore file keeps local agent configuration, environment files
+and private snapshots out of uploaded source archives. A CLI dry run verifies
+the deployment manifest before uploading to the existing project.
+
 ## Reproduced root causes
 
 - `app/(app)/bank/actions.ts::importStatementRows` inserted bank rows before
@@ -81,14 +85,22 @@ production database connection is made by these tests.
 
 ## Validation and release boundaries
 
-`npm run test:bank-workflow` exercises the native import, guard, reconciliation,
-evidence, cost, collection, and report entry points. It is included in CI beside
-the existing 23 suites. The full regression baseline passed 464 cases with four
-optional private-source skips; the final targeted rerun also covers database
-serialization conflicts, the final OCR save race, and an explicit zero opening.
-The optimized production build passes with both database URLs set to an inert
-local test address. Final counts and the headless browser matrix belong in the
-release PR after those checks finish.
+`npm run test:bank-workflow` passes all 14 cases through the native import,
+guard, reconciliation, evidence, cost, collection, and report entry points. It
+is included in CI beside the existing 23 suites. The full regression baseline
+passed 464 cases with four optional private-source skips. The final targeted
+rerun adds three passing database-conflict/OCR-save-race/zero-opening cases:
+**471 distinct cases, 467 passed and four optional private-source skips**.
+Client-boundary (33 cases), i18n (four cases), native formatting and TypeScript
+checks also pass.
+
+**57 unique headless flows pass:** 40 password/import/reimport combinations for
+two banks, both languages/themes and 320/360/390/768/1440 widths; seven atomic
+failure, stale-opening, wrong-bank and staff-access paths; eight two-business
+receipt/OCR/match/category/cost/original-evidence/tenant-switch paths on mobile
+and desktop; and two later-payment matching paths in Thai/English. Screenshots
+are inspected. The optimized production build uses both database URLs set to an
+inert local test address; the release PR records the final build and CI status.
 
 The browser fixture renders the actual components and dispatches the actual
 server actions against the same isolated harness. Routing, PDF decoding, Drive
