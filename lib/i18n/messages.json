@@ -7571,7 +7571,7 @@
     "en": "Match payment proof and receipts"
   },
   "trial.evidenceHint": {
-    "th": "ส่งรูปในแชต LINE ที่เชื่อมไว้ หรืออัปโหลดผ่านหน้าการเชื่อมต่อโดยเลือกเดือนให้ถูก แล้วตรวจยอด วันที่ ผู้รับ และ Remark ก่อนยืนยันคู่",
+    "th": "ส่งรูปในแชต LINE ที่เชื่อมไว้ หรืออัปโหลดผ่านหน้าการเชื่อมต่อโดยเลือกเดือนให้ถูก แล้วตรวจยอด วันที่ ผู้รับ และหมายเหตุ ก่อนยืนยันคู่",
     "en": "Send images in the connected LINE chat or upload them through Integrations with the correct month. Review the amount, date, recipient and remark before confirming a match."
   },
   "trial.upload": {
