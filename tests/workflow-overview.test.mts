@@ -174,7 +174,7 @@ async function harness() {
   ) {
     return mod.getWorkflowOverview(bid, role, h.state.fiscalMonth, query, now);
   }
-  async function html(data: any, locale: "th" | "en" = "th") {
+  async function html(data: any, locale: "th" | "en" = "th", owner = true) {
     const ui = createUi(locale);
     const view = await loadModules("components/workflow-overview.tsx", {
       ...deps,
@@ -193,12 +193,60 @@ async function harness() {
         businessName: "ร้านตัวอย่าง A",
         data,
         months: h.state.fiscalMonth,
-        owner: true,
+        owner,
       })
     );
   }
   return { ...h, mod, get, html, plan, calls, flags, bill };
 }
+test("the owner trial guide follows the active sales source and retains separate sales/cash periods without writes", async () => {
+  const h = await harness(),
+    data = await h.get();
+  data.cashMonthId = 9;
+  for (const source of ["POS", "MANUAL"]) {
+    data.source = source;
+    for (const locale of ["th", "en"] as const) {
+      const html = await h.html(data, locale),
+        ui = createUi(locale);
+      assert.match(html, /data-testid="owner-trial-guide"/);
+      assert.ok(html.includes(ui("trial.title")));
+      assert.ok(
+        html.includes(
+          ui(source === "POS" ? "trial.salesPosHint" : "trial.salesManualHint")
+        )
+      );
+      assert.ok(html.includes(ui("trial.costsHint")));
+      assert.ok(html.includes(ui("trial.checkpoint")));
+      assert.match(html, /href="\/bank\/evidence\?month=10"/);
+      assert.match(html, /href="\/cash-review\?month=9"/);
+      assert.match(
+        html,
+        /href="\/monthly-pl\?month=10&amp;period=calendar&amp;year=2027"/
+      );
+      assert.match(html, /href="\/admin\/google"/);
+      assert.doesNotMatch(html, /trial\.[a-zA-Z]/);
+    }
+  }
+  assert.equal(h.writes(), 0);
+});
+test("the trial guide remains collapsed and owner-only, including a staff page with an inconsistent owner flag", async () => {
+  const h = await harness(),
+    data = await h.get(),
+    html = await h.html(data);
+  const guide = html.slice(html.indexOf('data-testid="owner-trial-guide"')),
+    details = guide.match(/<details\b[^>]*>/)?.[0];
+  assert.ok(details);
+  assert.doesNotMatch(details, /\sopen(?:[\s=>]|$)/);
+  assert.doesNotMatch(
+    await h.html(data, "th", false),
+    /owner-trial-guide|href="\/admin\/google"/
+  );
+  const staff = await h.get(1, undefined, "STAFF");
+  assert.doesNotMatch(
+    await h.html(staff, "en", true),
+    /owner-trial-guide|href="\/admin\/google"/
+  );
+});
 test("overview reuses the exact existing daily/monthly P&L and BEP values for two isolated businesses without writes", async () => {
   const h = await harness();
   for (const bid of [1, 2]) {
