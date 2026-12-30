@@ -7503,5 +7503,35 @@
   "workflow.costHelp": {
     "th": "วิธีกรอกต้นทุนและแนบหลักฐาน",
     "en": "Help with costs and evidence"
+  },
+  "bank.errOpeningStale": {
+    "th": "ยอดยกมาเปลี่ยนไปหรือหน้านี้เก่าแล้ว กรุณาอ่านไฟล์ใหม่และตรวจยอดก่อนนำเข้า",
+    "en": "The opening balance changed or this page is outdated. Read the file again and review the balance before importing."
+  },
+  "bank.errOpeningScope": {
+    "th": "ยอดยกมาไม่สอดคล้องกับบัญชีนี้ กรุณาติดต่อผู้ดูแล",
+    "en": "The opening balance does not belong to this account. Contact the administrator."
+  },
+  "bank.errClosed": {
+    "th": "เดือนนี้ปิดบัญชีแล้ว กรุณาเปิดรอบบัญชีก่อนนำเข้า",
+    "en": "This month is closed. Reopen it before importing."
+  },
+  "bank.errAmounts": {
+    "th": "แต่ละรายการต้องมีฝากหรือถอนด้านเดียว และจำนวนเงินมีทศนิยมไม่เกิน 2 ตำแหน่ง",
+    "en": "Each transaction needs either a deposit or a withdrawal, with at most two decimal places."
+  },
+  "bank.errTime": {
+    "th": "เวลาไม่ถูกต้อง กรุณาใช้เวลา 00:00 ถึง 23:59",
+    "en": "Enter a valid time from 00:00 to 23:59."
+  },
+  "bank.currentOpening {v0}": {
+    "th": "ยอดยกมาปัจจุบัน {v0} บาท จะเก็บยอดนี้ไว้ เว้นแต่คุณเลือกเปลี่ยนเป็นยอดในไฟล์",
+    "en": "Current opening: {v0} baht. This balance is kept unless you choose to replace it with the file’s balance."
+  },
+  "หลักฐานเปลี่ยนไประหว่างอ่าน กรุณารีเฟรชแล้วลองใหม่": {
+    "en": "The evidence changed while it was being read. Refresh and try again."
+  },
+  "นำเข้าไม่สำเร็จ ไม่มีการบันทึกข้อมูลบางส่วน กรุณารีเฟรชและลองใหม่": {
+    "en": "The import could not finish. No partial import was saved. Refresh and try again."
   }
 }

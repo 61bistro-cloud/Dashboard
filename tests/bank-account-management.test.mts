@@ -5,6 +5,7 @@ import vm from "node:vm";
 import ts from "typescript";
 import { z } from "zod";
 import * as crypto from "node:crypto";
+import { loadModules } from "./helpers/modules.mts";
 import * as options from "../lib/bank-account-options.ts";
 
 const plain = (v: any) => JSON.parse(JSON.stringify(v));
@@ -23,7 +24,36 @@ async function load(
   dependencies: Record<string, any>,
   env: any = {}
 ) {
+  const safety = await loadModules("lib/bank-import-safety.ts", {
+    "node:crypto": crypto,
+  });
+  const db = dependencies["@/lib/prisma"]?.prisma;
+  if (db?.bankAccount) {
+    db.accountOpening ??= { findUnique: async () => null };
+    db.monthlyClosing ??= { findUnique: async () => null };
+  }
+  // This adapter isolates account/parser routing. The bank-workflow suite uses
+  // the actual fresh-role/membership guard and serializable transaction harness.
   dependencies = {
+    "@/lib/bank-import-safety": safety,
+    "@/lib/revenue-action-server": {
+      revenueAction: async (
+        schema: any,
+        input: any,
+        _roles: any,
+        operation: any
+      ) => {
+        try {
+          const parsed = schema.parse(input);
+          return {
+            ok: true,
+            value: await operation(db, parsed, "routing-fixture"),
+          };
+        } catch {
+          return { ok: false, message: "Routing fixture rejected" };
+        }
+      },
+    },
     "@/lib/bank-revenue-deletion": {
       bankRevenueLinks: async () => [],
       detachBankRevenue: async () => {},

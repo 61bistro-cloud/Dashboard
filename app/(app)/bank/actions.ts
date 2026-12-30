@@ -5,6 +5,13 @@ import {
 } from "@/lib/bank-revenue-deletion";
 
 import { z } from "zod";
+import type { Prisma } from "@prisma/client";
+import { revenueAction } from "@/lib/revenue-action-server";
+import {
+  bankOpeningRevision,
+  statementMoney,
+  BANK_IMPORT_ERRORS,
+} from "@/lib/bank-import-safety";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -232,22 +239,24 @@ export async function setOpeningBalance(input: z.input<typeof openingSchema>) {
 async function ledgerContext(
   businessId: number,
   accountId: number,
-  monthId: number
+  monthId: number,
+  db: Prisma.TransactionClient = prisma
 ) {
-  const account = await prisma.bankAccount.findFirst({
+  const account = await db.bankAccount.findFirst({
     where: { id: accountId, businessId, active: true },
   });
   if (!account) throw Error("ไม่พบบัญชีนี้ในธุรกิจปัจจุบัน");
-  const month = await prisma.fiscalMonth.findUnique({ where: { id: monthId } });
+  const month = await db.fiscalMonth.findUnique({ where: { id: monthId } });
   if (!month) throw Error("ไม่พบเดือนนี้");
   return { account, month };
 }
 async function importContext(
   businessId: number,
   accountId: number,
-  monthId: number
+  monthId: number,
+  db: Prisma.TransactionClient = prisma
 ) {
-  const context = await ledgerContext(businessId, accountId, monthId);
+  const context = await ledgerContext(businessId, accountId, monthId, db);
   if (!supportsStatement(context.account))
     throw Error("บัญชีนี้ไม่รองรับนำเข้า Statement กรุณาเลือกธนาคารที่รองรับ");
   return context;
@@ -446,6 +455,8 @@ export type ParseStatementResult = {
   preview: PreviewTx[];
   /** Brought-forward balance (ยอดยกมา) from the statement, if detected */
   openingBalance?: number | null;
+  openingRevision?: string;
+  currentOpeningBalance?: number | null;
   rawText?: string;
 };
 
@@ -591,10 +602,20 @@ export async function parseStatementPdf(
       };
     });
 
+    const currentOpening = await prisma.accountOpening.findUnique({
+      where: { accountId_fiscalMonthId: { accountId, fiscalMonthId: monthId } },
+    });
     return {
       ok: true,
       preview,
       openingBalance,
+      openingRevision: bankOpeningRevision(
+        biz.id,
+        accountId,
+        monthId,
+        currentOpening
+      ),
+      currentOpeningBalance: currentOpening?.amount ?? null,
       scopeNotice,
       rawText: parsed.rawText.join("\n\n"),
     };
@@ -610,37 +631,95 @@ export async function parseStatementPdf(
   }
 }
 
-const importStatementSchema = z.object({
-  fiscalMonthId: z.coerce.number().int().positive(),
-  accountId: z.coerce.number().int().positive(),
-  // Optional: set the month's opening balance (ยอดยกมา) from the statement
-  setOpening: z.boolean().optional().default(false),
-  openingBalance: z.union([z.number(), z.null()]).optional(),
-  rows: z.array(
-    z.object({
-      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-      // HH:MM from the statement (for chronological sort). Null/absent → midnight.
-      time: z
-        .string()
-        .regex(/^\d{2}:\d{2}$/)
-        .nullable()
-        .optional(),
-      // Real statement rows can be quite long once channel text is included —
-      // bumped to 1000 so we never reject a parsed row for length alone.
-      description: z.string().min(1).max(1000),
-      deposit: moneyField,
-      withdraw: moneyField,
-      // Running balance after this row (for dedup). Null if not parseable.
-      balance: z.union([z.number(), z.null()]).optional(),
-      channel: z.string().max(500).optional().nullable().default(""),
-      note: z.string().max(500).optional().nullable().default(""),
-      categoryId: z.union([z.string(), z.number(), z.null()]).transform((v) => {
-        if (v == null || v === "" || v === "0") return null;
-        return Number(v);
-      }),
-    })
-  ),
-});
+const statementMoneyField = z
+  .union([z.string(), z.number(), z.null()])
+  .transform((value, ctx) => {
+    if (value === null || value === "") return 0;
+    if (
+      typeof value === "string" &&
+      !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(value)
+    ) {
+      ctx.addIssue({ code: "custom", message: "bank.errAmounts" });
+      return z.NEVER;
+    }
+    const amount =
+      typeof value === "string" ? Number(value.replaceAll(",", "")) : value;
+    if (amount < 0 || amount > 99_999_999 || !statementMoney(amount)) {
+      ctx.addIssue({ code: "custom", message: "bank.errAmounts" });
+      return z.NEVER;
+    }
+    return amount;
+  });
+const importStatementSchema = z
+  .object({
+    fiscalMonthId: z.coerce.number().int().positive(),
+    accountId: z.coerce.number().int().positive(),
+    // Optional: set the month's opening balance (ยอดยกมา) from the statement
+    setOpening: z.boolean().optional().default(false),
+    openingBalance: z.union([z.number(), z.null()]).optional(),
+    openingRevision: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+    rows: z.array(
+      z.object({
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        // HH:MM from the statement (for chronological sort). Null/absent → midnight.
+        time: z
+          .string()
+          .regex(/^\d{2}:\d{2}$/)
+          .nullable()
+          .optional(),
+        // Real statement rows can be quite long once channel text is included —
+        // bumped to 1000 so we never reject a parsed row for length alone.
+        description: z.string().min(1).max(1000),
+        deposit: statementMoneyField,
+        withdraw: statementMoneyField,
+        // Running balance after this row (for dedup). Null if not parseable.
+        balance: z.union([z.number(), z.null()]).optional(),
+        channel: z.string().max(500).optional().nullable().default(""),
+        note: z.string().max(500).optional().nullable().default(""),
+        categoryId: z
+          .union([z.string(), z.number(), z.null()])
+          .transform((v) => {
+            if (v == null || v === "" || v === "0") return null;
+            return Number(v);
+          }),
+      })
+    ),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.setOpening &&
+      (data.openingBalance == null ||
+        !statementMoney(data.openingBalance) ||
+        !data.openingRevision)
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["openingBalance"],
+        message: "bank.errOpeningStale",
+      });
+    data.rows.forEach((row, index) => {
+      if (
+        row.deposit > 0 === row.withdraw > 0 ||
+        !statementMoney(row.deposit) ||
+        !statementMoney(row.withdraw) ||
+        (row.balance != null && !statementMoney(row.balance))
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["rows", index],
+          message: "bank.errAmounts",
+        });
+      if (row.time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.time))
+        ctx.addIssue({
+          code: "custom",
+          path: ["rows", index, "time"],
+          message: "bank.errTime",
+        });
+    });
+  });
 
 export type ImportStatementResult = {
   ok: boolean;
@@ -716,146 +795,189 @@ export async function importStatementRows(
   input: z.input<typeof importStatementSchema>
 ): Promise<ImportStatementResult> {
   try {
-    const session = await requireAccess();
+    await requireAccess();
     const biz = await requireBusiness();
-
-    // safeParse instead of parse — we want the real Zod error message to
-    // surface to the client, not the generic Server Components mask.
     const parsed = importStatementSchema.safeParse(input);
     if (!parsed.success) {
-      console.error(
-        "[importStatementRows] validation failed:",
-        parsed.error.issues
-      );
       const first = parsed.error.issues[0];
-      const path = first?.path?.join(".") || "input";
       return {
         ok: false,
         inserted: 0,
-        message: `ข้อมูลบางช่องไม่ถูกต้อง (${path}): ${first?.message ?? "unknown"}`,
+        message: first?.message?.startsWith("bank.err")
+          ? first.message
+          : `ข้อมูลบางช่องไม่ถูกต้อง (${first?.path?.join(".") || "input"}): ${first?.message || "unknown"}`,
       };
     }
-    const data = parsed.data;
-
-    if (data.rows.length === 0) {
+    if (!parsed.data.rows.length)
       return { ok: false, inserted: 0, message: "ไม่มีรายการให้บันทึก" };
-    }
-
-    let context;
-    try {
-      context = await importContext(biz.id, data.accountId, data.fiscalMonthId);
-    } catch (error) {
-      return { ok: false, inserted: 0, message: (error as Error).message };
-    }
-    if (!rowsMatchMonth(data.rows, context.month))
-      return { ok: false, inserted: 0, message: WRONG_MONTH };
-    const categoryIds = [
-      ...new Set(
-        data.rows
-          .map((r) => r.categoryId)
-          .filter((id): id is number => id != null)
-      ),
-    ];
-    if (
-      categoryIds.length &&
-      (await prisma.transactionCategory.count({
-        where: { businessId: biz.id, id: { in: categoryIds } },
-      })) !== categoryIds.length
-    )
-      return {
-        ok: false,
-        inserted: 0,
-        message: "ไม่พบหมวดนี้ในธุรกิจปัจจุบัน",
-      };
-
-    // ── Dedup against what's already in this account ──
-    const existing = await prisma.bankTransaction.findMany({
-      where: { businessId: biz.id, accountId: data.accountId },
-      select: {
-        date: true,
-        deposit: true,
-        withdraw: true,
-        balanceAfter: true,
-        description: true,
-      },
-    });
-    const seen = newSeen();
-    for (const t of existing) {
-      const dt = t.date.toISOString().slice(0, 16); // YYYY-MM-DDTHH:MM
-      addSeen(seen, dt, t.deposit, t.withdraw, t.description, t.balanceAfter);
-    }
-
-    const toInsert: typeof data.rows = [];
-    let skipped = 0;
-    for (const r of data.rows) {
-      const bal = r.balance ?? null;
-      const dt = `${r.date}T${r.time ?? "00:00"}`;
-      if (isDupRow(seen, dt, r.deposit, r.withdraw, r.description, bal)) {
-        skipped += 1;
-        continue;
-      }
-      addSeen(seen, dt, r.deposit, r.withdraw, r.description, bal);
-      toInsert.push(r);
-    }
-
-    let inserted = 0;
-    if (toInsert.length > 0) {
-      const result = await prisma.bankTransaction.createMany({
-        data: toInsert.map((r) => ({
-          businessId: biz.id,
-          fiscalMonthId: data.fiscalMonthId,
-          accountId: data.accountId,
-          categoryId: r.categoryId,
-          // Store full timestamp so rows sort by date+time (re-imports interleave
-          // correctly instead of appending at the end of the day).
-          date: new Date(`${r.date}T${r.time ?? "00:00"}:00Z`),
-          description: r.description,
-          deposit: r.deposit,
-          withdraw: r.withdraw,
-          balanceAfter: r.balance ?? null,
-          channel: r.channel || null,
-          note: r.note || null,
-          createdById: session.user.id,
-        })),
-      });
-      inserted = result.count;
-    }
-
-    // ── Optionally set the month's opening balance from the statement ──
-    if (data.setOpening && data.openingBalance != null) {
-      await prisma.accountOpening.upsert({
-        where: {
-          accountId_fiscalMonthId: {
-            accountId: data.accountId,
-            fiscalMonthId: data.fiscalMonthId,
+    const result = await revenueAction(
+      importStatementSchema.safeExtend({
+        businessId: z.number().int().positive(),
+      }),
+      { ...parsed.data, businessId: biz.id },
+      ["OWNER", "ACCOUNTANT"],
+      async (tx, data, actor) => {
+        // One serializable business transaction owns validation, deduplication,
+        // imported rows and the optional opening. No partial success can escape.
+        const context = await importContext(
+          data.businessId,
+          data.accountId,
+          data.fiscalMonthId,
+          tx
+        );
+        if (!rowsMatchMonth(data.rows, context.month)) throw Error(WRONG_MONTH);
+        const closed = await tx.monthlyClosing.findUnique({
+          where: {
+            businessId_fiscalMonthId: {
+              businessId: data.businessId,
+              fiscalMonthId: data.fiscalMonthId,
+            },
           },
-        },
-        update: { amount: data.openingBalance },
-        create: {
-          businessId: biz.id,
-          accountId: data.accountId,
-          fiscalMonthId: data.fiscalMonthId,
-          amount: data.openingBalance,
-        },
-      });
-    }
-
+          select: { status: true },
+        });
+        if (closed && closed.status !== "OPEN") throw Error("bank.errClosed");
+        const categoryIds = [
+          ...new Set(
+            data.rows
+              .map((row) => row.categoryId)
+              .filter((id): id is number => id != null)
+          ),
+        ];
+        if (
+          categoryIds.length &&
+          (await tx.transactionCategory.count({
+            where: { businessId: data.businessId, id: { in: categoryIds } },
+          })) !== categoryIds.length
+        )
+          throw Error("ไม่พบหมวดนี้ในธุรกิจปัจจุบัน");
+        let writeOpening = false;
+        if (data.setOpening) {
+          const current = await tx.accountOpening.findUnique({
+            where: {
+              accountId_fiscalMonthId: {
+                accountId: data.accountId,
+                fiscalMonthId: data.fiscalMonthId,
+              },
+            },
+          });
+          const revision = bankOpeningRevision(
+            data.businessId,
+            data.accountId,
+            data.fiscalMonthId,
+            current
+          );
+          // An exact successful retry keeps the same amount without rewriting it.
+          const sameAmount =
+            current &&
+            Math.round(current.amount * 100) ===
+              Math.round(data.openingBalance! * 100);
+          if (revision !== data.openingRevision && !sameAmount)
+            throw Error("bank.errOpeningStale");
+          writeOpening = !sameAmount;
+        }
+        const existing = await tx.bankTransaction.findMany({
+          where: { businessId: data.businessId, accountId: data.accountId },
+          select: {
+            date: true,
+            deposit: true,
+            withdraw: true,
+            balanceAfter: true,
+            description: true,
+          },
+        });
+        const seen = newSeen();
+        for (const row of existing)
+          addSeen(
+            seen,
+            row.date.toISOString().slice(0, 16),
+            row.deposit,
+            row.withdraw,
+            row.description,
+            row.balanceAfter
+          );
+        const selected: typeof data.rows = [];
+        let skipped = 0;
+        for (const row of data.rows) {
+          const time = `${row.date}T${row.time ?? "00:00"}`;
+          if (
+            isDupRow(
+              seen,
+              time,
+              row.deposit,
+              row.withdraw,
+              row.description,
+              row.balance ?? null
+            )
+          ) {
+            skipped++;
+            continue;
+          }
+          addSeen(
+            seen,
+            time,
+            row.deposit,
+            row.withdraw,
+            row.description,
+            row.balance ?? null
+          );
+          selected.push(row);
+        }
+        let inserted = 0;
+        if (selected.length) {
+          const saved = await tx.bankTransaction.createMany({
+            data: selected.map((row) => ({
+              businessId: data.businessId,
+              fiscalMonthId: data.fiscalMonthId,
+              accountId: data.accountId,
+              categoryId: row.categoryId,
+              date: new Date(`${row.date}T${row.time ?? "00:00"}:00Z`),
+              description: row.description,
+              deposit: row.deposit,
+              withdraw: row.withdraw,
+              balanceAfter: row.balance ?? null,
+              channel: row.channel || null,
+              note: row.note || null,
+              createdById: actor,
+            })),
+          });
+          inserted = saved.count;
+        }
+        if (writeOpening)
+          await tx.accountOpening.upsert({
+            where: {
+              accountId_fiscalMonthId: {
+                accountId: data.accountId,
+                fiscalMonthId: data.fiscalMonthId,
+              },
+            },
+            update: { amount: data.openingBalance! },
+            create: {
+              businessId: data.businessId,
+              accountId: data.accountId,
+              fiscalMonthId: data.fiscalMonthId,
+              amount: data.openingBalance!,
+            },
+          });
+        return { inserted, skipped };
+      },
+      true,
+      BANK_IMPORT_ERRORS
+    );
+    if (!result.ok) return { ok: false, inserted: 0, message: result.message };
     revalidateBankCosts();
     return {
       ok: true,
-      inserted,
-      skipped,
-      message:
-        skipped > 0
-          ? `บันทึก ${inserted} รายการ — ข้ามรายการซ้ำ ${skipped} รายการ`
-          : undefined,
+      ...result.value,
+      message: result.value.skipped
+        ? `บันทึก ${result.value.inserted} รายการ — ข้ามรายการซ้ำ ${result.value.skipped} รายการ`
+        : undefined,
     };
-  } catch (e) {
-    console.error("[importStatementRows] unexpected error:", e);
+  } catch {
     return {
       ok: false,
       inserted: 0,
-      message: `บันทึกไม่สำเร็จ: ${(e as Error).message ?? String(e)}`,
+      message:
+        "นำเข้าไม่สำเร็จ ไม่มีการบันทึกข้อมูลบางส่วน กรุณารีเฟรชและลองใหม่",
     };
   }
 }

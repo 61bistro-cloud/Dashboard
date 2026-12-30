@@ -54,20 +54,35 @@ export async function readEvidence(input: z.infer<typeof scopeSchema>) {
     if (cached) return { ok: true as const, fields: cached };
     const { readEvidenceText } = await import("@/lib/google");
     const text = await readEvidenceText(business.id, file.driveFileId);
+    // Provider I/O can outlive a business switch, revoked access or an owner
+    // correction. Recheck the current scope and preserve a newer note/cache.
+    const current = await scope(input);
+    const stale = {
+      ok: false as const,
+      message: "หลักฐานเปลี่ยนไประหว่างอ่าน กรุณารีเฟรชแล้วลองใหม่",
+    };
+    if (current.file.driveFileId !== file.driveFileId) return stale;
+    if (current.file.note !== file.note) {
+      const newer = readEvidenceOcr(current.file.note);
+      return newer ? { ok: true as const, fields: newer } : stale;
+    }
     if (!text.trim())
       return {
         ok: false as const,
         message: "อ่านตัวอักษรไม่ชัด กรอกยอดและวันที่เองเพื่อหาคู่ได้ครับ",
       };
     const note = writeEvidenceOcr(file.note, text);
-    await prisma.driveFile.updateMany({
+    const saved = await prisma.driveFile.updateMany({
       where: {
         id: file.id,
         businessId: business.id,
         fiscalMonthId: data.monthId,
+        driveFileId: file.driveFileId,
+        note: file.note,
       },
       data: { note },
     });
+    if (saved.count !== 1) return stale;
     return { ok: true as const, fields: readEvidenceOcr(note)! };
   } catch {
     return {
